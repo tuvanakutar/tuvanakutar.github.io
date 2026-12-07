@@ -1,0 +1,35 @@
+[
+  {
+    "slug": "sample-1",
+    "title": "[Post title]",
+    "issue": 1,
+    "topic": "[Style · Travel · Books]",
+    "date": "2026-12-01",
+    "readTime": "5 min",
+    "excerpt": "[A short line about the post.]",
+    "cover": "",
+    "body": "[Write your post in the panel at /admin. This sample disappears when you delete it.]"
+  },
+  {
+    "slug": "sample-2",
+    "title": "[Post title]",
+    "issue": 2,
+    "topic": "[Style · Travel · Books]",
+    "date": "2026-12-01",
+    "readTime": "5 min",
+    "excerpt": "[A short line about the post.]",
+    "cover": "",
+    "body": "[Write your post in the panel at /admin. This sample disappears when you delete it.]"
+  },
+  {
+    "slug": "sample-3",
+    "title": "[Post title]",
+    "issue": 3,
+    "topic": "[Style · Travel · Books]",
+    "date": "2026-12-01",
+    "readTime": "5 min",
+    "excerpt": "[A short line about the post.]",
+    "cover": "",
+    "body": "[Write your post in the panel at /admin. This sample disappears when you delete it.]"
+  }
+]

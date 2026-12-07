@@ -1,0 +1,14 @@
+---
+import { fmtDate, getSettings } from '../lib/content';
+const { post } = Astro.props as { post: any };
+const t: any = (await getSettings()).texts || {};
+---
+<a href={`/journal/${post.slug}/`} class="tv-libcard">
+  <div class="tv-libcard-head">{t.cardIssue} {String(post.issue ?? '').padStart(2, '0')}</div>
+  <div class="tv-libcard-row"><div class="tv-libcard-k">{t.cardTitle}</div><div class="tv-libcard-v">{post.title}</div></div>
+  <div class="tv-libcard-row"><div class="tv-libcard-k">{t.cardTopic}</div><div class="tv-libcard-v">{post.topic}</div></div>
+  <div class="tv-libcard-cols">
+    <div class="tv-libcard-k">{t.cardDate}</div><div class="tv-libcard-k">{t.cardRead}</div>
+    <div class="tv-libcard-v">{fmtDate(post.date)}</div><div class="tv-libcard-v">{post.readTime}</div>
+  </div>
+</a>

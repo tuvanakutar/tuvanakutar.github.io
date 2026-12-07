@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Atelier paneli · Tuvana</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=Caveat:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="top">
+  <span class="woven"><span class="woven-name">TUVANA KUTAR</span><span class="woven-sub">ATELIER PANELİ</span></span>
+  <div class="top-actions" id="topActions" hidden>
+    <span id="status" class="status" aria-live="polite"></span>
+    <a class="btn quiet" href="/" target="_blank" rel="noopener">Siteyi aç</a>
+    <button class="btn stamp" id="publish" disabled>YAYINLA</button>
+    <button class="btn quiet" id="logout">Çıkış</button>
+  </div>
+</header>
+
+<main id="app"><p class="loading">Yükleniyor…</p></main>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

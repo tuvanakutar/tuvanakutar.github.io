@@ -1,0 +1,61 @@
+---
+import '../styles/tokens.css';
+import '../styles/bundle.css';
+import '../styles/site.css';
+import { getSettings } from '../lib/content';
+
+interface Props { title?: string; description?: string; current?: string }
+const { title, description, current = '' } = Astro.props;
+const s: any = await getSettings();
+const t = s.texts || {};
+const on = s.sections || {};
+const pageTitle = title ? `${title} · ${s.name}` : t.siteTitle;
+const desc = description || t.siteDescription;
+const links = [
+  [t.navPortfolio, '/portfolio/', on.portfolio],
+  [t.navJournal, '/#journal', on.journal],
+  [t.navShop, '/#shop', on.shop],
+  [t.navAbout, '/#about', on.socials !== false || on.currently !== false],
+  [t.navContact, '/#contact', on.contact],
+].filter(([, , show]) => show !== false);
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{pageTitle}</title>
+  <meta name="description" content={desc}>
+  <meta property="og:title" content={pageTitle}>
+  <meta property="og:description" content={desc}>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=Caveat:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&display=swap">
+</head>
+<body>
+  <header class="wrap nav">
+    <nav class="nav-links" aria-label="Main">
+      <a href="/" class="nav-home" aria-label="Home"><span class="tv-woven silk"><span class="tv-woven-name">{s.name.toUpperCase()}</span></span></a>
+      {links.map(([label, href]) => <a href={href} aria-current={current === href ? 'page' : undefined}>{label}</a>)}
+      {s.instagram && <a href={`https://instagram.com/${s.instagram}`} rel="me noopener">{t.navInstagram}</a>}
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <slot />
+
+    <footer class="foot" aria-label="Site footer">
+      <span class="tv-woven silk"><span class="tv-woven-name">{s.name.toUpperCase()}</span><span class="tv-woven-sub">{t.footerLabel}</span></span>
+      {on.footerScript !== false && <p class="tv-issue">{t.footerScript}</p>}
+      <nav aria-label="Footer">
+        {s.instagram && <a href={`https://instagram.com/${s.instagram}`} rel="me noopener">Instagram</a>}
+        {s.pinterest && <a href={`https://pinterest.com/${s.pinterest}`} rel="me noopener">Pinterest</a>}
+        {on.contact !== false && <a href="/#contact">{t.navContact}</a>}
+      </nav>
+      <p class="copy">© {new Date().getFullYear()} {s.name} · {t.footerCopy}</p>
+      <p class="own">{s.footerLine}</p>
+    </footer>
+  </main>
+</body>
+</html>

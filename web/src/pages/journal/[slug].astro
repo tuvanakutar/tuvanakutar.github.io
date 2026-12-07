@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, getPost, getSettings, img, richText, fmtDate } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((p: any) => ({ params: { slug: p.slug } }));
+}
+const { slug } = Astro.params;
+const post: any = await getPost(slug!);
+const cover = img(post?.cover);
+const t: any = (await getSettings()).texts || {};
+---
+<Base title={post.title} description={post.excerpt}>
+  <article class="article sec" style="padding-top: 56px;">
+    <p class="tv-issue" style="text-align: left; margin: 0 0 4px;">{t.cardIssue} {String(post.issue ?? '').padStart(2, '0')}</p>
+    <h1 class="h2">{post.title}</h1>
+    <div class="tv-libcard">
+      <div class="tv-libcard-head">{(t.journalScript || '').toUpperCase()}</div>
+      <div class="tv-libcard-row"><div class="tv-libcard-k">{t.cardTopic}</div><div class="tv-libcard-v">{post.topic}</div></div>
+      <div class="tv-libcard-cols">
+        <div class="tv-libcard-k">{t.cardDate}</div><div class="tv-libcard-k">{t.cardRead}</div>
+        <div class="tv-libcard-v">{fmtDate(post.date)}</div><div class="tv-libcard-v">{post.readTime}</div>
+      </div>
+    </div>
+    {cover && <figure class="post-img" style="margin-top: 0;"><img src={cover} alt={post.cover?.alt || post.title}></figure>}
+    <div class="prose" set:html={richText(post.body)} />
+    <p style="margin-top: 56px;"><a class="lnk" href="/journal/">{t.journalBack}</a></p>
+  </article>
+</Base>

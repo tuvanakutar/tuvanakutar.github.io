@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getProjects, getSettings, img } from '../../lib/content';
+const projects = await getProjects();
+const t: any = (await getSettings()).texts || {};
+---
+<Base title={t.navPortfolio} current="/portfolio/">
+  <section class="sec" style="padding-top: 56px;" aria-labelledby="h">
+    <p class="kick">{t.portfolioKicker}</p>
+    <h1 id="h" style="margin: 0;"><span class="tv-cutout" style="--tv-tilt: -2deg;"><span class="tv-cutout-soft" style="font-size: clamp(40px, 5vw, 64px);">{t.portfolioSoft}</span><span class="tv-cutout-bold" style="font-size: clamp(34px, 4.4vw, 56px);">{t.portfolioBold}</span></span></h1>
+    <div class="cards" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));">
+      {projects.map((p: any, i: number) => {
+        const src = img(p.image);
+        const Tag = p.link ? 'a' : 'article';
+        return (
+          <Tag class="sheet" href={p.link || undefined} style="display: block; text-decoration: none; color: inherit;">
+            {i % 2 === 0
+              ? <span class="tv-tape tv-tape-top" aria-hidden="true"></span>
+              : <span class="tv-clip" aria-hidden="true"><svg viewBox="0 0 22 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 22V52a5 5 0 0 1-10 0V10a8 8 0 0 1 16 0v40a11 11 0 0 1-22 0V22"/></svg></span>}
+            {src ? <img class="ph-img" src={src} alt={p.image?.alt || p.title} loading="lazy" style="aspect-ratio: 4 / 5;"> : <span class="ph" role="img" aria-label="Project photo" style="aspect-ratio: 4 / 5;"></span>}
+            <div style="display: grid; gap: 6px; margin-top: 14px;">
+              <div class="sheet-row"><b>{t.labelStyle}</b><span>{p.title}</span></div>
+              <div class="sheet-row"><b>{t.labelSample}</b><span>{p.sample}</span></div>
+              <div class="sheet-row"><b>{t.labelYear}</b><span>{p.year}</span></div>
+            </div>
+            {p.note && <p class="tv-note tv-note-rose" style="position: absolute; right: -12px; bottom: -34px; margin: 0; font-size: 24px;"><span>{p.note}</span></p>}
+          </Tag>
+        );
+      })}
+    </div>
+  </section>
+</Base>

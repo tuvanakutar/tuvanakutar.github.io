@@ -1,0 +1,503 @@
+/* Tuvana atelier panel — edits the site's content files on GitHub.
+   Everything lives in the repo: web/src/content/*.json and web/public/uploads/.
+   "YAYINLA" makes one commit; the GitHub workflow then rebuilds the site. */
+(() => {
+  'use strict';
+  const CONTENT = 'web/src/content/';
+  const UPLOADS = 'web/public/uploads/';
+  const FILES = ['settings', 'posts', 'projects', 'shop'];
+  const KEY = 'tuvana-admin';
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const app = $('#app');
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  let cfg = load() || {};
+  let data = {};          // settings, posts, projects, shop
+  let orig = {};          // JSON text as loaded, to detect changes
+  let pending = {};       // uploads not yet published: '/uploads/x.jpg' -> { b64, url }
+  let tab = 'settings';
+  let editing = null;     // { kind: 'post'|'project'|'shop', index }
+  let pinItem = 0;
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch {} }
+
+  /* ---------- GitHub ---------- */
+  async function gh(path, opts = {}) {
+    const res = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}${path}`, {
+      ...opts,
+      headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${cfg.token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) },
+    });
+    if (!res.ok) {
+      const t = await res.text();
+      throw new Error(res.status === 401 ? 'Anahtar (token) geçersiz ya da süresi dolmuş.' : res.status === 404 ? 'Depo bulunamadı ya da anahtarın bu depoya izni yok.' : `GitHub ${res.status}: ${t.slice(0, 160)}`);
+    }
+    return res.status === 204 ? null : res.json();
+  }
+  const b64ToText = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g, '')), (c) => c.charCodeAt(0)));
+  const textToB64 = (txt) => { const b = new TextEncoder().encode(txt); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
+
+  async function loadAll() {
+    for (const f of FILES) {
+      const r = await gh(`/contents/${CONTENT}${f}.json?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`);
+      const txt = b64ToText(r.content);
+      data[f] = JSON.parse(txt);
+      orig[f] = ser(data[f]);
+    }
+    data.settings.texts ||= {};
+    data.settings.sections ||= {};
+    data.settings.currently ||= {};
+    data.settings.instagramPhotos ||= [];
+  }
+
+  const ser = (v, sp) => JSON.stringify(v, (k, x) => (k.startsWith('_') ? undefined : x), sp);
+  const changedFiles = () => FILES.filter((f) => ser(data[f]) !== orig[f]);
+  const isDirty = () => changedFiles().length > 0 || Object.keys(pending).length > 0;
+
+  async function publish() {
+    const files = changedFiles();
+    const uploads = Object.entries(pending);
+    if (!files.length && !uploads.length) return;
+    setStatus('yayınlanıyor…');
+    $('#publish').disabled = true;
+    try {
+      const ref = await gh(`/git/ref/heads/${cfg.branch}`);
+      const base = await gh(`/git/commits/${ref.object.sha}`);
+      const tree = [];
+      for (const [src, u] of uploads) {
+        const blob = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: u.b64, encoding: 'base64' }) });
+        tree.push({ path: 'web/public' + src, mode: '100644', type: 'blob', sha: blob.sha });
+      }
+      for (const f of files) {
+        const blob = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: textToB64(ser(data[f], 2) + '\n'), encoding: 'base64' }) });
+        tree.push({ path: `${CONTENT}${f}.json`, mode: '100644', type: 'blob', sha: blob.sha });
+      }
+      const newTree = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base.tree.sha, tree }) });
+      const names = { settings: 'ayarlar', posts: 'journal', projects: 'portfolyo', shop: 'shop' };
+      const msg = `Panel: ${[...files.map((f) => names[f]), uploads.length ? `${uploads.length} fotoğraf` : ''].filter(Boolean).join(', ')} güncellendi`;
+      const commit = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message: msg, tree: newTree.sha, parents: [ref.object.sha] }) });
+      await gh(`/git/refs/heads/${cfg.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
+      for (const f of files) orig[f] = ser(data[f]);
+      // keep showing local previews until the new site is live
+      for (const [src, u] of uploads) shown[src] = u.url;
+      pending = {};
+      setStatus('');
+      toast('Yayınlandı. Site 1–2 dakika içinde güncellenir.');
+    } catch (e) {
+      setStatus('');
+      toast('Yayınlanamadı: ' + e.message);
+    }
+    refreshPublish();
+  }
+
+  /* ---------- images ---------- */
+  const shown = {};
+  const imgUrl = (src) => (pending[src]?.url || shown[src] || src || '');
+  const slugify = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+
+  async function readImage(file, max = 1800) {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.86));
+    const b64 = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+    const d = new Date();
+    const src = `/uploads/${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${slugify(file.name.replace(/\.[^.]+$/, '')) || 'foto'}-${Math.random().toString(36).slice(2, 6)}.jpg`;
+    pending[src] = { b64, url: URL.createObjectURL(blob) };
+    return src;
+  }
+
+  /* ---------- path helpers ---------- */
+  function getPath(path) { return path.split('.').reduce((o, k) => (o == null ? o : o[k]), data); }
+  function setPath(path, val) {
+    const ks = path.split('.'); const last = ks.pop();
+    const o = ks.reduce((o, k) => (o[k] ??= {}), data);
+    o[last] = val;
+  }
+
+  /* ---------- UI bits ---------- */
+  function setStatus(t) { $('#status').textContent = t; }
+  function refreshPublish() {
+    const d = isDirty();
+    $('#publish').disabled = !d;
+    if (!$('#status').textContent || $('#status').textContent === 'kaydedilmemiş değişiklik var') setStatus(d ? 'kaydedilmemiş değişiklik var' : '');
+  }
+  let toastT;
+  function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (el.hidden = true), 4200); }
+
+  const field = (label, path, { type = 'text', hint = '', wide = false, rows = 3 } = {}) => {
+    const v = getPath(path) ?? '';
+    const input = type === 'textarea'
+      ? `<textarea data-bind="${path}" rows="${rows}">${esc(v)}</textarea>`
+      : `<input type="${type}" data-bind="${path}" value="${esc(v)}"${type === 'number' ? ' data-num' : ''}>`;
+    return `<label class="field${wide ? ' wide' : ''}"><span>${esc(label)}</span>${input}${hint ? `<small class="hint">${esc(hint)}</small>` : ''}</label>`;
+  };
+  const photo = (label, path) => {
+    const v = getPath(path);
+    return `<div class="photo"><span class="field"><span>${esc(label)}</span></span>
+      <div class="photo-frame">${v ? `<img src="${esc(imgUrl(v))}" alt="">` : '<span class="ph"></span>'}</div>
+      <div class="photo-actions">
+        <span class="btn small file-btn">${v ? 'Değiştir' : 'Fotoğraf yükle'}<input type="file" accept="image/*" data-photo="${path}" aria-label="${esc(label)}"></span>
+        ${v ? `<button class="btn small quiet" data-clear="${path}">Kaldır</button>` : ''}
+      </div></div>`;
+  };
+  const toggle = (label, key, hint) => {
+    const on = data.settings.sections[key] !== false;
+    return `<label class="row" style="cursor:pointer"><span class="row-main"><span class="row-title">${esc(label)}</span><br><span class="row-sub">${esc(hint)}</span></span>
+      <span class="btn small ${on ? 'primary' : ''}" aria-hidden="true">${on ? 'AÇIK' : 'KAPALI'}</span>
+      <input type="checkbox" data-toggle="${key}" ${on ? 'checked' : ''} style="width:22px;height:22px"></label>`;
+  };
+
+  /* ---------- screens ---------- */
+  function renderLogin(err = '') {
+    $('#topActions').hidden = true;
+    app.innerHTML = `
+      <div class="card login">
+        <p class="script">welcome back</p>
+        <h1>Atelier paneli</h1>
+        <p class="muted">Panel, sitenin içeriklerini GitHub deponda değiştirir. Bir kez giriş yaparsın; bilgiler sadece bu tarayıcıda saklanır.</p>
+        ${err ? `<p class="err">${esc(err)}</p>` : ''}
+        <form id="login" class="grid2" style="margin-top:20px">
+          <label class="field"><span>GitHub kullanıcı adın</span><input name="owner" value="${esc(cfg.owner || '')}" required autocomplete="username"></label>
+          <label class="field"><span>Depo adı</span><input name="repo" value="${esc(cfg.repo || 'tuvana-site')}" required></label>
+          <label class="field wide"><span>Anahtar (token)</span><input name="token" type="password" value="" required autocomplete="current-password"></label>
+          <div class="field wide"><button class="btn stamp" type="submit">GİRİŞ</button></div>
+        </form>
+        <p class="section-title">Anahtar nasıl alınır?</p>
+        <ol>
+          <li>GitHub → profil fotoğrafın → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+          <li>Repository access: <b>Only select repositories</b> → depon.</li>
+          <li>Permissions → Repository → <b>Contents: Read and write</b>.</li>
+          <li>Oluşan anahtarı buraya yapıştır.</li>
+        </ol>
+      </div>`;
+    $('#login').onsubmit = async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      cfg = { owner: f.get('owner').trim(), repo: f.get('repo').trim(), token: f.get('token').trim() };
+      try {
+        app.innerHTML = '<p class="loading">Açılıyor…</p>';
+        const repo = await gh('');
+        cfg.branch = repo.default_branch || 'main';
+        await loadAll();
+        save();
+        render();
+      } catch (er) { renderLogin(er.message); }
+    };
+  }
+
+  const TABS = [
+    ['settings', 'Hakkımda'], ['texts', 'Metinler'], ['sections', 'Bölümler'],
+    ['journal', 'Journal'], ['portfolio', 'Portfolyo'], ['shop', 'Shop the post'], ['instagram', 'Instagram'],
+  ];
+
+  function render() {
+    $('#topActions').hidden = false;
+    const tabs = `<div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>`;
+    const body = { settings: vSettings, texts: vTexts, sections: vSections, journal: vJournal, portfolio: vPortfolio, shop: vShop, instagram: vInstagram }[tab]();
+    app.innerHTML = tabs + body;
+    afterRender();
+    refreshPublish();
+  }
+
+  function vSettings() {
+    const S = 'settings.';
+    return `<p class="script">hello</p><h1>Hakkımda</h1>
+      <div class="card" style="margin-top:28px"><div class="grid2">
+        ${field('Ad soyad', S + 'name')}${field('Occupation (unvan)', S + 'occupation', { hint: 'Boş bırakırsan bu satır gizlenir.' })}
+        ${field('Born in', S + 'bornIn')}${field('Lives in', S + 'livesIn')}
+        ${field('Loves', S + 'loves', { wide: true })}
+      </div>
+      <p class="section-title">İki polaroid</p>
+      <div class="grid2">
+        <div>${photo('Polaroid 1', S + 'heroPhoto')}${field('Altyazı', S + 'heroCaption')}</div>
+        <div>${photo('Polaroid 2', S + 'atelierPhoto')}${field('Altyazı', S + 'atelierCaption')}</div>
+      </div>
+      <p class="section-title">Currently kartı</p>
+      <div class="grid2">
+        ${field('Reading', S + 'currently.reading')}${field('Sewing', S + 'currently.sewing')}
+        ${field('Wearing', S + 'currently.wearing')}${field('Listening', S + 'currently.listening')}
+      </div>
+      <p class="hint">Boş bıraktığın satır kartta görünmez.</p>
+      <p class="section-title">Sosyal medya ve iletişim</p>
+      <div class="grid2">
+        ${field('Instagram kullanıcı adı', S + 'instagram', { hint: '@ olmadan' })}
+        ${field('Pinterest kullanıcı adı', S + 'pinterest', { hint: 'Boş bırakırsan gizlenir' })}
+        ${field('E-posta', S + 'email', { type: 'email', hint: 'İletişim formu mesajları bu adrese yazılır' })}
+        ${field('Contact kısa yazı', S + 'contactIntro', { type: 'textarea', rows: 2 })}
+        ${field('Footer satırı', S + 'footerLine', { wide: true })}
+      </div></div>`;
+  }
+
+  const TEXTS = [
+    ['Genel', [['siteTitle', 'Sekme başlığı (Google’da görünen ad)'], ['siteDescription', 'Site açıklaması (Google’da görünen)']]],
+    ['Menü', [['navPortfolio', 'Portfolio'], ['navJournal', 'Journal'], ['navShop', 'Shop'], ['navAbout', 'About'], ['navContact', 'Contact'], ['navInstagram', 'Instagram']]],
+    ['Giriş', [['introTitle', 'Büyük başlık'], ['labelName', 'Form: Name'], ['labelOccupation', 'Form: Occupation'], ['labelBornIn', 'Form: Born in'], ['labelLivesIn', 'Form: Lives in'], ['labelLoves', 'Form: Loves']]],
+    ['Find me ve Currently', [['findMe', 'El yazısı başlık'], ['emailRibbon', 'Email kurdelesi'], ['emailRibbonEmpty', 'E-posta yoksa yazan'], ['currentlyTitle', 'Kart başlığı'], ['labelReading', 'Reading'], ['labelSewing', 'Sewing'], ['labelWearing', 'Wearing'], ['labelListening', 'Listening']]],
+    ['Journal', [['journalScript', 'El yazısı başlık'], ['journalTitle', 'Ana sayfa başlığı'], ['journalAll', 'Tüm yazılar linki'], ['journalPageTitle', 'Journal sayfası başlığı'], ['journalBack', 'Yazıdan geri dönüş linki'], ['cardIssue', 'Kart: ISSUE'], ['cardTitle', 'Kart: Title'], ['cardTopic', 'Kart: Topic'], ['cardDate', 'Kart: Date'], ['cardRead', 'Kart: Read']]],
+    ['Portfolyo', [['portfolioKicker', 'Üst satır'], ['portfolioSoft', 'Manşet italik kelime'], ['portfolioBold', 'Manşet kalın kelime'], ['labelStyle', 'Kart: Style'], ['labelSample', 'Kart: Sample #'], ['labelYear', 'Kart: Date']]],
+    ['Shop the post', [['shopTitle', 'Ana sayfa başlığı'], ['shopAll', 'Tümü linki'], ['shopKicker', 'Shop sayfası üst satır'], ['shopPageTitle', 'Shop sayfası başlığı'], ['shopButton', 'Buton'], ['shopNote', 'Alt not']]],
+    ['Instagram', [['instagramButton', 'Takip butonu']]],
+    ['Contact', [['contactScript', 'El yazısı başlık'], ['contactTitle', 'Başlık'], ['labelEmail', 'Form: Email'], ['labelSubject', 'Form: Subject'], ['labelMessage', 'Form: Message'], ['contactSend', 'Gönder butonu'], ['contactNoEmail', 'E-posta yoksa çıkan not'], ['contactOpening', 'Gönderince çıkan not']]],
+    ['Footer', [['footerLabel', 'Etiket alt satırı'], ['footerScript', 'El yazısı satır'], ['footerCopy', 'Telif satırı']]],
+  ];
+  function vTexts() {
+    return `<p class="script">every word</p><h1>Metinler</h1><p class="muted">Sitede görünen bütün başlık, buton ve etiketler.</p>
+      ${TEXTS.map(([g, list]) => `<div class="card"><p class="section-title" style="margin-top:0">${esc(g)}</p><div class="grid2">
+        ${list.map(([k, l]) => field(l, 'settings.texts.' + k)).join('')}</div></div>`).join('')}`;
+  }
+
+  function vSections() {
+    return `<p class="script">on · off</p><h1>Bölümler</h1>
+      <p class="muted">Kapattığın bölüm sitede ve menüde görünmez; kalanlar boşluk bırakmadan yerleşir. İstediğin zaman geri açabilirsin.</p>
+      <div class="list" style="margin-top:24px">
+        ${toggle('Giriş: başlık ve kimlik formu', 'intro', '“Hello, I’m Tuvana.” ve form')}
+        ${toggle('Giriş: iki polaroid', 'introPhotos', 'Kapalıyken form tüm genişliğe yayılır')}
+        ${toggle('Find me (sosyal medya kurdeleleri)', 'socials', 'Instagram, Pinterest, Email')}
+        ${toggle('Currently kartı', 'currently', 'Reading, Sewing, Wearing, Listening')}
+        ${toggle('Journal', 'journal', 'Ana sayfadaki son 3 yazı ve menü linki')}
+        ${toggle('Shop the post', 'shop', 'Ana sayfadaki gönderi ve menü linki')}
+        ${toggle('Portfolyo', 'portfolio', 'Menüdeki Portfolio linki')}
+        ${toggle('Instagram akışı', 'instagram', 'Polaroid ızgarası')}
+        ${toggle('Contact', 'contact', 'İletişim formu ve menü linki')}
+        ${toggle('Footer el yazısı satırı', 'footerScript', '“made by hand, by Tuvana”')}
+      </div>`;
+  }
+
+  /* --- journal --- */
+  function vJournal() {
+    if (editing?.kind === 'post') return vPost(editing.index);
+    const posts = data.posts;
+    return `<div class="bar"><div><p class="script">Tuvana's Journal</p><h1>Journal</h1></div><button class="btn primary" data-new="post">+ Yeni yazı</button></div>
+      <div class="list">${posts.length ? posts.map((p, i) => `
+        <div class="row">${p.cover ? `<img src="${esc(imgUrl(p.cover))}" alt="">` : '<span class="ph"></span>'}
+          <div class="row-main"><div class="row-title">${esc(p.title || 'Başlıksız')}</div><div class="row-sub">Issue ${esc(p.issue)} · ${esc(p.date)} · ${esc(p.topic)}</div></div>
+          <div class="row-actions"><button class="btn small" data-edit="post:${i}">Düzenle</button><button class="btn small danger" data-del="posts:${i}">Sil</button></div>
+        </div>`).join('') : '<p class="muted">Henüz yazı yok.</p>'}</div>`;
+  }
+  function vPost(i) {
+    const P = `posts.${i}.`;
+    const p = data.posts[i];
+    return `<div class="bar"><button class="btn quiet" data-back>← Yazılar</button><button class="btn small danger" data-del="posts:${i}">Yazıyı sil</button></div>
+      <div class="card"><div class="grid2">
+        ${field('Başlık', P + 'title', { wide: true })}
+        ${field('Link (otomatik)', P + 'slug', { hint: 'Adres: /journal/' + (p.slug || '…') })}
+        ${field('Issue numarası', P + 'issue', { type: 'number' })}
+        ${field('Konu', P + 'topic')}${field('Tarih', P + 'date', { type: 'date' })}
+        ${field('Okuma süresi', P + 'readTime')}
+        ${field('Kısa özet', P + 'excerpt', { type: 'textarea', rows: 2, wide: true })}
+        <div>${photo('Kapak fotoğrafı', P + 'cover')}</div>
+      </div>
+      <p class="section-title">Yazı</p>
+      <div class="md-tools">
+        <button class="btn small" data-md="**|**">Kalın</button><button class="btn small" data-md="_|_">İtalik</button>
+        <button class="btn small" data-md="\n## |">Ara başlık</button><button class="btn small" data-md="\n> |">Alıntı</button>
+        <button class="btn small" data-md="[|](https://)">Link</button>
+        <span class="btn small file-btn">Fotoğraf ekle<input type="file" accept="image/*" data-mdimg="${P}body"></span>
+      </div>
+      <div class="md-split">
+        <label class="field"><span>Yazı</span><textarea data-bind="${P}body" id="mdtext" rows="18">${esc(p.body)}</textarea></label>
+        <div><span class="field"><span>Önizleme</span></span><div class="preview" id="mdprev"></div></div>
+      </div></div>`;
+  }
+
+  /* --- portfolio --- */
+  function vPortfolio() {
+    if (editing?.kind === 'project') return vProject(editing.index);
+    return `<div class="bar"><div><p class="script">atelier</p><h1>Portfolyo</h1></div><button class="btn primary" data-new="project">+ Yeni iş</button></div>
+      <div class="list">${data.projects.map((p, i) => `
+        <div class="row">${p.image ? `<img src="${esc(imgUrl(p.image))}" alt="">` : '<span class="ph"></span>'}
+          <div class="row-main"><div class="row-title">${esc(p.title || 'İsimsiz')}</div><div class="row-sub">Sample ${esc(p.sample)} · ${esc(p.year)}</div></div>
+          <div class="row-actions">
+            <button class="btn small" data-move="projects:${i}:-1" ${i === 0 ? 'disabled' : ''} aria-label="Yukarı">↑</button>
+            <button class="btn small" data-move="projects:${i}:1" ${i === data.projects.length - 1 ? 'disabled' : ''} aria-label="Aşağı">↓</button>
+            <button class="btn small" data-edit="project:${i}">Düzenle</button><button class="btn small danger" data-del="projects:${i}">Sil</button>
+          </div></div>`).join('') || '<p class="muted">Henüz iş yok.</p>'}</div>`;
+  }
+  function vProject(i) {
+    const P = `projects.${i}.`;
+    return `<div class="bar"><button class="btn quiet" data-back>← Portfolyo</button><button class="btn small danger" data-del="projects:${i}">İşi sil</button></div>
+      <div class="card"><div class="grid2">
+        <div>${photo('Fotoğraf', P + 'image')}</div>
+        <div class="grid2" style="align-content:start">
+          ${field('Style (iş adı)', P + 'title', { wide: true })}${field('Sample #', P + 'sample')}${field('Date (yıl)', P + 'year')}
+          ${field('Kalem notu', P + 'note', { hint: 'örn. draping is key! (boş olabilir)', wide: true })}
+          ${field('Link', P + 'link', { type: 'url', hint: 'İsteğe bağlı: kart tıklanınca gideceği adres', wide: true })}
+        </div>
+      </div></div>`;
+  }
+
+  /* --- shop --- */
+  function vShop() {
+    if (editing?.kind === 'shop') return vShopPost(editing.index);
+    return `<div class="bar"><div><p class="script">shop the post</p><h1>Shop the post</h1></div><button class="btn primary" data-new="shop">+ Yeni gönderi</button></div>
+      <p class="muted">Ana sayfada en yeni tarihli gönderi görünür; hepsi /shop sayfasında.</p>
+      <div class="list">${data.shop.map((p, i) => `
+        <div class="row">${p.image ? `<img src="${esc(imgUrl(p.image))}" alt="">` : '<span class="ph"></span>'}
+          <div class="row-main"><div class="row-title">${esc(p.caption || 'Altyazısız')}</div><div class="row-sub">${esc(p.date)} · ${p.items?.length || 0} ürün</div></div>
+          <div class="row-actions"><button class="btn small" data-edit="shop:${i}">Düzenle</button><button class="btn small danger" data-del="shop:${i}">Sil</button></div>
+        </div>`).join('') || '<p class="muted">Henüz gönderi yok.</p>'}</div>`;
+  }
+  function vShopPost(i) {
+    const P = `shop.${i}.`;
+    const p = data.shop[i];
+    p.items ||= [];
+    if (pinItem >= p.items.length) pinItem = 0;
+    return `<div class="bar"><button class="btn quiet" data-back>← Gönderiler</button><button class="btn small danger" data-del="shop:${i}">Gönderiyi sil</button></div>
+      <div class="card"><div class="grid2">
+        <div>
+          <span class="field"><span>Fotoğraf — etiketi yerleştirmek için önce sağdan ürünü seç, sonra fotoğrafa tıkla</span></span>
+          <div class="pinboard" id="pinboard" data-shop="${i}">
+            ${p.image ? `<img src="${esc(imgUrl(p.image))}" alt="" draggable="false">` : '<span class="ph"></span>'}
+            ${p.items.map((it, n) => `<span class="pin${n === pinItem ? ' on' : ''}" style="left:calc(10px + (100% - 20px) * ${(+it.x || 50) / 100});top:calc(10px + (100% - 20px) * ${(+it.y || 50) / 100})">${n + 1}</span>`).join('')}
+          </div>
+          <div class="photo-actions" style="margin-top:10px">
+            <span class="btn small file-btn">${p.image ? 'Fotoğrafı değiştir' : 'Fotoğraf yükle'}<input type="file" accept="image/*" data-photo="${P}image"></span>
+          </div>
+          <div class="grid2" style="margin-top:16px">${field('Altyazı', P + 'caption')}${field('Tarih', P + 'date', { type: 'date' })}</div>
+        </div>
+        <div class="list">
+          ${p.items.map((it, n) => `
+            <div class="item${n === pinItem ? ' on' : ''}">
+              <div class="item-head"><span class="num">${n + 1}</span>
+                <span style="display:flex;gap:6px"><button class="btn small" data-pick="${n}">${n === pinItem ? 'Seçili' : 'Etiketini yerleştir'}</button><button class="btn small danger" data-delitem="${i}:${n}" aria-label="Ürünü sil">Sil</button></span></div>
+              <div class="grid2">${field('Marka', `${P}items.${n}.brand`)}${field('Ürün adı', `${P}items.${n}.name`)}${field('Fiyat', `${P}items.${n}.price`)}${field('Link', `${P}items.${n}.url`, { type: 'url' })}</div>
+            </div>`).join('')}
+          <button class="btn" data-additem="${i}">+ Ürün ekle</button>
+        </div>
+      </div></div>`;
+  }
+
+  /* --- instagram --- */
+  function vInstagram() {
+    const list = data.settings.instagramPhotos;
+    return `<p class="script">@${esc(data.settings.instagram)}</p><h1>Instagram</h1>
+      <div class="card" style="margin-top:24px">
+        <p style="margin-top:0">Site, depoya eklediğin <b>INSTAGRAM_TOKEN</b> ile son 6 gönderini her gün kendisi çeker (README’de anlatılıyor). Anahtar yoksa ya da Instagram’a ulaşılamazsa aşağıda seçtiğin fotoğraflar gösterilir.</p>
+        <p class="section-title">Yedek fotoğraflar (en fazla 6)</p>
+        <div class="ig-grid">
+          ${list.map((src, n) => `<div class="photo"><div class="photo-frame"><img src="${esc(imgUrl(src))}" alt=""></div><button class="btn small quiet" data-igdel="${n}">Kaldır</button></div>`).join('')}
+          ${list.length < 6 ? `<div class="photo"><div class="photo-frame"><span class="ph"></span></div><span class="btn small file-btn">Ekle<input type="file" accept="image/*" multiple data-igadd></span></div>` : ''}
+        </div>
+      </div>`;
+  }
+
+  /* ---------- events ---------- */
+  function afterRender() {
+    const t = $('#mdtext');
+    if (t) {
+      const upd = () => { const h = window.marked ? window.marked.parse(t.value || '') : esc(t.value); $('#mdprev').innerHTML = h.replace(/src="(\/uploads\/[^"]+)"/g, (m, s) => `src="${esc(imgUrl(s))}"`); };
+      t.addEventListener('input', upd); upd();
+    }
+  }
+
+  app.addEventListener('input', (e) => {
+    const el = e.target;
+    if (el.dataset.bind) {
+      let v = el.value;
+      if (el.dataset.num !== undefined) v = v === '' ? '' : Number(v);
+      setPath(el.dataset.bind, v);
+      if (/^posts\.\d+\.title$/.test(el.dataset.bind)) {
+        const i = +el.dataset.bind.split('.')[1];
+        const p = data.posts[i];
+        if (!p._slugTouched) { p.slug = slugify(v) || p.slug; const s = $(`[data-bind="posts.${i}.slug"]`); if (s) s.value = p.slug; }
+      }
+      if (/^posts\.\d+\.slug$/.test(el.dataset.bind)) data.posts[+el.dataset.bind.split('.')[1]]._slugTouched = true;
+      refreshPublish();
+    }
+  });
+
+  app.addEventListener('change', async (e) => {
+    const el = e.target;
+    if (el.dataset.toggle) { data.settings.sections[el.dataset.toggle] = el.checked; render(); return; }
+    if (el.dataset.photo && el.files[0]) { setPath(el.dataset.photo, await readImage(el.files[0])); render(); return; }
+    if (el.dataset.igadd !== undefined) {
+      for (const f of [...el.files].slice(0, 6 - data.settings.instagramPhotos.length)) data.settings.instagramPhotos.push(await readImage(f, 900));
+      render(); return;
+    }
+    if (el.dataset.mdimg && el.files[0]) {
+      const src = await readImage(el.files[0]);
+      const t = $('#mdtext');
+      const ins = `\n\n![${el.files[0].name.replace(/\.[^.]+$/, '')}](${src})\n\n`;
+      t.setRangeText(ins, t.selectionStart, t.selectionEnd, 'end');
+      t.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+
+  app.addEventListener('click', (e) => {
+    const b = e.target.closest('button, #pinboard');
+    if (!b) return;
+    const d = b.dataset;
+    if (d.tab) { tab = d.tab; editing = null; render(); return; }
+    if (d.back !== undefined) { editing = null; render(); return; }
+    if (d.edit) { const [kind, i] = d.edit.split(':'); editing = { kind, index: +i }; pinItem = 0; render(); window.scrollTo(0, 0); return; }
+    if (d.new) {
+      const today = new Date(); const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      if (d.new === 'post') {
+        const next = Math.max(0, ...data.posts.map((p) => +p.issue || 0)) + 1;
+        data.posts.unshift({ slug: `issue-${next}`, title: '', issue: next, topic: '', date: iso, readTime: '', excerpt: '', cover: '', body: '' });
+        editing = { kind: 'post', index: 0 };
+      } else if (d.new === 'project') {
+        data.projects.push({ id: 'p' + Date.now(), title: '', sample: String(data.projects.length + 1).padStart(2, '0'), year: String(today.getFullYear()), note: '', image: '', link: '' });
+        editing = { kind: 'project', index: data.projects.length - 1 };
+      } else {
+        data.shop.unshift({ id: 's' + Date.now(), image: '', caption: '', date: iso, items: [{ brand: '', name: '', price: '', url: '', x: 50, y: 50 }] });
+        editing = { kind: 'shop', index: 0 };
+      }
+      pinItem = 0; render(); return;
+    }
+    if (d.del) {
+      const [list, i] = d.del.split(':');
+      if (!confirmInline(b)) return;
+      data[list].splice(+i, 1); editing = null; render(); return;
+    }
+    if (d.move) { const [list, i, dir] = d.move.split(':'); const a = data[list]; const j = +i + +dir; [a[+i], a[j]] = [a[j], a[+i]]; render(); return; }
+    if (d.clear) { setPath(d.clear, ''); render(); return; }
+    if (d.igdel !== undefined) { data.settings.instagramPhotos.splice(+d.igdel, 1); render(); return; }
+    if (d.pick !== undefined) { pinItem = +d.pick; render(); return; }
+    if (d.additem) { const p = data.shop[+d.additem]; p.items.push({ brand: '', name: '', price: '', url: '', x: 50, y: 50 }); pinItem = p.items.length - 1; render(); return; }
+    if (d.delitem) { const [i, n] = d.delitem.split(':').map(Number); if (!confirmInline(b)) return; data.shop[i].items.splice(n, 1); pinItem = 0; render(); return; }
+    if (d.md) {
+      const t = $('#mdtext'); const [a, z] = d.md.split('|');
+      const sel = t.value.slice(t.selectionStart, t.selectionEnd);
+      t.setRangeText(a + sel + z, t.selectionStart, t.selectionEnd, 'end');
+      t.focus(); t.dispatchEvent(new Event('input', { bubbles: true })); return;
+    }
+    if (b.id === 'pinboard') {
+      const p = data.shop[+b.dataset.shop];
+      if (!p.items.length) return;
+      const r = b.getBoundingClientRect();
+      const x = Math.round(((e.clientX - r.left - 10) / (r.width - 20)) * 100);
+      const y = Math.round(((e.clientY - r.top - 10) / (r.height - 20)) * 100);
+      p.items[pinItem].x = Math.max(0, Math.min(100, x));
+      p.items[pinItem].y = Math.max(0, Math.min(100, y));
+      render();
+    }
+  });
+
+  // Delete needs a second click on the same button: no browser dialogs.
+  function confirmInline(btn) {
+    if (btn.dataset.armed) return true;
+    btn.dataset.armed = '1';
+    const txt = btn.textContent;
+    btn.textContent = 'Emin misin? Tekrar bas';
+    setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = txt; } }, 3000);
+    return false;
+  }
+
+  $('#publish').onclick = publish;
+  $('#logout').onclick = () => {
+    if (isDirty() && !$('#logout').dataset.armed) { $('#logout').dataset.armed = '1'; toast('Yayınlanmamış değişiklikler var. Çıkmak için tekrar bas.'); return; }
+    localStorage.removeItem(KEY); cfg = {}; data = {}; pending = {}; renderLogin();
+  };
+  window.addEventListener('beforeunload', (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* ---------- start ---------- */
+  (async () => {
+    if (!cfg.token) return renderLogin();
+    try { await loadAll(); render(); } catch (e) { renderLogin(e.message); }
+  })();
+})();

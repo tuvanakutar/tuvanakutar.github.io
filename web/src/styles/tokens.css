@@ -1,0 +1,79 @@
+/* Tuvana — generated from tokens.json */
+:root, [data-theme="light"] {
+  --paper: #fae9f1;
+  --paper-cream: #fbf6ee;
+  --paper-white: #fffdfb;
+  --powder: #ecc5d3;
+  --blush-deep: #e3a9bf;
+  --rose: #a8395f;
+  --on-rose: #fffdfb;
+  --ink: #1f1a1c;
+  --ink-muted: #6b5560;
+  --on-ink: #fbf6ee;
+  --line: #1f1a1c;
+  --hairline: rgba(31,26,28,0.18);
+  --kraft: #c49a6c;
+  --silver: #8f9296;
+  --tape: rgba(239,227,200,0.78);
+  --vellum: rgba(253,240,245,0.72);
+  --focus: #a8395f;
+  --shadow-paper: 0 1px 2px rgba(31,26,28,0.10), 0 6px 18px rgba(31,26,28,0.08);
+  --shadow-lift: 0 2px 4px rgba(31,26,28,0.12), 0 14px 32px rgba(31,26,28,0.14);
+}
+[data-theme="dark"] {
+  --paper: #1d1719;
+  --paper-cream: #2a2225;
+  --paper-white: #332a2d;
+  --powder: #5a3a47;
+  --blush-deep: #7a4a5d;
+  --rose: #e88aab;
+  --on-rose: #1d1719;
+  --ink: #f6e8ee;
+  --ink-muted: #c9b1bb;
+  --on-ink: #1f1a1c;
+  --line: #f6e8ee;
+  --hairline: rgba(246,232,238,0.2);
+  --kraft: #8a6a4b;
+  --silver: #b9bcc0;
+  --tape: rgba(214,200,170,0.55);
+  --vellum: rgba(42,34,37,0.72);
+  --focus: #e88aab;
+  --shadow-paper: 0 1px 2px rgba(0,0,0,0.5), 0 6px 18px rgba(0,0,0,0.4);
+  --shadow-lift: 0 2px 4px rgba(0,0,0,0.55), 0 14px 32px rgba(0,0,0,0.5);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-md: 6px;
+  --radius-pill: 999px;
+  --tilt-sm: 1.5deg;
+  --tilt-md: 3deg;
+  --tilt-lg: 7deg;
+  --font-serif: "Cormorant Garamond", "Times New Roman", Georgia, serif;
+  --font-script: "Pinyon Script", "Snell Roundhand", cursive;
+  --font-sans: Archivo, "Helvetica Neue", Arial, sans-serif;
+  --font-hand: Caveat, "Bradley Hand", cursive;
+}
+.display-xl { font-family: var(--font-serif); font-size: 88px; line-height: 0.95; font-weight: 500; letter-spacing: -0.01em; }
+.display { font-family: var(--font-serif); font-size: 56px; line-height: 1.0; font-weight: 500; }
+.title { font-family: var(--font-serif); font-size: 36px; line-height: 1.1; font-weight: 500; }
+.heading { font-family: var(--font-serif); font-size: 24px; line-height: 1.2; font-weight: 600; }
+.label-serif { font-family: var(--font-serif); font-size: 15px; line-height: 1.2; font-weight: 600; letter-spacing: 0.04em; }
+.script-lg { font-family: var(--font-script); font-size: 48px; line-height: 1.15; font-weight: 400; }
+.script { font-family: var(--font-script); font-size: 30px; line-height: 1.2; font-weight: 400; }
+.cutout { font-family: var(--font-sans); font-size: 40px; line-height: 1.0; font-weight: 800; letter-spacing: -0.02em; }
+.body { font-family: var(--font-sans); font-size: 16px; line-height: 1.55; font-weight: 400; }
+.body-sm { font-family: var(--font-sans); font-size: 14px; line-height: 1.45; font-weight: 400; }
+.label { font-family: var(--font-sans); font-size: 12px; line-height: 1.2; font-weight: 600; letter-spacing: 0.08em; }
+.label-wide { font-family: var(--font-sans); font-size: 11px; line-height: 1.2; font-weight: 600; letter-spacing: 0.42em; }
+.caption { font-family: var(--font-sans); font-size: 13px; line-height: 1.35; font-weight: 400; }
+.hand-lg { font-family: var(--font-hand); font-size: 30px; line-height: 1.1; font-weight: 500; }
+.hand { font-family: var(--font-hand); font-size: 22px; line-height: 1.2; font-weight: 400; }

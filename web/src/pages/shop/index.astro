@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import ShopPost from '../../components/ShopPost.astro';
+import { getShopPosts, getSettings } from '../../lib/content';
+const posts = await getShopPosts();
+const t: any = (await getSettings()).texts || {};
+---
+<Base title={t.shopKicker} current="/#shop">
+  <section class="sec" style="padding-top: 56px;" aria-labelledby="h">
+    <p class="kick">{t.shopKicker}</p>
+    <h1 id="h" class="h2" style="margin-bottom: 48px;">{t.shopPageTitle}</h1>
+    {posts.map((p: any) => <ShopPost post={p} button={t.shopButton} />)}
+    <p class="lede" style="margin-top: 64px; font-size: 16px;">{t.shopNote}</p>
+  </section>
+</Base>

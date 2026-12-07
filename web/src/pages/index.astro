@@ -1,0 +1,145 @@
+---
+import Base from '../layouts/Base.astro';
+import ShopPost from '../components/ShopPost.astro';
+import IssueCard from '../components/IssueCard.astro';
+import { getSettings, getPosts, getShopPosts, getInstagram, img } from '../lib/content';
+
+const s: any = await getSettings();
+const t = s.texts || {};
+const on = s.sections || {};
+const show = (k: string) => on[k] !== false;
+const posts = await getPosts(3);
+const shop = await getShopPosts(1);
+const ig = await getInstagram(s);
+const cur = s.currently || {};
+const hero = img(s.heroPhoto);
+const atelier = img(s.atelierPhoto);
+const curRows = [
+  [t.labelReading, cur.reading], [t.labelSewing, cur.sewing],
+  [t.labelWearing, cur.wearing], [t.labelListening, cur.listening],
+].filter(([, v]) => v);
+---
+<Base>
+  {(show('intro') || show('introPhotos')) && (
+    <section class="intro" aria-label={s.name}>
+      {show('intro') && (
+        <div class="intro-text">
+          <h1 class="h2" style="margin: 0 0 32px;">{t.introTitle}</h1>
+          <div class="tv-form">
+            <div class="tv-form-cell end" style="--span: 6;"><div class="tv-form-k">{t.labelName}</div><div class="tv-form-v">{s.name}</div></div>
+            {s.occupation && <div class="tv-form-cell end" style="--span: 6;"><div class="tv-form-k">{t.labelOccupation}</div><div class="tv-form-v">{s.occupation}</div></div>}
+            <div class="tv-form-cell" style="--span: 3;"><div class="tv-form-k">{t.labelBornIn}</div><div class="tv-form-v">{s.bornIn}</div></div>
+            <div class="tv-form-cell end" style="--span: 3;"><div class="tv-form-k">{t.labelLivesIn}</div><div class="tv-form-v">{s.livesIn}</div></div>
+            <div class="tv-form-cell end last" style="--span: 6;"><div class="tv-form-k">{t.labelLoves}</div><div class="tv-form-v">{s.loves}</div></div>
+          </div>
+        </div>
+      )}
+      {show('introPhotos') && (
+        <div class="intro-photos">
+          <figure class="tv-polaroid p1">
+            <span class="tv-tape tv-tape-top" aria-hidden="true"></span>
+            {hero ? <img class="ph-img" src={hero} alt={s.name} style="aspect-ratio: 4 / 5;"> : <span class="ph" role="img" aria-label="Photo" style="aspect-ratio: 4 / 5;"></span>}
+            {s.heroCaption && <figcaption>{s.heroCaption}</figcaption>}
+          </figure>
+          <figure class="tv-polaroid p2">
+            <span class="tv-clip" aria-hidden="true"><svg viewBox="0 0 22 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 22V52a5 5 0 0 1-10 0V10a8 8 0 0 1 16 0v40a11 11 0 0 1-22 0V22"/></svg></span>
+            {atelier ? <img class="ph-img" src={atelier} alt={s.atelierCaption || 'Atelier'} style="aspect-ratio: 4 / 5;"> : <span class="ph" role="img" aria-label="Photo" style="aspect-ratio: 4 / 5;"></span>}
+            {s.atelierCaption && <figcaption>{s.atelierCaption}</figcaption>}
+          </figure>
+        </div>
+      )}
+    </section>
+  )}
+
+  {(show('socials') || show('currently')) && (
+    <section id="about" class="sec about" aria-label={t.navAbout}>
+      {show('socials') && (
+        <nav class="social" aria-label="Social media">
+          <p class="tv-issue">{t.findMe}</p>
+          {s.instagram && <a href={`https://instagram.com/${s.instagram}`} class="ribbon" rel="me noopener"><span>Instagram</span><small>@{s.instagram}</small></a>}
+          {s.pinterest && <a href={`https://pinterest.com/${s.pinterest}`} class="ribbon" rel="me noopener"><span>Pinterest</span><small>@{s.pinterest}</small></a>}
+          <a href={s.email ? `mailto:${s.email}` : '#contact'} class="ribbon"><span>{t.emailRibbon}</span><small>{s.email || t.emailRibbonEmpty}</small></a>
+        </nav>
+      )}
+      {show('currently') && curRows.length > 0 && (
+        <aside class="tv-libcard currently" aria-label={t.currentlyTitle}>
+          <div class="tv-libcard-head">{t.currentlyTitle}</div>
+          {curRows.map(([k, v], i) => (
+            <div class="tv-libcard-row" style={i === curRows.length - 1 ? 'border-bottom: 0;' : undefined}><div class="tv-libcard-k">{k}</div><div class="tv-libcard-v">{v}</div></div>
+          ))}
+        </aside>
+      )}
+    </section>
+  )}
+
+  {show('journal') && posts.length > 0 && (
+    <section id="journal" class="sec" aria-labelledby="jr-h">
+      <p class="tv-issue" style="text-align: left; margin: 0 0 4px;">{t.journalScript}</p>
+      <h2 id="jr-h" class="h2">{t.journalTitle}</h2>
+      <div class="cards">{posts.map((p: any) => <IssueCard post={p} />)}</div>
+      <p style="margin: 40px 0 0;"><a class="lnk" href="/journal/">{t.journalAll}</a></p>
+    </section>
+  )}
+
+  {show('shop') && shop.length > 0 && (
+    <section id="shop" class="sec" aria-labelledby="sh-h">
+      <h2 id="sh-h" class="h2" style="margin-bottom: 40px;">{t.shopTitle}</h2>
+      {shop.map((p: any) => <ShopPost post={p} button={t.shopButton} />)}
+      <p style="margin: 40px 0 0;"><a class="lnk" href="/shop/">{t.shopAll}</a></p>
+    </section>
+  )}
+
+  {show('instagram') && s.instagram && (
+    <section id="instagram" class="sec" aria-labelledby="ig-h">
+      <div class="ig-head">
+        <h2 id="ig-h" class="h2">@{s.instagram}</h2>
+        <a href={`https://instagram.com/${s.instagram}`} class="tv-btn tv-btn-stamp" rel="me noopener">{t.instagramButton}</a>
+      </div>
+      <div class="ig-grid">
+        {ig.length
+          ? ig.map((p) => <a href={p.href} class="tv-polaroid" rel="noopener"><img src={p.src} alt={p.alt} loading="lazy"></a>)
+          : [0, 1, 2, 3, 4, 5].map(() => <a href={`https://instagram.com/${s.instagram}`} class="tv-polaroid" rel="noopener"><span class="ph" role="img" aria-label="Instagram post"></span></a>)}
+      </div>
+    </section>
+  )}
+
+  {show('contact') && (
+    <section id="contact" class="sec" aria-labelledby="ct-h">
+      <div class="sheet contact">
+        <div class="contact-text">
+          <p class="tv-issue">{t.contactScript}</p>
+          <h2 id="ct-h" class="h2" style="font-size: 48px;">{t.contactTitle}</h2>
+          <p class="lede" style="margin: 16px 0 0; max-width: 340px;">{s.contactIntro}</p>
+        </div>
+        <form id="letter" data-to={s.email} data-none={t.contactNoEmail} data-ok={t.contactOpening}>
+          <div class="row2">
+            <div class="tv-field"><label for="c-name">{t.labelName}</label><input id="c-name" name="name" autocomplete="name" required></div>
+            <div class="tv-field"><label for="c-email">{t.labelEmail}</label><input id="c-email" name="email" type="email" autocomplete="email" required></div>
+          </div>
+          <div class="tv-field"><label for="c-subj">{t.labelSubject}</label><input id="c-subj" name="subject"></div>
+          <div class="tv-field" style="align-items: flex-start;"><label for="c-msg">{t.labelMessage}</label><textarea id="c-msg" name="message" rows="3" required></textarea></div>
+          <div style="display: flex; justify-content: flex-end; align-items: center; gap: 16px; margin-top: 8px;">
+            <p id="letter-note" class="lede" style="margin: 0; font-size: 15px;" aria-live="polite"></p>
+            <button type="submit" class="tv-btn tv-btn-stamp">{t.contactSend}</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  )}
+</Base>
+
+<script>
+  // Contact form without any outside service: opens the visitor's mail app with the letter written in.
+  const form = document.getElementById('letter') as HTMLFormElement | null;
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const note = document.getElementById('letter-note')!;
+    const to = form.dataset.to;
+    if (!to) { note.textContent = form.dataset.none || ''; return; }
+    const f = new FormData(form);
+    const subject = String(f.get('subject') || 'Hello');
+    const body = `${f.get('message')}\n\n— ${f.get('name')} (${f.get('email')})`;
+    window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    note.textContent = form.dataset.ok || '';
+  });
+</script>

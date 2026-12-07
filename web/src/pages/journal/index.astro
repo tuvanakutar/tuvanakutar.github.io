@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import IssueCard from '../../components/IssueCard.astro';
+import { getPosts, getSettings } from '../../lib/content';
+const posts = await getPosts();
+const t: any = (await getSettings()).texts || {};
+---
+<Base title={t.navJournal} current="/#journal">
+  <section class="sec" style="padding-top: 56px;" aria-labelledby="h">
+    <p class="tv-issue" style="text-align: left; margin: 0 0 4px;">{t.journalScript}</p>
+    <h1 id="h" class="h2">{t.journalPageTitle}</h1>
+    <div class="cards">{posts.map((p: any) => <IssueCard post={p} />)}</div>
+  </section>
+</Base>

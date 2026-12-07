@@ -1,0 +1,32 @@
+---
+import { img, fmtDate } from '../lib/content';
+const { post, button = 'Shop' } = Astro.props as { post: any; button?: string };
+const src = img(post.image);
+const items = post.items || [];
+---
+<div class="shop">
+  <figure class="tv-polaroid">
+    <span class="tv-tape tv-tape-top" aria-hidden="true"></span>
+    <span class="pin-wrap">
+      {src
+        ? <img class="ph-img" src={src} alt={post.image?.alt || post.caption || 'Outfit photo'} loading="lazy" style="aspect-ratio: 4 / 5;">
+        : <span class="ph" role="img" aria-label="Photo" style="aspect-ratio: 4 / 5;"></span>}
+      {items.map((it: any, i: number) => (
+        <span class="pin" style={`left: ${it.x ?? 50}%; top: ${it.y ?? 50}%;`} aria-hidden="true">{i + 1}</span>
+      ))}
+    </span>
+    <figcaption>{post.caption}{post.date ? `, ${fmtDate(post.date)}` : ''}</figcaption>
+  </figure>
+  <ol aria-label="Items in this post">
+    {items.map((it: any, i: number) => (
+      <li class="sheet">
+        <span class="num">{i + 1}</span>
+        <span class="item"><span class="tv-form-k">{it.brand}</span><span class="item-name">{it.name}</span></span>
+        {it.price && <span class="price">{it.price}</span>}
+        {it.url
+          ? <a href={it.url} class="tv-btn tv-btn-primary" rel="sponsored noopener" target="_blank">{button}</a>
+          : <span class="tv-btn tv-btn-primary" aria-disabled="true" style="opacity: .55; display: inline-flex; align-items: center;">{button}</span>}
+      </li>
+    ))}
+  </ol>
+</div>
