@@ -4143,7 +4143,7 @@
         "note": "The original Chanel boutique. Mademoiselle Chanel's apartment is upstairs (not open to public). The most storied address in fashion.",
         "tip": "The fragrance room on the ground floor has exclusive Chanel exclusifs.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Balenciaga",
@@ -4191,7 +4191,7 @@
         "note": "The world's largest Sephora flagship. Four floors. Exclusive Paris launches, full ranges of every brand, beauty services.",
         "tip": "Less crowded in the morning. Staff are genuinely knowledgeable.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Diptyque Flagship",
@@ -4527,7 +4527,7 @@
         "note": "Physical space from the world's most trusted pre-loved luxury platform. Authentication done in-person. Rare pieces worth the visit.",
         "tip": "Make an appointment at vestiairecollective.com.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Marché Vernaison",
@@ -4551,7 +4551,7 @@
         "note": "The world's greatest Impressionist collection in a converted railway station. Monet's Water Lilies, Renoir, Degas, Manet. Extraordinary building.",
         "tip": "Book online to skip the queue. The café on the 5th floor has extraordinary views.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Centre Pompidou",
@@ -4575,7 +4575,7 @@
         "note": "The Thinker and The Kiss in a rose garden. One of the most beautiful museum gardens in Europe. 4.7 ⭐ Underrated and uncrowded.",
         "tip": "The garden ticket (cheaper) includes all the major sculptures.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Palais de Tokyo",
@@ -4623,7 +4623,7 @@
         "note": "The world's greatest Picasso collection in a 17th century Marais hôtel particulier. 5,000 works across extraordinary rooms. 4.4 ⭐",
         "tip": "Book online. The building is as extraordinary as the art.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Musée Jacquemart-André",
@@ -4839,7 +4839,7 @@
         "note": "Iron footbridges, lock gates, tree-lined banks. The most photographed neighbourhood in Paris. Perfect in every season.",
         "tip": "Walk from Republique to Jaurès for the full canal experience.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Rue Crémieux",
@@ -4875,7 +4875,7 @@
         "note": "The light show every hour on the hour after dark. Watch from Trocadéro for the best angle. The most romantic 10 minutes in the world.",
         "tip": "Watch from Trocadéro at 10pm in summer. Champagne is mandatory.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Sainte-Chapelle Interior",
@@ -4911,7 +4911,7 @@
         "note": "The glass pyramid lit from within against the Louvre palace. One of the most iconic images in the world. Even more beautiful at 1am.",
         "tip": "The pyramid is lit all night. Long exposure photography is stunning.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Square du Vert-Galant",
