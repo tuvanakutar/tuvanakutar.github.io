@@ -1,56 +1,11 @@
 [
   {
     "id": "p1",
-    "title": "[Project name]",
+    "title": "",
     "sample": "01",
-    "year": "[Year]",
+    "year": "",
     "note": "",
-    "image": "",
-    "link": ""
-  },
-  {
-    "id": "p2",
-    "title": "[Project name]",
-    "sample": "02",
-    "year": "[Year]",
-    "note": "",
-    "image": "",
-    "link": ""
-  },
-  {
-    "id": "p3",
-    "title": "[Project name]",
-    "sample": "03",
-    "year": "[Year]",
-    "note": "draping is key!",
-    "image": "",
-    "link": ""
-  },
-  {
-    "id": "p4",
-    "title": "[Project name]",
-    "sample": "04",
-    "year": "[Year]",
-    "note": "",
-    "image": "",
-    "link": ""
-  },
-  {
-    "id": "p5",
-    "title": "[Project name]",
-    "sample": "05",
-    "year": "[Year]",
-    "note": "",
-    "image": "",
-    "link": ""
-  },
-  {
-    "id": "p6",
-    "title": "[Project name]",
-    "sample": "06",
-    "year": "[Year]",
-    "note": "",
-    "image": "",
+    "image": "/uploads/2026-12-ae20acb7-c099-4bd5-8890-440f61c35b0e-qnxe.jpg",
     "link": ""
   }
 ]
