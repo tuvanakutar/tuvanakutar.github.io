@@ -86,10 +86,10 @@
     "socials": true,
     "currently": true,
     "journal": true,
-    "shop": true,
+    "shop": false,
     "instagram": false,
     "contact": false,
-    "portfolio": false,
+    "portfolio": true,
     "footerScript": false
   },
   "navLinks": [
