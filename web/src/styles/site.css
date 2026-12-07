@@ -77,6 +77,15 @@ a.tv-libcard:hover { box-shadow: var(--shadow-lift); }
 .shop .tv-polaroid { position: relative; flex: 0 1 440px; width: auto; --tv-tilt: -2deg; padding: 16px 16px 64px; }
 .shop .tv-polaroid figcaption { font-size: 24px; }
 .pin-wrap { position: relative; display: block; }
+.slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.slides::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
+.slide img, .slide .ph { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.slide-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; }
+.slide-btn { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper-white); cursor: pointer; font-size: 18px; color: var(--ink); }
+.slide-dots { display: flex; gap: 6px; }
+.slide-dots i { width: 7px; height: 7px; border-radius: 999px; background: var(--blush-deep); }
+.slide-dots i.on { background: var(--rose); }
 .pin { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 999px; background: var(--paper-white); box-shadow: var(--shadow-paper); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; color: var(--ink); }
 .shop ol { flex: 1 1 380px; min-width: 0; list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
 .shop li.sheet { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 18px 22px; background: var(--paper-white); }
