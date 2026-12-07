@@ -87,7 +87,7 @@
     "shop": true,
     "instagram": true,
     "contact": true,
-    "portfolio": true,
+    "portfolio": false,
     "footerScript": true
   }
 }
