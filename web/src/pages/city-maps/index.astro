@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getMaps, getSettings, img } from '../../lib/content';
+const cities = await getMaps();
+const t: any = (await getSettings()).texts || {};
+const tx = (k: string, d: string) => (t[k] ?? d);
+const year = new Date().getFullYear();
+---
+<Base title={tx('mapsTitle', 'City maps')} current="/city-maps/">
+  <section class="sec" style="padding-top: 56px;" aria-labelledby="h">
+    <p class="tv-issue" style="text-align: left; margin: 0 0 4px;">{tx('mapsScript', "Tuvana's")}</p>
+    <h1 id="h" class="h2">{tx('mapsPageTitle', 'City maps.')}</h1>
+    {tx('mapsIntro', '') && <p class="maps-intro">{tx('mapsIntro', '')}</p>}
+    <div class="stamps">
+      {cities.map((c: any, i: number) => {
+        const been = (c.places || []).filter((p: any) => p.been).length;
+        const cover = img(c.cover);
+        return (
+          <a href={`/city-maps/${c.slug}/`} class={`city-stamp s${(i % 3) + 1}`}>
+            <span class="city-stamp-paper">
+              <span class="city-stamp-inner">
+                <span class="city-stamp-val">{(c.places || []).length}</span>
+                {cover ? <img src={cover} alt="" class="city-stamp-img"> : <span class="city-stamp-art" aria-hidden="true">{String(c.city || '').slice(0, 1)}</span>}
+                <span class="city-stamp-name">{c.city}</span>
+                <span class="city-stamp-sub">{c.country}{been > 0 && <> · {been} ♡</>}</span>
+              </span>
+            </span>
+            <span class="postmark city-postmark" aria-hidden="true">
+              <svg viewBox="0 0 120 120"><defs><path id={`pm-${c.slug}`} d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs>
+                <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <circle cx="60" cy="60" r="32" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <text font-size="13" letter-spacing="3" fill="currentColor"><textPath href={`#pm-${c.slug}`}>{String(c.city).toUpperCase()} · {String(c.city).toUpperCase()} ·</textPath></text>
+                <text x="60" y="66" text-anchor="middle" font-size="16" fill="currentColor">{year}</text>
+              </svg>
+            </span>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+</Base>

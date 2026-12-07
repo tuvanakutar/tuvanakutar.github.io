@@ -1,0 +1,123 @@
+---
+/* The two "about me" photos, in one of five looks chosen in the panel (settings.photoStyle). */
+const { s, hero, atelier } = Astro.props as { s: any; hero: string | null; atelier: string | null };
+const style = ['polaroid', 'film', 'booth', 'stamp', 'clipping'].includes(s.photoStyle) ? s.photoStyle : 'polaroid';
+const pics = [
+  { src: hero, cap: s.heroCaption, alt: s.name },
+  { src: atelier, cap: s.atelierCaption, alt: s.atelierCaption || s.name },
+];
+const year = new Date().getFullYear();
+const initials = String(s.name || '').split(/\s+/).map((w: string) => w[0] || '').join('').toUpperCase();
+const place = String(s.livesIn || '').toUpperCase();
+const layout = ['two', 'note', 'quote', 'receipt'].includes(s.photoLayout) ? s.photoLayout : 'two';
+const single = layout !== 'two';
+const items = (s.receiptItems || []).filter((r: any) => r && (r.label || r.value));
+const noteLines = String(s.noteText || '').split(/\n+/).filter(Boolean);
+const clip = `<svg viewBox="0 0 22 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 22V52a5 5 0 0 1-10 0V10a8 8 0 0 1 16 0v40a11 11 0 0 1-22 0V22"/></svg>`;
+---
+{single && (
+  <div class={`intro-photos duo duo-${layout}`}>
+    <figure class="tv-polaroid duo-photo">
+      <span class="tv-clip" aria-hidden="true" set:html={clip}></span>
+      {pics[0].src ? <img class="ph-img" src={pics[0].src} alt={pics[0].alt}> : <span class="ph" role="img" aria-label="Photo"></span>}
+      {pics[0].cap && <figcaption>{pics[0].cap}</figcaption>}
+    </figure>
+    {layout === 'note' && (
+      <div class="note">
+        <span class="note-pin" aria-hidden="true"></span>
+        {noteLines.length ? noteLines.map((l) => <p>{l}</p>) : <p>[Write a little note in the panel]</p>}
+        {s.noteSign && <p class="note-sign">{s.noteSign}</p>}
+      </div>
+    )}
+    {layout === 'quote' && (
+      <blockquote class="pull">
+        <span class="pull-mark" aria-hidden="true">“</span>
+        <p>{s.quoteText || '[Your favourite quote]'}</p>
+        {s.quoteBy && <cite>— {s.quoteBy}</cite>}
+      </blockquote>
+    )}
+    {layout === 'receipt' && (
+      <div class="receipt">
+        <p class="receipt-head">{s.receiptTitle || "TODAY'S FAVORITES"}</p>
+        <p class="receipt-sub">{place} · {String(new Date().getDate()).padStart(2, '0')}.{String(new Date().getMonth() + 1).padStart(2, '0')}.{year}</p>
+        <ul>{(items.length ? items : [{ label: 'Item', value: '—' }]).map((r: any) => <li><span>{r.label}</span><span class="dots" aria-hidden="true"></span><span>{r.value}</span></li>)}</ul>
+        <p class="receipt-total"><span>{s.receiptTotal || 'TOTAL'}</span><span>♡ 100%</span></p>
+        <p class="receipt-thanks">{s.receiptThanks || 'thank you, come again'}</p>
+        <span class="barcode" aria-hidden="true"></span>
+      </div>
+    )}
+  </div>
+)}
+
+{!single && style === 'polaroid' && (
+  <div class="intro-photos ps-polaroid">
+    {pics.map((p, i) => (
+      <figure class={`tv-polaroid p${i + 1}`}>
+        {i === 0 ? <span class="tv-tape tv-tape-top" aria-hidden="true"></span> : <span class="tv-clip" aria-hidden="true" set:html={clip}></span>}
+        {p.src ? <img class="ph-img" src={p.src} alt={p.alt} style="aspect-ratio: 4 / 5;"> : <span class="ph" role="img" aria-label="Photo" style="aspect-ratio: 4 / 5;"></span>}
+        {p.cap && <figcaption>{p.cap}</figcaption>}
+      </figure>
+    ))}
+  </div>
+)}
+
+{!single && style === 'film' && (
+  <div class="intro-photos ps-film">
+    <div class="film">
+      <div class="film-edge" aria-hidden="true"><span>TUVANA 400</span><span>▸ 12</span><span>▸ 12A</span><span>TUVANA 400</span></div>
+      <div class="film-frames">
+        {pics.map((p) => p.src ? <img src={p.src} alt={p.alt}> : <span class="ph" role="img" aria-label="Photo"></span>)}
+      </div>
+      <div class="film-edge" aria-hidden="true"><span>▸ 13</span><span>{year}</span><span>▸ 13A</span><span>{place}</span></div>
+    </div>
+    {(pics[0].cap || pics[1].cap) && <p class="film-caps">{pics.map((p) => <span>{p.cap}</span>)}</p>}
+  </div>
+)}
+
+{!single && style === 'booth' && (
+  <div class="intro-photos ps-booth">
+    <figure class="booth">
+      <span class="tv-tape tv-tape-top" aria-hidden="true"></span>
+      {pics.map((p) => p.src ? <img src={p.src} alt={p.alt}> : <span class="ph" role="img" aria-label="Photo"></span>)}
+      <figcaption>{[pics[0].cap, pics[1].cap].filter(Boolean).join(' · ') || `${place} ${year}`}</figcaption>
+    </figure>
+  </div>
+)}
+
+{!single && style === 'stamp' && (
+  <div class="intro-photos ps-stamp">
+    {pics.map((p, i) => (
+      <figure class={`stamp-wrap st${i + 1}`}>
+        <div class="stamp">
+          {p.src ? <img src={p.src} alt={p.alt}> : <span class="ph" role="img" aria-label="Photo"></span>}
+          <span class="stamp-val" aria-hidden="true">{i === 0 ? initials : '♡'}</span>
+        </div>
+        {i === 0 && place && (
+          <span class="postmark" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><defs><path id="pm-arc" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs>
+              <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="2.5"/>
+              <circle cx="60" cy="60" r="32" fill="none" stroke="currentColor" stroke-width="1.5"/>
+              <text font-size="13" letter-spacing="3" fill="currentColor"><textPath href="#pm-arc">{place} · {place} ·</textPath></text>
+              <text x="60" y="66" text-anchor="middle" font-size="16" fill="currentColor">{year}</text>
+            </svg>
+          </span>
+        )}
+        {p.cap && <figcaption>{p.cap}</figcaption>}
+      </figure>
+    ))}
+  </div>
+)}
+
+{!single && style === 'clipping' && (
+  <div class="intro-photos ps-clipping">
+    {pics.map((p, i) => (
+      <figure class={`clipping c${i + 1}`}>
+        <span class={`tv-tape ${i === 0 ? 'tape-l' : 'tape-r'}`} aria-hidden="true"></span>
+        <div class="clipping-paper">
+          {p.src ? <img src={p.src} alt={p.alt}> : <span class="ph" role="img" aria-label="Photo"></span>}
+          {p.cap && <figcaption>{p.cap}</figcaption>}
+        </div>
+      </figure>
+    ))}
+  </div>
+)}

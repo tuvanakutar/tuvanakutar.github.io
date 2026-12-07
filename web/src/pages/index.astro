@@ -1,4 +1,5 @@
 ---
+import IntroPhotos from '../components/IntroPhotos.astro';
 import Base from '../layouts/Base.astro';
 import ShopPost from '../components/ShopPost.astro';
 import IssueCard from '../components/IssueCard.astro';
@@ -37,18 +38,7 @@ const order = [...(s.sectionOrder || []).filter((k: string) => ORDER.includes(k)
         </div>
       )}
       {show('introPhotos') && (
-        <div class="intro-photos">
-          <figure class="tv-polaroid p1">
-            <span class="tv-tape tv-tape-top" aria-hidden="true"></span>
-            {hero ? <img class="ph-img" src={hero} alt={s.name} style="aspect-ratio: 4 / 5;"> : <span class="ph" role="img" aria-label="Photo" style="aspect-ratio: 4 / 5;"></span>}
-            {s.heroCaption && <figcaption>{s.heroCaption}</figcaption>}
-          </figure>
-          <figure class="tv-polaroid p2">
-            <span class="tv-clip" aria-hidden="true"><svg viewBox="0 0 22 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 22V52a5 5 0 0 1-10 0V10a8 8 0 0 1 16 0v40a11 11 0 0 1-22 0V22"/></svg></span>
-            {atelier ? <img class="ph-img" src={atelier} alt={s.atelierCaption || 'Atelier'} style="aspect-ratio: 4 / 5;"> : <span class="ph" role="img" aria-label="Photo" style="aspect-ratio: 4 / 5;"></span>}
-            {s.atelierCaption && <figcaption>{s.atelierCaption}</figcaption>}
-          </figure>
-        </div>
+        <IntroPhotos s={s} hero={hero} atelier={atelier} />
       )}
     </section>
   )}

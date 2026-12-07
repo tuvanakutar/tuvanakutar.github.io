@@ -101,3 +101,13 @@ h2 { font-size: 32px; }
   .row-actions { width: 100%; justify-content: flex-start; }
   .card { padding: 20px 16px; }
 }
+
+/* city maps: "been there" heart toggle */
+.been-toggle { position: relative; display: inline-flex; width: 38px; height: 38px; align-items: center; justify-content: center; border: 1.5px solid var(--line); border-radius: 50%; cursor: pointer; flex: 0 0 auto; background: #fff; }
+.been-toggle input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
+.been-toggle span { font-size: 18px; color: #d9c6cd; line-height: 1; }
+.been-toggle:has(input:checked) { background: #a8395f; border-color: #a8395f; }
+.been-toggle:has(input:checked) span { color: #fff; }
+.been-toggle:has(input:focus-visible) { outline: 2px solid #a8395f; outline-offset: 2px; }
+.place-row.is-been { border-color: #e3a9bf; }
+.place-row[hidden] { display: none; }

@@ -4,6 +4,7 @@ import settingsJson from '../content/settings.json';
 import postsJson from '../content/posts.json';
 import projectsJson from '../content/projects.json';
 import shopJson from '../content/shop.json';
+import mapsJson from '../content/maps.json';
 
 const byDateDesc = (a: any, b: any) => String(b.date || '').localeCompare(String(a.date || ''));
 
@@ -20,6 +21,8 @@ export const getSettings = async () => settingsJson as any;
 export const getPosts = async (limit = 1000) => [...(postsJson as any[])].sort(byDateDesc).slice(0, limit);
 export const getPost = async (slug: string) => (postsJson as any[]).find((p) => p.slug === slug);
 export const getProjects = async () => projectsJson as any[];
+export const getMaps = async () => (mapsJson as any[]).filter((c) => c && c.slug);
+export const getMap = async (slug: string) => (mapsJson as any[]).find((c) => c.slug === slug);
 export const getShopPosts = async (limit = 1000) => [...(shopJson as any[])].sort(byDateDesc).slice(0, limit);
 
 // What scripts/instagram.mjs saved at build time (empty without INSTAGRAM_TOKEN).

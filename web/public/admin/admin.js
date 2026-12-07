@@ -5,7 +5,7 @@
   'use strict';
   const CONTENT = 'web/src/content/';
   const UPLOADS = 'web/public/uploads/';
-  const FILES = ['settings', 'posts', 'projects', 'shop'];
+  const FILES = ['settings', 'posts', 'projects', 'shop', 'maps'];
   const KEY = 'tuvana-admin';
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -41,8 +41,11 @@
 
   async function loadAll() {
     for (const f of FILES) {
-      const r = await gh(`/contents/${CONTENT}${f}.json?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`);
-      const txt = b64ToText(r.content);
+      let txt = '[]';
+      try {
+        const r = await gh(`/contents/${CONTENT}${f}.json?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`);
+        txt = r.content ? b64ToText(r.content) : await (await fetch(r.download_url, { cache: 'no-store' })).text();
+      } catch (e) { if (f !== 'maps') throw e; }
       data[f] = JSON.parse(txt);
       orig[f] = ser(data[f]);
     }
@@ -110,7 +113,7 @@
         tree.push({ path: `${CONTENT}${f}.json`, mode: '100644', type: 'blob', sha: blob.sha });
       }
       const newTree = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base.tree.sha, tree }) });
-      const names = { settings: 'ayarlar', posts: 'journal', projects: 'portfolyo', shop: 'shop' };
+      const names = { settings: 'ayarlar', posts: 'journal', projects: 'portfolyo', shop: 'shop', maps: 'city maps' };
       const msg = `Panel: ${[...files.map((f) => names[f]), uploads.length ? `${uploads.length} fotoğraf` : ''].filter(Boolean).join(', ')} güncellendi`;
       const commit = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message: msg, tree: newTree.sha, parents: [ref.object.sha] }) });
       await gh(`/git/refs/heads/${cfg.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
@@ -200,7 +203,7 @@
     const v = getPath(path) ?? '';
     const input = type === 'textarea'
       ? `<textarea data-bind="${path}" rows="${rows}">${esc(v)}</textarea>`
-      : `<input type="${type}" data-bind="${path}" value="${esc(v)}"${type === 'number' ? ' data-num' : ''}>`;
+      : `<input type="${type}" data-bind="${path}" value="${esc(v)}"${type === 'number' ? ' data-num step="any"' : ''}>`;
     return `<label class="field${wide ? ' wide' : ''}"><span>${esc(label)}</span>${input}${hint ? `<small class="hint">${esc(hint)}</small>` : ''}</label>`;
   };
   const photo = (label, path) => {
@@ -345,13 +348,13 @@
 
   const TABS = [
     ['settings', 'Hakkımda'], ['links', 'Menü & linkler'], ['texts', 'Metinler'], ['sections', 'Bölümler'],
-    ['journal', 'Journal'], ['portfolio', 'Portfolyo'], ['shop', 'Shop the post'], ['instagram', 'Instagram'],
+    ['journal', 'Journal'], ['portfolio', 'Portfolyo'], ['shop', 'Shop the post'], ['instagram', 'Instagram'], ['maps', 'City maps'],
   ];
 
   function render() {
     $('#topActions').hidden = false;
     const tabs = `<div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>`;
-    const body = { settings: vSettings, links: vLinks, texts: vTexts, sections: vSections, journal: vJournal, portfolio: vPortfolio, shop: vShop, instagram: vInstagram }[tab]();
+    const body = { settings: vSettings, links: vLinks, texts: vTexts, sections: vSections, journal: vJournal, portfolio: vPortfolio, shop: vShop, instagram: vInstagram, maps: vMaps }[tab]();
     app.innerHTML = tabs + body;
     afterRender();
     refreshPublish();
@@ -365,10 +368,18 @@
         ${field('Born in', S + 'bornIn')}${field('Lives in', S + 'livesIn')}
         ${field('Loves', S + 'loves', { wide: true })}
       </div>
-      <p class="section-title">İki polaroid</p>
+      <p class="section-title">İki fotoğraf</p>
+      <label class="field"><span>Düzen</span>
+        <select data-bind="settings.photoLayout" data-rerender>${[['two', 'İki fotoğraf'], ['note', '1 fotoğraf + el yazısı not'], ['quote', '1 fotoğraf + alıntı'], ['receipt', '1 fotoğraf + fiş (favoriler listesi)']].map(([v, l]) => `<option value="${v}"${(data.settings.photoLayout || 'two') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+      ${data.settings.photoLayout === 'note' ? `${field('Not (her satır yeni satır)', S + 'noteText', { type: 'textarea', rows: 4 })}${field('İmza', S + 'noteSign', { hint: 'örn. xo Tuvana' })}` : ''}
+      ${data.settings.photoLayout === 'quote' ? `${field('Alıntı', S + 'quoteText', { type: 'textarea', rows: 4 })}${field('Kimin sözü', S + 'quoteBy')}` : ''}
+      ${data.settings.photoLayout === 'receipt' ? `${field('Fiş başlığı', S + 'receiptTitle', { hint: "Boşsa: TODAY'S FAVORITES" })}${listEditor('settings.receiptItems', [['label', 'Ne (örn. Coffee)'], ['value', 'Favorim (örn. Iced latte)']], 'Satır ekle', { label: '', value: '' })}${field('Toplam satırı', S + 'receiptTotal', { hint: 'Boşsa: TOTAL' })}${field('Alttaki el yazısı', S + 'receiptThanks', { hint: 'Boşsa: thank you, come again' })}` : ''}
+      <p class="hint">Tek fotoğraflı düzenlerde Fotoğraf 1 kullanılır, polaroid olarak görünür.</p>
+      <label class="field"><span>Fotoğraf görünümü (iki fotoğraf düzeni için)</span>
+        <select data-bind="settings.photoStyle">${[['polaroid', 'Polaroid (bant + ataş)'], ['film', 'Film şeridi'], ['booth', 'Fotoğraf kabini şeridi'], ['stamp', 'Pul + posta damgası'], ['clipping', 'Yırtık dergi kupürü']].map(([v, l]) => `<option value="${v}"${(data.settings.photoStyle || 'polaroid') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
       <div class="grid2">
-        <div>${photo('Polaroid 1', S + 'heroPhoto')}${field('Altyazı', S + 'heroCaption')}</div>
-        <div>${photo('Polaroid 2', S + 'atelierPhoto')}${field('Altyazı', S + 'atelierCaption')}</div>
+        <div>${photo('Fotoğraf 1', S + 'heroPhoto')}${field('Altyazı', S + 'heroCaption')}</div>
+        <div>${photo('Fotoğraf 2', S + 'atelierPhoto')}${field('Altyazı', S + 'atelierCaption')}</div>
       </div>
       <p class="section-title">Currently kartı</p>
       ${listEditor('settings.currentlyItems', [['label', 'Başlık (örn. Listening)'], ['value', 'Yazı (örn. playlist adı)'], ['url', 'Link (isteğe bağlı)', 'url', 'örn. Spotify playlist linkin']], 'Satır ekle', { label: '', value: '', url: '' })}
@@ -398,6 +409,7 @@
     ['Giriş', [['introTitle', 'Büyük başlık'], ['labelName', 'Form: Name'], ['labelOccupation', 'Form: Occupation'], ['labelBornIn', 'Form: Born in'], ['labelLivesIn', 'Form: Lives in'], ['labelLoves', 'Form: Loves']]],
     ['Find me ve Currently', [['findMe', 'Find me el yazısı başlık'], ['currentlyTitle', 'Currently kart başlığı']]],
     ['Journal', [['journalScript', 'El yazısı başlık'], ['journalTitle', 'Ana sayfa başlığı'], ['journalAll', 'Tüm yazılar linki'], ['journalPageTitle', 'Journal sayfası başlığı'], ['journalBack', 'Yazıdan geri dönüş linki'], ['cardIssue', 'Kart: ISSUE'], ['cardTitle', 'Kart: Title'], ['cardTopic', 'Kart: Topic'], ['cardDate', 'Kart: Date'], ['cardRead', 'Kart: Read'], ['prevIssue', 'Yazı sonu: önceki'], ['nextIssue', 'Yazı sonu: sonraki'], ['relatedScript', 'Önerilenler el yazısı'], ['relatedTitle', 'Önerilenler başlığı']]],
+    ['City maps', [['mapsTitle', 'Sekme/sayfa adı'], ['mapsScript', 'El yazısı başlık'], ['mapsPageTitle', 'Sayfa başlığı'], ['mapsIntro', 'Sayfa kısa yazısı'], ['mapsPlaces', '“places” kelimesi'], ['mapsBeen', '“been there” yazısı'], ['mapsAll', 'Filtre: All'], ['mapsBeenChip', 'Filtre: Been there'], ['mapsLocal', 'Rozet: local pick'], ['mapsBack', 'Geri dönüş linki']]],
     ['Portfolyo', [['portfolioKicker', 'Üst satır'], ['portfolioSoft', 'Manşet italik kelime'], ['portfolioBold', 'Manşet kalın kelime'], ['labelStyle', 'Kart: Style'], ['labelSample', 'Kart: Sample #'], ['labelYear', 'Kart: Date']]],
     ['Shop the post', [['shopTitle', 'Ana sayfa başlığı'], ['shopHomeButton', 'Ana sayfa butonu'], ['shopKicker', 'Shop sayfası üst satır'], ['shopPageTitle', 'Shop sayfası başlığı'], ['shopButton', 'Buton'], ['shopNote', 'Alt not']]],
     ['Instagram', [['instagramButton', 'Takip butonu']]],
@@ -426,7 +438,7 @@
       <h2 style="margin-top:36px">Aç / kapat</h2>
       <div class="list" style="margin-top:24px">
         ${toggle('Giriş: başlık ve kimlik formu', 'intro', '“Hello, I’m Tuvana.” ve form')}
-        ${toggle('Giriş: iki polaroid', 'introPhotos', 'Kapalıyken form tüm genişliğe yayılır')}
+        ${toggle('Giriş: iki fotoğraf', 'introPhotos', 'Kapalıyken form tüm genişliğe yayılır')}
         ${toggle('Find me (sosyal medya kurdeleleri)', 'socials', 'Instagram, Pinterest, Email')}
         ${toggle('Currently kartı', 'currently', 'Reading, Sewing, Wearing, Listening')}
         ${toggle('Journal', 'journal', 'Ana sayfadaki son 3 yazı ve menü linki')}
@@ -499,6 +511,94 @@
           ${field('Link', P + 'link', { type: 'url', hint: 'İsteğe bağlı: kart tıklanınca gideceği adres', wide: true })}
         </div>
       </div></div>`;
+  }
+
+  /* --- city maps --- */
+  let openPlace = -1;
+  function vMaps() {
+    if (editing?.kind === 'city') return vCity(editing.index);
+    return `<div class="bar"><div><p class="script">Tuvana's</p><h1>City maps</h1></div><button class="btn primary" data-new="city">+ Yeni şehir</button></div>
+      <p class="muted">Sitede /city-maps/ adresinde. Menüye eklemek için <b>Menü &amp; linkler</b> sekmesinde link adresine <b>/city-maps/</b> yaz.</p>
+      <div class="list">${data.maps.map((c, i) => {
+        const been = (c.places || []).filter((p) => p.been).length;
+        return `<div class="row">${c.cover ? `<img src="${esc(imgUrl(c.cover))}" alt="">` : '<span class="ph"></span>'}
+          <div class="row-main"><div class="row-title">${esc(c.city || 'İsimsiz şehir')}</div><div class="row-sub">${(c.places || []).length} yer · ♥ ${been} gittiğin · /city-maps/${esc(c.slug)}/</div></div>
+          <div class="row-actions">
+            <button class="btn small" data-move="maps:${i}:-1" ${i === 0 ? 'disabled' : ''} aria-label="Yukarı">↑</button>
+            <button class="btn small" data-move="maps:${i}:1" ${i === data.maps.length - 1 ? 'disabled' : ''} aria-label="Aşağı">↓</button>
+            <button class="btn small" data-edit="city:${i}">Düzenle</button><button class="btn small danger" data-del="maps:${i}">Sil</button>
+          </div></div>`;
+      }).join('') || '<p class="muted">Henüz şehir yok.</p>'}</div>`;
+  }
+  function vCity(ci) {
+    const c = data.maps[ci], P = `maps.${ci}.`;
+    c.categories ||= []; c.places ||= [];
+    const cats = c.categories;
+    const catSel = (pi, v) => `<label class="field"><span>Kategori</span><select data-bind="${P}places.${pi}.category">${cats.map((k) => `<option value="${esc(k.name)}"${k.name === v ? ' selected' : ''}>${esc((k.emoji || '') + ' ' + (k.label || k.name))}</option>`).join('')}</select></label>`;
+    const been = c.places.filter((p) => p.been).length;
+    const rows = c.places.map((p, pi) => {
+      const k = cats.find((x) => x.name === p.category) || {};
+      const open = openPlace === pi;
+      return `<div class="item place-row${p.been ? ' is-been' : ''}" data-pname="${esc((p.name + ' ' + (p.area || '')).toLowerCase())}" data-pcat="${esc(p.category)}" data-pbeen="${p.been ? 1 : ''}">
+        <div class="item-head" style="gap:10px">
+          <label class="been-toggle" title="Gittim"><input type="checkbox" data-check="${P}places.${pi}.been" ${p.been ? 'checked' : ''}><span>♥</span></label>
+          <span style="flex:1;min-width:0"><b>${esc(p.name || 'Yeni yer')}</b><br><span class="row-sub">${esc((k.emoji || '') + ' ' + (k.label || p.category || ''))}${p.area ? ' · ' + esc(p.area) : ''}${(p.lat && p.lng) ? '' : ' · <span style="color:#c0392b">konum yok</span>'}</span></span>
+          <button class="btn small" data-popen="${pi}">${open ? 'Kapat' : 'Düzenle'}</button>
+        </div>
+        ${open ? `<div class="grid2" style="margin-top:12px">
+          ${field('Ad', `${P}places.${pi}.name`)}${catSel(pi, p.category)}
+          ${field('Semt', `${P}places.${pi}.area`)}${field('Adres', `${P}places.${pi}.address`)}
+          ${field('Not', `${P}places.${pi}.note`, { type: 'textarea', rows: 3, wide: true })}
+          ${field('Tip (el yazısıyla görünür)', `${P}places.${pi}.tip`, { wide: true })}
+          ${field('Enlem (lat)', `${P}places.${pi}.lat`, { type: 'number' })}${field('Boylam (lng)', `${P}places.${pi}.lng`, { type: 'number' })}
+          <div class="wide" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <button class="btn small" data-geocode="${ci}:${pi}">📍 Konumu adresten bul</button>
+            <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-check="${P}places.${pi}.local" ${p.local ? 'checked' : ''}> local pick</label>
+            <button class="btn small danger" data-ldel="${P}places:${pi}" style="margin-left:auto">Yeri sil</button>
+          </div></div>` : ''}
+      </div>`;
+    }).join('');
+    return `<div class="bar"><button class="btn quiet" data-back>← City maps</button><button class="btn small danger" data-del="maps:${ci}">Şehri sil</button></div>
+      <div class="card"><div class="grid2">
+        <div>${photo('Pul fotoğrafı (isteğe bağlı)', P + 'cover')}</div>
+        <div class="grid2" style="align-content:start">
+          ${field('Şehir', P + 'city')}${field('Ülke', P + 'country')}
+          ${field('Adres (slug)', P + 'slug', { hint: 'örn. london → /city-maps/london/' })}
+          ${field('Kısa yazı', P + 'intro', { type: 'textarea', rows: 3, wide: true })}
+        </div></div>
+      <p class="section-title">Kategoriler</p>
+      <details><summary class="muted" style="cursor:pointer">${cats.length} kategori — düzenlemek için aç</summary>
+        ${listEditor(P + 'categories', [['name', 'Kod adı (değiştirme)'], ['label', 'Görünen ad'], ['emoji', 'Emoji'], ['intro', 'Seçilince çıkan el yazısı']], 'Kategori ekle', { name: '', label: '', emoji: '', intro: '' })}
+      </details></div>
+      <div class="card" style="margin-top:20px">
+        <div class="bar" style="margin:0 0 12px"><div><p class="section-title" style="margin:0">Yerler</p><p class="muted" style="margin:4px 0 0">${c.places.length} yer · ♥ ${been} gittiğin. Kalbe dokun: sitede yanında kalp çıkar.</p></div>
+          <button class="btn primary" data-padd="${ci}">+ Yer ekle</button></div>
+        <div class="grid2" style="margin-bottom:14px">
+          <label class="field"><span>Ara</span><input type="search" id="psearch" placeholder="örn. Sketch"></label>
+          <label class="field"><span>Göster</span><select id="pfilter"><option value="">Hepsi</option><option value="__been">♥ Gittiklerim</option>${cats.map((k) => `<option value="${esc(k.name)}">${esc((k.emoji || '') + ' ' + (k.label || k.name))}</option>`).join('')}</select></label>
+        </div>
+        <div class="list">${rows || '<p class="muted">Henüz yer yok.</p>'}</div>
+      </div>`;
+  }
+  function filterPlaces() {
+    const q = ($('#psearch')?.value || '').toLowerCase().trim(), f = $('#pfilter')?.value || '';
+    document.querySelectorAll('.place-row').forEach((r) => {
+      const ok = (!q || r.dataset.pname.includes(q)) && (!f || (f === '__been' ? r.dataset.pbeen : r.dataset.pcat === f));
+      r.hidden = !ok;
+    });
+  }
+  async function geocode(btn, ci, pi) {
+    const c = data.maps[ci], p = c.places[pi];
+    btn.disabled = true; btn.textContent = 'Aranıyor…';
+    const tries = [[p.name, p.address, c.city], [p.address, c.city], [p.name, c.city]].map((a) => a.filter(Boolean).join(', '));
+    for (const q of tries) {
+      try {
+        const r = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`)).json();
+        if (r[0]) { p.lat = Math.round(+r[0].lat * 1e5) / 1e5; p.lng = Math.round(+r[0].lon * 1e5) / 1e5; render(); toast('Konum bulundu: ' + r[0].display_name.split(',').slice(0, 3).join(',')); return; }
+      } catch {}
+    }
+    btn.disabled = false; btn.textContent = '📍 Konumu adresten bul';
+    toast('Bulunamadı. Google Maps\'te yere sağ tıkla, çıkan sayıları enlem/boylam olarak yaz.');
   }
 
   /* --- shop --- */
@@ -613,6 +713,8 @@
 
   /* ---------- events ---------- */
   function afterRender() {
+    $('#psearch')?.addEventListener('input', filterPlaces);
+    $('#pfilter')?.addEventListener('change', filterPlaces);
     const t = $('#mdtext');
     if (t) {
       const upd = () => { const h = window.marked ? window.marked.parse(t.value || '') : esc(t.value); $('#mdprev').innerHTML = h.replace(/src="(\/uploads\/[^"]+)"/g, (m, s) => `src="${esc(imgUrl(s))}"`); };
@@ -626,6 +728,11 @@
       let v = el.value;
       if (el.dataset.num !== undefined) v = v === '' ? '' : Number(v);
       setPath(el.dataset.bind, v);
+      if (/^maps\.\d+\.city$/.test(el.dataset.bind)) {
+        const c = data.maps[+el.dataset.bind.split('.')[1]];
+        if (!c._slugTouched && (!c.slug || c._autoSlug)) { c.slug = slugify(v); c._autoSlug = true; const sl = $(`[data-bind="maps.${data.maps.indexOf(c)}.slug"]`); if (sl) sl.value = c.slug; }
+      }
+      if (/^maps\.\d+\.slug$/.test(el.dataset.bind)) data.maps[+el.dataset.bind.split('.')[1]]._slugTouched = true;
       if (/^posts\.\d+\.title$/.test(el.dataset.bind)) {
         const i = +el.dataset.bind.split('.')[1];
         const p = data.posts[i];
@@ -638,6 +745,7 @@
 
   app.addEventListener('change', async (e) => {
     const el = e.target;
+    if (el.dataset.rerender !== undefined) { render(); return; }
     if (el.dataset.bind && /\.url$/.test(el.dataset.bind) && /instagram/.test(el.value)) { render(); return; }
     if (el.dataset.picks) { setPath(el.dataset.picks + '.pick', el.value.split(/[^0-9]+/).filter(Boolean).map(Number)); refreshPublish(); return; }
     if (el.dataset.pick) {
@@ -652,7 +760,11 @@
       for (const f of el.files) { const src = await readImage(f); if (!p.image) p.image = src; else (p.images ||= []).push(src); }
       render(); return;
     }
-    if (el.dataset.check) { setPath(el.dataset.check, el.dataset.invert !== undefined ? !el.checked : el.checked); refreshPublish(); return; }
+    if (el.dataset.check) {
+      setPath(el.dataset.check, el.dataset.invert !== undefined ? !el.checked : el.checked);
+      const row = el.closest('.place-row'); if (row && /\.been$/.test(el.dataset.check)) { row.classList.toggle('is-been', el.checked); row.dataset.pbeen = el.checked ? '1' : ''; }
+      refreshPublish(); return;
+    }
     if (el.dataset.toggle) { data.settings.sections[el.dataset.toggle] = el.checked; render(); return; }
     if (el.dataset.photo && el.files[0]) { setPath(el.dataset.photo, await readImage(el.files[0])); render(); return; }
     if (el.dataset.igadd !== undefined) {
@@ -672,10 +784,13 @@
     const b = e.target.closest('button, #pinboard');
     if (!b) return;
     const d = b.dataset;
+    if (d.popen !== undefined) { openPlace = openPlace === +d.popen ? -1 : +d.popen; const keep = [$('#psearch')?.value, $('#pfilter')?.value]; render(); if ($('#psearch')) { $('#psearch').value = keep[0] || ''; $('#pfilter').value = keep[1] || ''; filterPlaces(); } return; }
+    if (d.padd !== undefined) { const c = data.maps[+d.padd]; c.places.unshift({ name: '', category: (c.categories[0] || {}).name || '', area: '', address: '', lat: '', lng: '', note: '', tip: '', local: false, been: false }); openPlace = 0; render(); return; }
+    if (d.geocode) { const [ci, pi] = d.geocode.split(':').map(Number); geocode(b, ci, pi); return; }
     if (d.importExt !== undefined) { b.disabled = true; importExternal(b); return; }
     if (d.tab) { tab = d.tab; editing = null; render(); return; }
     if (d.back !== undefined) { editing = null; render(); return; }
-    if (d.edit) { const [kind, i] = d.edit.split(':'); editing = { kind, index: +i }; pinItem = 0; pinSlide = 1; render(); window.scrollTo(0, 0); return; }
+    if (d.edit) { const [kind, i] = d.edit.split(':'); editing = { kind, index: +i }; openPlace = -1; pinItem = 0; pinSlide = 1; render(); window.scrollTo(0, 0); return; }
     if (d.new) {
       const today = new Date(); const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
       if (d.new === 'post') {
@@ -686,6 +801,11 @@
         data.projects.push({ id: 'p' + Date.now(), title: '', sample: String(data.projects.length + 1).padStart(2, '0'), year: String(today.getFullYear()), note: '', image: '', link: '' });
         editing = { kind: 'project', index: data.projects.length - 1 };
       } else {
+        if (d.new === 'city') {
+          const tpl = data.maps[0]?.categories || [];
+          data.maps.push({ slug: '', city: '', country: '', intro: '', cover: '', categories: tpl.map((k) => ({ ...k })), places: [] });
+          editing = { kind: 'city', index: data.maps.length - 1 }; openPlace = -1; render(); return;
+        }
         data.shop.unshift({ id: 's' + Date.now(), source: 'ig', ig: { url: '', pick: [1] }, image: '', caption: '', date: iso, items: [{ brand: '', name: '', price: '', url: '', x: 50, y: 50 }] });
         editing = { kind: 'shop', index: 0 };
       }
@@ -698,7 +818,7 @@
     }
     if (d.move) { const [list, i, dir] = d.move.split(':'); const a = data[list]; const j = +i + +dir; [a[+i], a[j]] = [a[j], a[+i]]; render(); return; }
     if (d.clear) { setPath(d.clear, ''); render(); return; }
-    if (d.ladd) { getPath(d.ladd).push(JSON.parse(d.blank)); render(); return; }
+    if (d.ladd) { if (!getPath(d.ladd)) setPath(d.ladd, []); getPath(d.ladd).push(JSON.parse(d.blank)); render(); return; }
     if (d.ldel) { const k = d.ldel.lastIndexOf(':'); if (!confirmInline(b)) return; getPath(d.ldel.slice(0, k)).splice(+d.ldel.slice(k + 1), 1); render(); return; }
     if (d.lmove) { const [path, i, dir] = d.lmove.split(':'); const a = getPath(path); const j = +i + +dir; [a[+i], a[j]] = [a[j], a[+i]]; render(); return; }
     if (d.igdel !== undefined) { data.settings.instagramPhotos.splice(+d.igdel, 1); render(); return; }

@@ -1,0 +1,161 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getMaps, getMap, getSettings } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const cities = await getMaps();
+  return cities.map((c: any) => ({ params: { slug: c.slug } }));
+}
+const { slug } = Astro.params;
+const c: any = await getMap(slug!);
+const t: any = (await getSettings()).texts || {};
+const tx = (k: string, d: string) => (t[k] ?? d);
+const places: any[] = (c.places || []).filter((p: any) => p && p.name && isFinite(+p.lat) && isFinite(+p.lng));
+const cats: any[] = (c.categories || []).filter((k: any) => places.some((p) => p.category === k.name));
+const catOf = (name: string) => cats.find((k) => k.name === name) || { name, label: name, emoji: '' };
+const been = places.filter((p) => p.been).length;
+const data = places.map((p, i) => ({ i, n: p.name, lat: +p.lat, lng: +p.lng, c: p.category, b: !!p.been }));
+---
+<Base title={`${c.city} · ${tx('mapsTitle', 'City maps')}`} current="/city-maps/">
+  <section class="sec city" style="padding-top: 48px;" aria-labelledby="h">
+    <p class="tv-issue" style="text-align: left; margin: 0 0 4px;">{tx('mapsScript', "Tuvana's")}</p>
+    <h1 id="h" class="h2">{c.city}.</h1>
+    <p class="city-meta">{places.length} {tx('mapsPlaces', 'places')} · <span class="heart-ink">♥</span> {been} {tx('mapsBeen', 'been there')}</p>
+    {c.intro && <p class="maps-intro">{c.intro}</p>}
+
+    <div class="chips" role="toolbar" aria-label="Filter">
+      <button class="chip on" data-filter="all">{tx('mapsAll', 'All')}</button>
+      {been > 0 && <button class="chip" data-filter="been"><span class="heart-ink">♥</span> {tx('mapsBeenChip', 'Been there')}</button>}
+      {cats.map((k) => <button class="chip" data-filter={k.name}>{k.emoji} {k.label}</button>)}
+    </div>
+    <p class="chip-intro" id="chipIntro" hidden></p>
+
+    <div class="city-grid">
+      <div class="city-map-wrap">
+        <span class="tv-tape" style="top:-12px; left:24px; --tv-tilt:-6deg;" aria-hidden="true"></span>
+        <span class="tv-tape" style="top:-12px; right:24px; --tv-tilt:5deg;" aria-hidden="true"></span>
+        <div id="map" class="city-map" role="region" aria-label={`Map of ${c.city}`}></div>
+        <p class="map-credit">© <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
+      </div>
+
+      <ol class="spots" id="spots">
+        {places.map((p, i) => {
+          const k = catOf(p.category);
+          return (
+            <li class={`spot${p.been ? ' been' : ''}`} id={`spot-${i}`} data-i={i} data-cat={p.category} data-been={p.been ? '1' : ''}>
+              <button class="spot-btn" data-i={i}>
+                <span class="spot-head">
+                  <span class="spot-name">{p.name}</span>
+                  {p.been && <span class="spot-heart" title={tx('mapsBeen', 'been there')}>♥</span>}
+                </span>
+                <span class="spot-sub">{k.emoji} {k.label}{p.area && <> · {p.area}</>}{p.local && <span class="spot-local">{tx('mapsLocal', 'local pick')}</span>}</span>
+              </button>
+              <div class="spot-more">
+                {p.note && <p class="spot-note">{p.note}</p>}
+                {p.tip && <p class="spot-tip"><span>tip:</span> {p.tip}</p>}
+                {p.address && <a class="spot-addr" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + ', ' + p.address + ', ' + c.city)}`} target="_blank" rel="noopener">{p.address} ↗</a>}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+    <p style="margin-top: 48px;"><a class="lnk" href="/city-maps/">{tx('mapsBack', '← All cities')}</a></p>
+  </section>
+
+  <script type="application/json" id="spotData" set:html={JSON.stringify({ places: data, cats: cats.map((k) => ({ name: k.name, intro: k.intro || '' })) })} />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <script is:inline src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script is:inline>
+  (function () {
+    var D = JSON.parse(document.getElementById('spotData').textContent);
+    var P = D.places;
+    var C = { bg: '#fff6f8', water: '#f3c9d7', waterLine: '#e6a4bb', park: '#fbe3ea', bld: '#fcedf2', road: '#ffffff', casing: '#f2d0dc', major: '#f5c9d8', majorCase: '#e2a2b8', label: '#a8395f', halo: '#fff6f8' };
+    var HEART = '<svg viewBox="0 0 24 22" width="26" height="24" aria-hidden="true"><path d="M12 21s-8.5-5.2-10.6-10.3C-.1 6.2 3 1.5 7.2 1.5c2.3 0 3.8 1.2 4.8 2.7 1-1.5 2.5-2.7 4.8-2.7 4.2 0 7.3 4.7 5.8 9.2C20.5 15.8 12 21 12 21z" fill="#a8395f" stroke="#fff" stroke-width="1.6"/></svg>';
+
+    function pinkify(st) {
+      st.layers.forEach(function (l) {
+        var id = l.id, p = l.paint || (l.paint = {}), lo = l.layout || (l.layout = {});
+        if (l.type === 'background') p['background-color'] = C.bg;
+        else if (/water/.test(id) && l.type === 'fill') p['fill-color'] = C.water;
+        else if (/water/.test(id) && l.type === 'line') p['line-color'] = C.waterLine;
+        else if (/park|landcover|landuse|wood|grass/.test(id) && l.type === 'fill') { p['fill-color'] = C.park; p['fill-opacity'] = 1; }
+        else if (/building/.test(id) && l.type === 'fill') p['fill-color'] = C.bld;
+        else if (l.type === 'line' && /highway|road|street|tunnel|bridge|path/.test(id)) {
+          var major = /motorway|trunk|primary|major/.test(id);
+          p['line-color'] = /casing/.test(id) ? (major ? C.majorCase : C.casing) : (major ? C.major : C.road);
+        }
+        else if (/rail/.test(id) && l.type === 'line') p['line-color'] = '#e9bccb';
+        else if (l.type === 'symbol') {
+          p['text-color'] = C.label; p['text-halo-color'] = C.halo; p['text-halo-width'] = 1.6;
+          if (lo['text-font']) lo['text-font'] = ['Noto Sans Italic'];
+          if (/poi|shield|ref|oneway/.test(id)) lo.visibility = 'none';
+        }
+      });
+      return st;
+    }
+
+    var map, markers = [], popup;
+    var list = document.getElementById('spots');
+    function openSpot(i, fly) {
+      var p = P[i]; if (!p || !map) return;
+      document.querySelectorAll('.spot.active').forEach(function (e) { e.classList.remove('active'); });
+      var li = document.getElementById('spot-' + i); if (li) li.classList.add('active');
+      if (popup) popup.remove();
+      popup = new maplibregl.Popup({ offset: p.b ? 18 : 10, closeButton: false, className: 'tv-pop' })
+        .setLngLat([p.lng, p.lat]).setHTML('<strong>' + p.n.replace(/</g, '&lt;') + '</strong>' + (p.b ? ' <span class="heart-ink">♥</span>' : '')).addTo(map);
+      if (fly) map.flyTo({ center: [p.lng, p.lat], zoom: Math.max(map.getZoom(), 14.5), speed: 1.4 });
+    }
+
+    fetch('https://tiles.openfreemap.org/styles/positron').then(function (r) { return r.json(); }).then(function (st) {
+      map = new maplibregl.Map({ container: 'map', style: pinkify(st), attributionControl: false, cooperativeGestures: window.matchMedia('(max-width: 700px)').matches });
+      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      var b = new maplibregl.LngLatBounds();
+      P.forEach(function (p) {
+        b.extend([p.lng, p.lat]);
+        var el = document.createElement('button');
+        el.className = p.b ? 'pin pin-heart' : 'pin pin-dot';
+        el.setAttribute('aria-label', p.n);
+        if (p.b) el.innerHTML = HEART;
+        el.addEventListener('click', function (e) {
+          e.stopPropagation(); openSpot(p.i, false);
+          var li = document.getElementById('spot-' + p.i);
+          if (li) li.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        var m = new maplibregl.Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(map);
+        markers[p.i] = { m: m, el: el, p: p };
+      });
+      if (!b.isEmpty()) map.fitBounds(b, { padding: 40, duration: 0 });
+    });
+
+    list.addEventListener('click', function (e) {
+      var btn = e.target.closest('.spot-btn'); if (!btn) return;
+      var i = +btn.dataset.i;
+      var li = btn.parentElement, open = li.classList.contains('open');
+      li.classList.toggle('open', !open);
+      openSpot(i, true);
+      if (window.matchMedia('(max-width: 900px)').matches) document.querySelector('.city-map-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    var intro = document.getElementById('chipIntro');
+    document.querySelectorAll('.chip').forEach(function (ch) {
+      ch.addEventListener('click', function () {
+        document.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === ch); });
+        var f = ch.dataset.filter;
+        var ok = function (p) { return f === 'all' || (f === 'been' ? p.b : p.c === f); };
+        var b = new maplibregl.LngLatBounds();
+        P.forEach(function (p) {
+          var show = ok(p);
+          var li = document.getElementById('spot-' + p.i); if (li) li.hidden = !show;
+          if (markers[p.i]) markers[p.i].el.style.display = show ? '' : 'none';
+          if (show) b.extend([p.lng, p.lat]);
+        });
+        var cat = D.cats.find(function (k) { return k.name === f; });
+        intro.hidden = !(cat && cat.intro); intro.textContent = cat ? cat.intro : '';
+        if (popup) popup.remove();
+        if (map && !b.isEmpty()) map.fitBounds(b, { padding: 50, maxZoom: 15 });
+      });
+    });
+  })();
+  </script>
+</Base>
