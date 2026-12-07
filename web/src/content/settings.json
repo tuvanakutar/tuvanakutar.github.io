@@ -81,7 +81,7 @@
     "labelMessage": "Message"
   },
   "sections": {
-    "intro": true,
+    "intro": false,
     "introPhotos": true,
     "socials": true,
     "currently": true,
