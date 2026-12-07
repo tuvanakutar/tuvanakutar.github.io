@@ -90,7 +90,7 @@
     "instagram": false,
     "contact": true,
     "portfolio": false,
-    "footerScript": true
+    "footerScript": false
   },
   "navLinks": [
     {
@@ -110,12 +110,8 @@
       "url": "/#contact"
     },
     {
-      "label": "Instagram",
-      "url": "https://instagram.com/tuvanakutar"
-    },
-    {
-      "label": "Tiktok",
-      "url": "https://www.tiktok.com/@kedilita"
+      "label": "Socials",
+      "url": ""
     }
   ],
   "footerLinks": [],
