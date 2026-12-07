@@ -9,7 +9,7 @@ const t = s.texts || {};
 const on = s.sections || {};
 const show = (k: string) => on[k] !== false;
 const posts = await getPosts(3);
-const shop = await getShopPosts(1);
+const shop = await getShopPosts(3);
 const ig = await getInstagram(s);
 const hero = img(s.heroPhoto);
 const atelier = img(s.atelierPhoto);
@@ -84,9 +84,22 @@ const showCurrently = show('currently') && L.currently.length > 0;
 
   {show('shop') && shop.length > 0 && (
     <section id="shop" class="sec" aria-labelledby="sh-h">
-      <h2 id="sh-h" class="h2" style="margin-bottom: 40px;">{t.shopTitle}</h2>
-      {shop.map((p: any) => <ShopPost post={p} button={t.shopButton} />)}
-      <p style="margin: 40px 0 0;"><a class="lnk" href="/shop/">{t.shopAll}</a></p>
+      <div class="ig-head">
+        <h2 id="sh-h" class="h2">{t.shopTitle}</h2>
+        <a href="/shop/" class="tv-btn tv-btn-stamp">{t.shopHomeButton || 'SHOP THE LOOKS'}</a>
+      </div>
+      <div class="shop-teaser">
+        {shop.map((p: any) => {
+          const src = img(p.image);
+          return (
+            <a href="/shop/" class="tv-polaroid">
+              <span class="tv-tape tv-tape-top" aria-hidden="true"></span>
+              {src ? <img class="ph-img" src={src} alt={p.caption || 'Outfit'} loading="lazy"> : <span class="ph" role="img" aria-label="Outfit"></span>}
+              {p.caption && <figcaption>{p.caption}</figcaption>}
+            </a>
+          );
+        })}
+      </div>
     </section>
   )}
 
