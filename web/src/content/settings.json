@@ -94,10 +94,6 @@
   },
   "navLinks": [
     {
-      "label": "Home",
-      "url": "/"
-    },
-    {
       "label": "Journal",
       "url": "/#journal"
     },
