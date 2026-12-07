@@ -10,9 +10,9 @@
     "wearing": "[Piece of the week]",
     "listening": "[Song or album]"
   },
-  "heroPhoto": "",
+  "heroPhoto": "/uploads/2026-12-bazaart-6bb4c861-4a5f-45fb-b679-ccea6109a9da-mrox.jpg",
   "heroCaption": "",
-  "atelierPhoto": "/uploads/2026-12-bazaart-6bb4c861-4a5f-45fb-b679-ccea6109a9da-pjle.jpg",
+  "atelierPhoto": "",
   "atelierCaption": "",
   "instagram": "tuvanakutar",
   "pinterest": "kedilita",
@@ -158,7 +158,7 @@
     "contact"
   ],
   "photoStyle": "polaroid",
-  "photoLayout": "two",
+  "photoLayout": "quote",
   "receiptItems": [],
   "instagramPosts": []
 }
