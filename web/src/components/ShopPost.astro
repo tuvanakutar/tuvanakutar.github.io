@@ -1,21 +1,34 @@
 ---
-import { img, fmtDate } from '../lib/content';
+import { fmtDate, shopSlides } from '../lib/content';
 const { post, button = 'Shop' } = Astro.props as { post: any; button?: string };
-const src = img(post.image);
+const slides = shopSlides(post);
 const items = post.items || [];
+const many = slides.length > 1;
+const caption = `${post.caption || ''}${post.date && !post.hideDate ? `${post.caption ? ', ' : ''}${fmtDate(post.date)}` : ''}`;
 ---
 <div class="shop">
   <figure class="tv-polaroid">
     <span class="tv-tape tv-tape-top" aria-hidden="true"></span>
-    <span class="pin-wrap">
-      {src
-        ? <img class="ph-img" src={src} alt={post.image?.alt || post.caption || 'Outfit photo'} loading="lazy" style="aspect-ratio: 4 / 5;">
-        : <span class="ph" role="img" aria-label="Photo" style="aspect-ratio: 4 / 5;"></span>}
-      {items.map((it: any, i: number) => (
-        <span class="pin" style={`left: ${it.x ?? 50}%; top: ${it.y ?? 50}%;`} aria-hidden="true">{i + 1}</span>
+    <div class="slides" tabindex={many ? 0 : undefined} aria-label={many ? `${slides.length} photos` : undefined}>
+      {slides.map((src, si) => (
+        <span class="pin-wrap slide">
+          {src
+            ? <img class="ph-img" src={src} alt={post.image?.alt || post.caption || 'Outfit photo'} loading="lazy">
+            : <span class="ph" role="img" aria-label="Photo"></span>}
+          {items.map((it: any, i: number) => ((+it.slide || 1) === si + 1) && (
+            <span class="pin" style={`left: ${it.x ?? 50}%; top: ${it.y ?? 50}%;`} aria-hidden="true">{i + 1}</span>
+          ))}
+        </span>
       ))}
-    </span>
-    <figcaption>{post.caption}{post.date && !post.hideDate ? `${post.caption ? ', ' : ''}${fmtDate(post.date)}` : ''}</figcaption>
+    </div>
+    {many && (
+      <div class="slide-nav">
+        <button type="button" class="slide-btn" data-dir="-1" aria-label="Previous photo">←</button>
+        <span class="slide-dots" aria-hidden="true">{slides.map((_, i) => <i class={i === 0 ? 'on' : ''}></i>)}</span>
+        <button type="button" class="slide-btn" data-dir="1" aria-label="Next photo">→</button>
+      </div>
+    )}
+    {caption && <figcaption>{caption}</figcaption>}
   </figure>
   <ol aria-label="Items in this post">
     {items.map((it: any, i: number) => (
@@ -30,3 +43,19 @@ const items = post.items || [];
     ))}
   </ol>
 </div>
+
+<script>
+  // Slideshow posts: arrows and dots follow the swipe position.
+  document.querySelectorAll('.shop .tv-polaroid').forEach((fig) => {
+    const track = fig.querySelector('.slides') as HTMLElement | null;
+    const dots = fig.querySelectorAll('.slide-dots i');
+    if (!track || !dots.length) return;
+    const go = (dir: number) => track.scrollBy({ left: dir * track.clientWidth, behavior: 'smooth' });
+    fig.querySelectorAll<HTMLButtonElement>('.slide-btn').forEach((b) => b.addEventListener('click', () => go(+b.dataset.dir!)));
+    track.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+    track.addEventListener('scroll', () => {
+      const i = Math.round(track.scrollLeft / track.clientWidth);
+      dots.forEach((d, n) => d.classList.toggle('on', n === i));
+    }, { passive: true });
+  });
+</script>
