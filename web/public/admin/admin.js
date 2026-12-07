@@ -56,6 +56,8 @@
 
   // Menu, footer, find me and currently are editable lists (older files get them filled in once).
   function initLists(st) {
+    const ORDER = ['intro', 'about', 'journal', 'shop', 'instagram', 'contact'];
+    st.sectionOrder = [...(st.sectionOrder || []).filter((k) => ORDER.includes(k)), ...ORDER.filter((k) => !(st.sectionOrder || []).includes(k))];
     const t = st.texts || {};
     const ig = st.instagram ? `https://instagram.com/${st.instagram}` : '';
     st.navLinks ||= [
@@ -202,6 +204,65 @@
   };
   const URL_HINT = 'Tam adres (https://…), e-posta için mailto:adres, sitedeki bir bölüm için /#journal gibi';
 
+  /* ---------- Instagram (previews only; the site itself uses INSTAGRAM_TOKEN on GitHub) ---------- */
+  const codeOf = (url = '') => (url.match(/instagram\.com\/(?:[^/]+\/)?(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/) || [])[1] || '';
+  const igCache = {};      // code -> { state: 'loading'|'ok'|'missing'|'error', slides: [thumbUrl], msg }
+  let igAll = null;        // the account's posts, fetched once
+  async function igPosts() {
+    if (igAll) return igAll;
+    const fields = 'id,media_type,media_url,thumbnail_url,permalink,children{media_type,media_url,thumbnail_url}';
+    let next = `https://graph.instagram.com/me/media?fields=${encodeURIComponent(fields)}&limit=50&access_token=${encodeURIComponent(cfg.igToken)}`;
+    const all = [];
+    for (let i = 0; next && i < 20; i++) {
+      const r = await fetch(next, { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status === 400 || r.status === 190 ? 'Instagram anahtarı geçersiz ya da süresi dolmuş.' : `Instagram ${r.status}`);
+      const b = await r.json();
+      all.push(...(b.data || []));
+      next = b.paging?.next;
+    }
+    return (igAll = all);
+  }
+  function igLookup(url) {
+    const code = codeOf(url);
+    if (!code || !cfg.igToken) return null;
+    if (igCache[code]) return igCache[code];
+    igCache[code] = { state: 'loading', slides: [] };
+    igPosts().then((all) => {
+      const m = all.find((x) => codeOf(x.permalink) === code);
+      if (!m) { igCache[code] = { state: 'missing', slides: [] }; }
+      else {
+        const list = m.children?.data?.length ? m.children.data : [m];
+        igCache[code] = { state: 'ok', slides: list.map((c) => (c.media_type === 'VIDEO' ? c.thumbnail_url : c.media_url)) };
+      }
+      render();
+    }).catch((e) => { igCache[code] = { state: 'error', slides: [], msg: e.message }; render(); });
+    return igCache[code];
+  }
+  // Slide chooser for one Instagram link. multi: pick several (shop) or one (Instagram section).
+  function slidePicker(path, multi) {
+    const obj = getPath(path) || {};
+    const pick = obj.pick || [];
+    const hit = igLookup(obj.url);
+    if (!obj.url) return '';
+    if (!codeOf(obj.url)) return '<p class="err">Bu bir Instagram gönderi linki değil (instagram.com/p/… olmalı).</p>';
+    if (!cfg.igToken) {
+      return `<label class="field"><span>Hangi kareler? (slideshow ise, örn. 1,3)</span>
+        <input data-picks="${path}" value="${esc(pick.join(','))}" placeholder="${multi ? '1,2,3' : '1'}"></label>
+        <p class="hint">Kareleri görerek seçmek için Instagram sekmesine Instagram anahtarını bir kez gir.</p>`;
+    }
+    if (!hit || hit.state === 'loading') return '<p class="hint">Instagram’dan kareler getiriliyor…</p>';
+    if (hit.state === 'missing') return '<p class="err">Bu gönderi senin hesabında bulunamadı.</p>';
+    if (hit.state === 'error') return `<p class="err">${esc(hit.msg)}</p>`;
+    const on = (n) => (pick.length ? pick.includes(n) : n === 1);
+    return `<p class="hint">${hit.slides.length > 1 ? `Bu gönderide ${hit.slides.length} kare var. ${multi ? 'Sitede görünecekleri seç.' : 'Gösterilecek kareyi seç.'}` : 'Tek kareli gönderi.'}</p>
+      <div class="ig-grid">${hit.slides.map((src, i) => `
+        <label class="photo" style="cursor:pointer">
+          <span class="photo-frame" style="transform:none;${on(i + 1) ? 'outline:3px solid var(--rose)' : 'opacity:.55'}"><img src="${esc(src)}" alt="Kare ${i + 1}" referrerpolicy="no-referrer"></span>
+          <span><input type="${multi ? 'checkbox' : 'radio'}" name="pk-${esc(path)}" data-pick="${path}:${i + 1}" ${on(i + 1) ? 'checked' : ''}> Kare ${i + 1}</span>
+        </label>`).join('')}</div>`;
+  }
+  const igThumb = (url, n = 1) => igCache[codeOf(url)]?.slides?.[n - 1] || '';
+
   /* ---------- screens ---------- */
   function renderLogin(err = '') {
     $('#topActions').hidden = true;
@@ -307,9 +368,20 @@
         ${list.map(([k, l]) => field(l, 'settings.texts.' + k)).join('')}</div></div>`).join('')}`;
   }
 
+  const SECTION_NAMES = { intro: 'Giriş (Hello + polaroidler)', about: 'Find me + Currently', journal: 'Journal', shop: 'Shop the post', instagram: 'Instagram akışı', contact: 'Contact' };
   function vSections() {
     return `<p class="script">on · off</p><h1>Bölümler</h1>
       <p class="muted">Kapattığın bölüm sitede ve menüde görünmez; kalanlar boşluk bırakmadan yerleşir. İstediğin zaman geri açabilirsin.</p>
+      <div class="card" style="margin-top:24px"><h2>Ana sayfadaki sıra</h2>
+        <p class="hint">Oklarla bölümlerin ana sayfadaki yerini değiştir. Menü ve footer her zaman en üstte ve en altta kalır.</p>
+        <div class="list" style="margin-top:14px">${data.settings.sectionOrder.map((k, n, a) => `
+          <div class="row"><span class="num">${n + 1}</span><span class="row-main"><span class="row-title">${esc(SECTION_NAMES[k])}</span></span>
+            <span class="row-actions">
+              <button class="btn small" data-lmove="settings.sectionOrder:${n}:-1" ${n === 0 ? 'disabled' : ''} aria-label="Yukarı">↑</button>
+              <button class="btn small" data-lmove="settings.sectionOrder:${n}:1" ${n === a.length - 1 ? 'disabled' : ''} aria-label="Aşağı">↓</button>
+            </span></div>`).join('')}</div>
+      </div>
+      <h2 style="margin-top:36px">Aç / kapat</h2>
       <div class="list" style="margin-top:24px">
         ${toggle('Giriş: başlık ve kimlik formu', 'intro', '“Hello, I’m Tuvana.” ve form')}
         ${toggle('Giriş: iki polaroid', 'introPhotos', 'Kapalıyken form tüm genişliğe yayılır')}
@@ -393,26 +465,52 @@
     return `<div class="bar"><div><p class="script">shop the post</p><h1>Shop the post</h1></div><button class="btn primary" data-new="shop">+ Yeni gönderi</button></div>
       <p class="muted">Ana sayfada en yeni 3 gönderinin sadece fotoğrafı görünür; ürünler ve etiketler butonla açılan /shop sayfasında.</p>
       <div class="list">${data.shop.map((p, i) => `
-        <div class="row">${p.image ? `<img src="${esc(imgUrl(p.image))}" alt="">` : '<span class="ph"></span>'}
+        <div class="row">${shopPics(p)[0]?.src ? `<img src="${esc(shopPics(p)[0].src)}" alt="" referrerpolicy="no-referrer">` : '<span class="ph"></span>'}
           <div class="row-main"><div class="row-title">${esc(p.caption || 'Altyazısız')}</div><div class="row-sub">${esc(p.date)} · ${p.items?.length || 0} ürün</div></div>
           <div class="row-actions"><button class="btn small" data-edit="shop:${i}">Düzenle</button><button class="btn small danger" data-del="shop:${i}">Sil</button></div>
         </div>`).join('') || '<p class="muted">Henüz gönderi yok.</p>'}</div>`;
   }
+  // The pictures a shop post shows, in order: picked Instagram slides, else uploaded photos.
+  function shopPics(p) {
+    if (p.ig?.url) {
+      const picks = p.ig.pick?.length ? p.ig.pick : [1];
+      return picks.map((n) => ({ src: igThumb(p.ig.url, n), label: `Kare ${n}` }));
+    }
+    const list = [p.image, ...(p.images || [])].filter(Boolean);
+    return (list.length ? list : ['']).map((src, n) => ({ src: imgUrl(src), label: `Fotoğraf ${n + 1}` }));
+  }
+  let pinSlide = 1;
   function vShopPost(i) {
     const P = `shop.${i}.`;
     const p = data.shop[i];
     p.items ||= [];
     if (pinItem >= p.items.length) pinItem = 0;
+    const useIg = p.source === 'ig' || (!!p.ig?.url && p.source !== 'upload');
+    const pics = shopPics(p);
+    if (pinSlide > pics.length) pinSlide = 1;
+    const cur = pics[pinSlide - 1] || { src: '' };
     return `<div class="bar"><button class="btn quiet" data-back>← Gönderiler</button><button class="btn small danger" data-del="shop:${i}">Gönderiyi sil</button></div>
+      <div class="card">
+        <p class="section-title" style="margin-top:0">Fotoğraflar nereden gelsin?</p>
+        <div class="photo-actions">
+          <button class="btn small ${useIg ? 'primary' : ''}" data-src="${i}:ig">Instagram gönderisi</button>
+          <button class="btn small ${useIg ? '' : 'primary'}" data-src="${i}:upload">Fotoğraf yükle</button>
+        </div>
+        ${useIg ? `
+          <div class="grid2" style="margin-top:14px">${field('Instagram gönderi linki', P + 'ig.url', { type: 'url', hint: 'Gönderide ⋯ → Bağlantıyı kopyala' })}</div>
+          ${slidePicker(P + 'ig', true)}` : `
+          <div class="ig-grid" style="margin-top:14px">
+            ${[p.image, ...(p.images || [])].filter(Boolean).map((src, n) => `<div class="photo"><div class="photo-frame"><img src="${esc(imgUrl(src))}" alt=""></div><button class="btn small quiet" data-rmpic="${i}:${n}">Kaldır</button></div>`).join('')}
+            <div class="photo"><div class="photo-frame"><span class="ph"></span></div><span class="btn small file-btn">Fotoğraf ekle<input type="file" accept="image/*" multiple data-shopadd="${i}"></span></div>
+          </div><p class="hint">Birden fazla fotoğraf eklersen sitede kaydırmalı slideshow olur.</p>`}
+      </div>
       <div class="card"><div class="grid2">
         <div>
-          <span class="field"><span>Fotoğraf — etiketi yerleştirmek için önce sağdan ürünü seç, sonra fotoğrafa tıkla</span></span>
+          <span class="field"><span>Etiketler — önce sağdan ürünü seç, sonra fotoğrafa tıkla</span></span>
+          ${pics.length > 1 ? `<div class="photo-actions" style="margin:6px 0">${pics.map((pc, n) => `<button class="btn small ${n + 1 === pinSlide ? 'primary' : ''}" data-slide="${n + 1}">${esc(pc.label)}</button>`).join('')}</div>` : ''}
           <div class="pinboard" id="pinboard" data-shop="${i}">
-            ${p.image ? `<img src="${esc(imgUrl(p.image))}" alt="" draggable="false">` : '<span class="ph"></span>'}
-            ${p.items.map((it, n) => `<span class="pin${n === pinItem ? ' on' : ''}" style="left:calc(10px + (100% - 20px) * ${(+it.x || 50) / 100});top:calc(10px + (100% - 20px) * ${(+it.y || 50) / 100})">${n + 1}</span>`).join('')}
-          </div>
-          <div class="photo-actions" style="margin-top:10px">
-            <span class="btn small file-btn">${p.image ? 'Fotoğrafı değiştir' : 'Fotoğraf yükle'}<input type="file" accept="image/*" data-photo="${P}image"></span>
+            ${cur.src ? `<img src="${esc(cur.src)}" alt="" draggable="false" referrerpolicy="no-referrer">` : '<span class="ph"></span>'}
+            ${p.items.map((it, n) => ((+it.slide || 1) === pinSlide ? `<span class="pin${n === pinItem ? ' on' : ''}" style="left:calc(10px + (100% - 20px) * ${(+it.x || 50) / 100});top:calc(10px + (100% - 20px) * ${(+it.y || 50) / 100})">${n + 1}</span>` : '')).join('')}
           </div>
           <div class="grid2" style="margin-top:16px">${field('Altyazı', P + 'caption')}${field('Tarih', P + 'date', { type: 'date', hint: 'Sıralama için kullanılır' })}</div>
           <label class="row" style="cursor:pointer;margin-top:12px"><span class="row-main"><span class="row-title">Tarih sitede görünsün</span><br><span class="row-sub">Kapalıyken altyazının yanında tarih yazmaz</span></span>
@@ -422,7 +520,7 @@
           ${p.items.map((it, n) => `
             <div class="item${n === pinItem ? ' on' : ''}">
               <div class="item-head"><span class="num">${n + 1}</span>
-                <span style="display:flex;gap:6px"><button class="btn small" data-pick="${n}">${n === pinItem ? 'Seçili' : 'Etiketini yerleştir'}</button><button class="btn small danger" data-delitem="${i}:${n}" aria-label="Ürünü sil">Sil</button></span></div>
+                <span style="display:flex;gap:6px;flex-wrap:wrap">${pics.length > 1 ? `<span class="row-sub">${esc((pics[(+it.slide || 1) - 1] || {}).label || '')}</span>` : ''}<button class="btn small" data-pick-item="${n}">${n === pinItem ? 'Seçili' : 'Etiketini yerleştir'}</button><button class="btn small danger" data-delitem="${i}:${n}" aria-label="Ürünü sil">Sil</button></span></div>
               <div class="grid2">${field('Marka', `${P}items.${n}.brand`)}${field('Ürün adı', `${P}items.${n}.name`)}${field('Fiyat', `${P}items.${n}.price`)}${field('Link', `${P}items.${n}.url`, { type: 'url' })}</div>
             </div>`).join('')}
           <button class="btn" data-additem="${i}">+ Ürün ekle</button>
@@ -432,12 +530,39 @@
 
   /* --- instagram --- */
   function vInstagram() {
+    const S = 'settings.';
+    data.settings.instagramPosts ||= [];
     const list = data.settings.instagramPhotos;
     return `<p class="script">@${esc(data.settings.instagram)}</p><h1>Instagram</h1>
       <div class="card" style="margin-top:24px">
-        <p style="margin-top:0">Site, depoya eklediğin <b>INSTAGRAM_TOKEN</b> ile son 6 gönderini her gün kendisi çeker (README’de anlatılıyor). Anahtar yoksa ya da Instagram’a ulaşılamazsa aşağıda seçtiğin fotoğraflar gösterilir.</p>
-        <p class="section-title">Yedek fotoğraflar (en fazla 6)</p>
-        <div class="ig-grid">
+        <h2>Önizleme anahtarı</h2>
+        <p class="hint">Instagram linklerindeki kareleri burada görebilmen için. Sadece bu tarayıcıda saklanır, siteye yazılmaz. GitHub’daki INSTAGRAM_TOKEN ile aynı anahtarı kullanabilirsin.</p>
+        <form id="igtok" class="grid2" style="margin-top:10px">
+          <label class="field"><span>Instagram anahtarı</span><input type="password" name="t" value="${cfg.igToken ? '••••••••' : ''}" autocomplete="off"></label>
+          <div class="field" style="align-content:end"><span style="display:flex;gap:8px"><button class="btn" type="submit">Kaydet</button>${cfg.igToken ? '<button class="btn quiet" type="button" data-igforget>Unut</button>' : ''}</span></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Sitede görünecek gönderiler</h2>
+        <p class="hint">Linkini yapıştırdığın gönderiler sırayla görünür (en fazla 6). Boş bırakırsan en yeni 6 gönderin otomatik gelir.</p>
+        <div class="list" style="margin-top:14px">
+          ${data.settings.instagramPosts.map((ip, n) => `
+            <div class="item">
+              <div class="item-head"><span class="num">${n + 1}</span>
+                <span style="display:flex;gap:6px">
+                  <button class="btn small" data-lmove="settings.instagramPosts:${n}:-1" ${n === 0 ? 'disabled' : ''} aria-label="Yukarı">↑</button>
+                  <button class="btn small" data-lmove="settings.instagramPosts:${n}:1" ${n === data.settings.instagramPosts.length - 1 ? 'disabled' : ''} aria-label="Aşağı">↓</button>
+                  <button class="btn small danger" data-ldel="settings.instagramPosts:${n}">Sil</button></span></div>
+              ${field('Gönderi linki', `${S}instagramPosts.${n}.url`, { type: 'url', hint: 'Gönderide ⋯ → Bağlantıyı kopyala' })}
+              ${slidePicker(`${S}instagramPosts.${n}`, false)}
+            </div>`).join('')}
+          ${data.settings.instagramPosts.length < 6 ? `<button class="btn" data-ladd="settings.instagramPosts" data-blank='{"url":"","pick":[1]}'>+ Gönderi linki ekle</button>` : ''}
+        </div>
+      </div>
+      <div class="card">
+        <h2>Yedek fotoğraflar</h2>
+        <p class="hint">GitHub’da INSTAGRAM_TOKEN yoksa ya da Instagram’a ulaşılamazsa bunlar gösterilir (en fazla 6).</p>
+        <div class="ig-grid" style="margin-top:14px">
           ${list.map((src, n) => `<div class="photo"><div class="photo-frame"><img src="${esc(imgUrl(src))}" alt=""></div><button class="btn small quiet" data-igdel="${n}">Kaldır</button></div>`).join('')}
           ${list.length < 6 ? `<div class="photo"><div class="photo-frame"><span class="ph"></span></div><span class="btn small file-btn">Ekle<input type="file" accept="image/*" multiple data-igadd></span></div>` : ''}
         </div>
@@ -471,6 +596,20 @@
 
   app.addEventListener('change', async (e) => {
     const el = e.target;
+    if (el.dataset.bind && /\.url$/.test(el.dataset.bind) && /instagram/.test(el.value)) { render(); return; }
+    if (el.dataset.picks) { setPath(el.dataset.picks + '.pick', el.value.split(/[^0-9]+/).filter(Boolean).map(Number)); refreshPublish(); return; }
+    if (el.dataset.pick) {
+      const k = el.dataset.pick.lastIndexOf(':'); const path = el.dataset.pick.slice(0, k); const n = +el.dataset.pick.slice(k + 1);
+      const o = getPath(path); const multi = el.type === 'checkbox';
+      let pk = multi ? [...(o.pick?.length ? o.pick : [1])] : [];
+      if (el.checked) { if (!pk.includes(n)) pk.push(n); } else pk = pk.filter((x) => x !== n);
+      o.pick = pk.sort((a, b) => a - b); render(); return;
+    }
+    if (el.dataset.shopadd) {
+      const p = data.shop[+el.dataset.shopadd];
+      for (const f of el.files) { const src = await readImage(f); if (!p.image) p.image = src; else (p.images ||= []).push(src); }
+      render(); return;
+    }
     if (el.dataset.check) { setPath(el.dataset.check, el.dataset.invert !== undefined ? !el.checked : el.checked); refreshPublish(); return; }
     if (el.dataset.toggle) { data.settings.sections[el.dataset.toggle] = el.checked; render(); return; }
     if (el.dataset.photo && el.files[0]) { setPath(el.dataset.photo, await readImage(el.files[0])); render(); return; }
@@ -493,7 +632,7 @@
     const d = b.dataset;
     if (d.tab) { tab = d.tab; editing = null; render(); return; }
     if (d.back !== undefined) { editing = null; render(); return; }
-    if (d.edit) { const [kind, i] = d.edit.split(':'); editing = { kind, index: +i }; pinItem = 0; render(); window.scrollTo(0, 0); return; }
+    if (d.edit) { const [kind, i] = d.edit.split(':'); editing = { kind, index: +i }; pinItem = 0; pinSlide = 1; render(); window.scrollTo(0, 0); return; }
     if (d.new) {
       const today = new Date(); const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
       if (d.new === 'post') {
@@ -504,7 +643,7 @@
         data.projects.push({ id: 'p' + Date.now(), title: '', sample: String(data.projects.length + 1).padStart(2, '0'), year: String(today.getFullYear()), note: '', image: '', link: '' });
         editing = { kind: 'project', index: data.projects.length - 1 };
       } else {
-        data.shop.unshift({ id: 's' + Date.now(), image: '', caption: '', date: iso, items: [{ brand: '', name: '', price: '', url: '', x: 50, y: 50 }] });
+        data.shop.unshift({ id: 's' + Date.now(), source: 'ig', ig: { url: '', pick: [1] }, image: '', caption: '', date: iso, items: [{ brand: '', name: '', price: '', url: '', x: 50, y: 50 }] });
         editing = { kind: 'shop', index: 0 };
       }
       pinItem = 0; render(); return;
@@ -520,7 +659,11 @@
     if (d.ldel) { const k = d.ldel.lastIndexOf(':'); if (!confirmInline(b)) return; getPath(d.ldel.slice(0, k)).splice(+d.ldel.slice(k + 1), 1); render(); return; }
     if (d.lmove) { const [path, i, dir] = d.lmove.split(':'); const a = getPath(path); const j = +i + +dir; [a[+i], a[j]] = [a[j], a[+i]]; render(); return; }
     if (d.igdel !== undefined) { data.settings.instagramPhotos.splice(+d.igdel, 1); render(); return; }
-    if (d.pick !== undefined) { pinItem = +d.pick; render(); return; }
+    if (d.pickItem !== undefined) { pinItem = +d.pickItem; const it = data.shop[editing.index].items[pinItem]; pinSlide = +it.slide || 1; render(); return; }
+    if (d.slide) { pinSlide = +d.slide; render(); return; }
+    if (d.src) { const [i, v] = d.src.split(':'); const p = data.shop[+i]; p.source = v; if (v === 'ig') p.ig ||= { url: '', pick: [1] }; pinSlide = 1; render(); return; }
+    if (d.rmpic) { const [i, n] = d.rmpic.split(':').map(Number); const p = data.shop[i]; const all = [p.image, ...(p.images || [])].filter(Boolean); all.splice(n, 1); p.image = all[0] || ''; p.images = all.slice(1); render(); return; }
+    if (d.igforget !== undefined) { delete cfg.igToken; igAll = null; for (const k in igCache) delete igCache[k]; save(); render(); return; }
     if (d.additem) { const p = data.shop[+d.additem]; p.items.push({ brand: '', name: '', price: '', url: '', x: 50, y: 50 }); pinItem = p.items.length - 1; render(); return; }
     if (d.delitem) { const [i, n] = d.delitem.split(':').map(Number); if (!confirmInline(b)) return; data.shop[i].items.splice(n, 1); pinItem = 0; render(); return; }
     if (d.md) {
@@ -537,6 +680,7 @@
       const y = Math.round(((e.clientY - r.top - 10) / (r.height - 20)) * 100);
       p.items[pinItem].x = Math.max(0, Math.min(100, x));
       p.items[pinItem].y = Math.max(0, Math.min(100, y));
+      p.items[pinItem].slide = pinSlide;
       render();
     }
   });
@@ -550,6 +694,13 @@
     setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = txt; } }, 3000);
     return false;
   }
+
+  app.addEventListener('submit', (e) => {
+    if (e.target.id !== 'igtok') return;
+    e.preventDefault();
+    const v = new FormData(e.target).get('t').trim();
+    if (v && !v.startsWith('•')) { cfg.igToken = v; igAll = null; for (const k in igCache) delete igCache[k]; save(); toast('Instagram anahtarı bu tarayıcıya kaydedildi.'); render(); }
+  });
 
   $('#publish').onclick = publish;
   $('#logout').onclick = () => {
