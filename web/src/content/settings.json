@@ -102,12 +102,12 @@
       "url": "/#shop"
     },
     {
-      "label": "Contact",
-      "url": "/#contact"
-    },
-    {
       "label": "Socials",
       "url": "/#about"
+    },
+    {
+      "label": "Contact",
+      "url": "/#contact"
     }
   ],
   "footerLinks": [],
