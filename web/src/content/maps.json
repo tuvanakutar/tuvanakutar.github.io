@@ -81,31 +81,31 @@
         "name": "Museum & Culture",
         "label": "Museums",
         "emoji": "",
-        "intro": "V&A, Tate Modern, Sir John Soane's, Barbican — the world's greatest concentration of free museums."
+        "intro": ""
       },
       {
         "name": "Market",
         "label": "Markets",
-        "emoji": "🌿",
-        "intro": "Borough Market, Columbia Road, Maltby Street, Brixton — the real London food scene."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Photo Spot",
         "label": "Photo Spots",
-        "emoji": "📸",
-        "intro": "Notting Hill wisteria, Chalcot Crescent, St Dunstan in the East — London's most photogenic addresses."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Park & Garden",
         "label": "Parks",
-        "emoji": "🌳",
-        "intro": "Hampstead Heath, Richmond Park, Kyoto Garden — London's most beautiful green spaces."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Experience",
         "label": "Experiences",
-        "emoji": "✨",
-        "intro": "The Proms, Shakespeare's Globe, dawn at Waterloo Bridge — only in London."
+        "emoji": "",
+        "intro": ""
       }
     ],
     "places": [
@@ -119,7 +119,7 @@
         "note": "David Shrigley's pink room. The most Instagrammed interior in London. Afternoon tea in egg-pod loos, the Gallery room in Yves Klein pink. Art installation as restaurant.",
         "tip": "Book months ahead for afternoon tea. The Gallery café is the one you want.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Daisy Green",
@@ -395,7 +395,7 @@
         "note": "Notting Hill's beloved wellness café. Rose lattes, excellent açaí bowls, the most beautiful brunch plates. A neighbourhood institution.",
         "tip": "The Portobello Road location is the original and best.",
         "local": true,
-        "been": false
+        "been": true
       },
       {
         "name": "Brat",
@@ -695,7 +695,7 @@
         "note": "2 Michelin stars in the most extraordinary room in London. Pierre Gagnaire's extravagant French cuisine under fabric-draped ceilings.",
         "tip": "The Lecture Room is the fine dining room above the famous Gallery café.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "The Clove Club",
@@ -1247,7 +1247,7 @@
         "note": "The most beautiful shop in London. Tudor mock-Gothic building, extraordinary fabric hall, the best edit in the city. The Liberty print is a design classic.",
         "tip": "The Christmas shop from October is one of the great retail experiences.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Dover Street Market",
@@ -1271,7 +1271,7 @@
         "note": "The greatest department store in London. Food hall, beauty hall, fashion edit, the most spectacular window displays at Christmas.",
         "tip": "The food hall basement is the destination. Better than any supermarket.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Browns Fashion",
@@ -1319,7 +1319,7 @@
         "note": "The street that defined Swinging London. Still the best pedestrianised shopping street in Soho — independent boutiques, great energy.",
         "tip": "The side streets off Carnaby (Kingly St, Newburgh St) are even better.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Lamb's Conduit Street",
@@ -1379,7 +1379,7 @@
         "note": "London's premier luxury street. Chanel, Louis Vuitton, Graff, Tiffany, Bottega Veneta, Cartier. Every window is an education in craft.",
         "tip": "The section between Brook St and Bruton St is the most concentrated.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Harrods",
@@ -1391,7 +1391,7 @@
         "note": "The most famous department store in the world. The Egyptian escalator, the food hall, the Georgian restaurant. An experience regardless of budget.",
         "tip": "The basement food hall is extraordinary even just for looking. Go on a weekday.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Harvey Nichols",
@@ -1475,7 +1475,7 @@
         "note": "The beauty retailer that introduced Londoners to Nars, Bobbi Brown, and half the cult brands now in every bathroom. The Notting Hill original is the best.",
         "tip": "The knowledgeable staff will do consultations.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Charlotte Tilbury",
@@ -1487,7 +1487,7 @@
         "note": "Charlotte Tilbury's glamorous beauty world. The Pillow Talk lipstick, the Magic Cream. The most theatrical beauty shopping in London.",
         "tip": "Book a makeover appointment at any counter.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Aesop Marylebone",
@@ -1499,7 +1499,7 @@
         "note": "One of the most beautiful Aesop boutique interiors in the world — Victorian apothecary aesthetic, custom-designed shelving. Worth visiting purely for the space.",
         "tip": "",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Bamford Spa",
@@ -1787,7 +1787,7 @@
         "note": "The world's greatest museum of art and design. Islamic, Japanese, Cast Courts, fashion galleries, jewellery. You could spend a week and not finish.",
         "tip": "The Cast Courts (copies of Trajan's Column) are extraordinary. Free entry.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Tate Modern",
@@ -1799,7 +1799,7 @@
         "note": "Turbine Hall, Rothko room, Tacita Dean. The most important modern art museum in Britain in a spectacular Bankside power station.",
         "tip": "The Turbine Hall commission changes annually. Free entry.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Sir John Soane's Museum",
@@ -2063,7 +2063,7 @@
         "note": "The best panoramic view of the London skyline. At dusk, the entire city glows. One of London's most photographed views.",
         "tip": "The top of the hill at sunset. Arrive 30 minutes before dusk.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Crossrail Place Roof Garden",
@@ -2135,7 +2135,7 @@
         "note": "350 acres of central London parkland. The Serpentine, Peter Pan statue, the Long Water, the Diana Memorial. London's greatest park.",
         "tip": "Hire a Serpentine boat in summer. The Lido café is excellent.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Kyoto Garden",
@@ -2315,7 +2315,7 @@
         "note": "Watch the sun rise over the entire London skyline from the top of Primrose Hill. In mist, one of the most extraordinary sights imaginable.",
         "tip": "Summer sunrise is around 4:30am. Bring coffee.",
         "local": false,
-        "been": false
+        "been": true
       },
       {
         "name": "Sunday Roast at The Anchor & Hope",
