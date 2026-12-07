@@ -211,7 +211,17 @@
   async function igPosts() {
     if (igAll) return igAll;
     const fields = 'id,media_type,media_url,thumbnail_url,permalink,children{media_type,media_url,thumbnail_url}';
-    let next = `https://graph.instagram.com/me/media?fields=${encodeURIComponent(fields)}&limit=50&access_token=${encodeURIComponent(cfg.igToken)}`;
+    const tk = encodeURIComponent(cfg.igToken);
+    let base = 'https://graph.instagram.com/me/media';
+    const probe = await fetch(`https://graph.instagram.com/me?fields=id&access_token=${tk}`, { cache: 'no-store' });
+    if (!probe.ok) {
+      // newer "Unified login" keys live on graph.facebook.com
+      const r = await fetch(`https://graph.facebook.com/v26.0/me/assigned_instagram_accounts?access_token=${tk}`, { cache: 'no-store' });
+      const id = r.ok ? (await r.json()).data?.[0]?.id : null;
+      if (!id) throw new Error('Instagram anahtarı geçersiz ya da hesabın bu anahtarla paylaşılmamış.');
+      base = `https://graph.facebook.com/v26.0/${id}/media`;
+    }
+    let next = `${base}?fields=${encodeURIComponent(fields)}&limit=50&access_token=${tk}`;
     const all = [];
     for (let i = 0; next && i < 20; i++) {
       const r = await fetch(next, { cache: 'no-store' });
