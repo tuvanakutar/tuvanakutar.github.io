@@ -31,6 +31,61 @@ export async function getInstagram(settings: any): Promise<{ src: string; href: 
   return (settings.instagramPhotos || []).slice(0, 6).filter(Boolean).map((src: string) => ({ src, href: profile, alt: 'Instagram post' }));
 }
 
+export type Link = { label: string; url?: string; text?: string; value?: string };
+
+const isExternal = (u = '') => /^https?:\/\//.test(u);
+/** Attributes for a link: external ones open in a new tab. */
+export const linkAttrs = (u = '') => (isExternal(u) ? { href: u, target: '_blank', rel: 'noopener' } : { href: u });
+
+/** Which section a menu/footer link points to, so turning the section off hides the link too. */
+function sectionOf(url = '') {
+  if (/\/portfolio/.test(url)) return 'portfolio';
+  const m = url.match(/#(\w+)/);
+  return m ? m[1] : '';
+}
+export function visible(link: Link, on: Record<string, boolean>) {
+  const sec = sectionOf(link.url);
+  if (sec === 'about') return on.socials !== false || on.currently !== false;
+  return !sec || on[sec] !== false;
+}
+
+/** Editable link lists, with defaults built from older settings files. */
+export function lists(s: any) {
+  const t = s.texts || {};
+  const ig = s.instagram ? `https://instagram.com/${s.instagram}` : '';
+  const nav: Link[] = s.navLinks ?? [
+    { label: t.navPortfolio || 'Portfolio', url: '/portfolio/' },
+    { label: t.navJournal || 'Journal', url: '/#journal' },
+    { label: t.navShop || 'Shop', url: '/#shop' },
+    { label: t.navAbout || 'About', url: '/#about' },
+    { label: t.navContact || 'Contact', url: '/#contact' },
+    ...(ig ? [{ label: t.navInstagram || 'Instagram', url: ig }] : []),
+  ];
+  const footer: Link[] = s.footerLinks ?? [
+    ...(ig ? [{ label: 'Instagram', url: ig }] : []),
+    ...(s.pinterest ? [{ label: 'Pinterest', url: `https://pinterest.com/${s.pinterest}` }] : []),
+    { label: t.navContact || 'Contact', url: '/#contact' },
+  ];
+  const socials: Link[] = s.socialLinks ?? [
+    ...(ig ? [{ label: 'Instagram', text: '@' + s.instagram, url: ig }] : []),
+    ...(s.pinterest ? [{ label: 'Pinterest', text: '@' + s.pinterest, url: `https://pinterest.com/${s.pinterest}` }] : []),
+    { label: t.emailRibbon || 'Email', text: s.email || t.emailRibbonEmpty || '', url: s.email ? `mailto:${s.email}` : '/#contact' },
+  ];
+  const c = s.currently || {};
+  const currently: Link[] = s.currentlyItems ?? [
+    { label: t.labelReading || 'Reading', value: c.reading },
+    { label: t.labelSewing || 'Sewing', value: c.sewing },
+    { label: t.labelWearing || 'Wearing', value: c.wearing },
+    { label: t.labelListening || 'Listening', value: c.listening },
+  ];
+  return {
+    nav: nav.filter((l) => l.label),
+    footer: footer.filter((l) => l.label),
+    socials: socials.filter((l) => l.label),
+    currently: currently.filter((l) => l.label && l.value),
+  };
+}
+
 export function fmtDate(d?: string) {
   if (!d) return '';
   const [y, m, day] = d.split('-').map(Number);
