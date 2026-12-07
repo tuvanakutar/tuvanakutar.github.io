@@ -87,7 +87,7 @@
     "currently": true,
     "journal": false,
     "shop": false,
-    "instagram": true,
+    "instagram": false,
     "contact": true,
     "portfolio": false,
     "footerScript": true
