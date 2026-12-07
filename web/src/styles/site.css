@@ -145,6 +145,10 @@ a.tv-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .prose h2, .prose h3 { font-weight: 500; line-height: 1.15; margin: 1.6em 0 .4em; }
 .prose blockquote { margin: 1.4em 0; padding: 0 0 0 20px; font-family: var(--font-hand); font-size: 30px; line-height: 1.2; color: var(--rose); border-left: 0; }
 .prose a { color: var(--rose); }
+.prose img { display: block; max-width: 100%; height: auto; margin: 1.4em auto; border-radius: 2px; }
+.prose p:has(> img:only-child) { margin: 0; }
+.prose ul, .prose ol { padding-left: 1.2em; }
+.prose li { margin: .25em 0; }
 .post-img { margin: 32px 0; padding: 12px 12px 40px; background: var(--paper-white); box-shadow: var(--shadow-paper); transform: rotate(-1deg); }
 .post-img img { display: block; width: 100%; }
 

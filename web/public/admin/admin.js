@@ -146,6 +146,38 @@
     return src;
   }
 
+  /* External images (e.g. imported from the old Wix blog) -> copy into /uploads/ */
+  const EXT_RE = /https?:\/\/[^\s)"']+\.(?:jpe?g|png|webp|gif)/gi;
+  function extUrls() {
+    const set = new Set();
+    for (const p of data.posts || []) {
+      if (/^https?:/.test(p.cover || '')) set.add(p.cover);
+      for (const m of String(p.body || '').match(EXT_RE) || []) set.add(m);
+    }
+    return [...set];
+  }
+  const extCount = () => extUrls().length;
+  async function importExternal(btn) {
+    const urls = extUrls(); let done = 0, fail = 0;
+    for (const u of urls) {
+      btn.textContent = `Kopyalanıyor… ${done + fail + 1}/${urls.length}`;
+      try {
+        const res = await fetch(u, { cache: 'no-store' });
+        if (!res.ok) throw new Error(res.status);
+        const blob = await res.blob();
+        const name = (u.split('/').pop() || 'foto').replace(/~mv2/, '').replace(/^[a-z0-9]+_/, 'blog-').slice(0, 30);
+        const src = await readImage(new File([blob], name, { type: blob.type }));
+        for (const p of data.posts) {
+          if (p.cover === u) p.cover = src;
+          if (p.body && p.body.includes(u)) p.body = p.body.split(u).join(src);
+        }
+        done++;
+      } catch { fail++; }
+    }
+    render(); refreshPublish();
+    toast(fail ? `${done} görsel kopyalandı, ${fail} tanesi alınamadı. Yayınla'ya bas.` : `${done} görsel kopyalandı. Şimdi Yayınla'ya bas.`);
+  }
+
   /* ---------- path helpers ---------- */
   function getPath(path) { return path.split('.').reduce((o, k) => (o == null ? o : o[k]), data); }
   function setPath(path, val) {
@@ -410,7 +442,7 @@
   function vJournal() {
     if (editing?.kind === 'post') return vPost(editing.index);
     const posts = data.posts;
-    return `<div class="bar"><div><p class="script">Tuvana's Journal</p><h1>Journal</h1></div><button class="btn primary" data-new="post">+ Yeni yazı</button></div>
+    return `<div class="bar"><div><p class="script">Tuvana's Journal</p><h1>Journal</h1></div><div class="row-actions">${extCount() ? `<button class="btn small" data-import-ext>Dış görselleri siteye kopyala (${extCount()})</button>` : ''}<button class="btn primary" data-new="post">+ Yeni yazı</button></div></div>
       <div class="list">${posts.length ? posts.map((p, i) => `
         <div class="row">${p.cover ? `<img src="${esc(imgUrl(p.cover))}" alt="">` : '<span class="ph"></span>'}
           <div class="row-main"><div class="row-title">${esc(p.title || 'Başlıksız')}</div><div class="row-sub">Issue ${esc(p.issue)} · ${esc(p.date)} · ${esc(p.topic)}</div></div>
@@ -640,6 +672,7 @@
     const b = e.target.closest('button, #pinboard');
     if (!b) return;
     const d = b.dataset;
+    if (d.importExt !== undefined) { b.disabled = true; importExternal(b); return; }
     if (d.tab) { tab = d.tab; editing = null; render(); return; }
     if (d.back !== undefined) { editing = null; render(); return; }
     if (d.edit) { const [kind, i] = d.edit.split(':'); editing = { kind, index: +i }; pinItem = 0; pinSlide = 1; render(); window.scrollTo(0, 0); return; }
