@@ -94,8 +94,8 @@
   },
   "navLinks": [
     {
-      "label": "Portfolio",
-      "url": "/portfolio/"
+      "label": "Home",
+      "url": "/"
     },
     {
       "label": "Journal",
@@ -112,22 +112,13 @@
     {
       "label": "Instagram",
       "url": "https://instagram.com/tuvanakutar"
-    }
-  ],
-  "footerLinks": [
-    {
-      "label": "Instagram",
-      "url": "https://instagram.com/tuvanakutar"
     },
     {
-      "label": "Pinterest",
-      "url": "https://pinterest.com/kedilita"
-    },
-    {
-      "label": "Contact",
-      "url": "/#contact"
+      "label": "Tiktok",
+      "url": "https://www.tiktok.com/@kedilita"
     }
   ],
+  "footerLinks": [],
   "socialLinks": [
     {
       "label": "Instagram",
@@ -138,6 +129,11 @@
       "label": "Pinterest",
       "text": "@kedilita",
       "url": "https://pinterest.com/kedilita"
+    },
+    {
+      "label": "Tiktok",
+      "text": "@kedilita",
+      "url": "https://www.tiktok.com/@kedilita"
     }
   ],
   "currentlyItems": [
