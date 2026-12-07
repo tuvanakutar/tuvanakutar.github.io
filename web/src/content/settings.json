@@ -106,10 +106,6 @@
       "url": "/#shop"
     },
     {
-      "label": "About",
-      "url": "/#about"
-    },
-    {
       "label": "Contact",
       "url": "/#contact"
     },
@@ -142,11 +138,6 @@
       "label": "Pinterest",
       "text": "@kedilita",
       "url": "https://pinterest.com/kedilita"
-    },
-    {
-      "label": "Email",
-      "text": "tuvanapriv@gmail.com",
-      "url": "mailto:tuvanapriv@gmail.com"
     }
   ],
   "currentlyItems": [
