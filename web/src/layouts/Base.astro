@@ -2,7 +2,7 @@
 import '../styles/tokens.css';
 import '../styles/bundle.css';
 import '../styles/site.css';
-import { getSettings } from '../lib/content';
+import { getSettings, lists, visible, linkAttrs } from '../lib/content';
 
 interface Props { title?: string; description?: string; current?: string }
 const { title, description, current = '' } = Astro.props;
@@ -11,13 +11,9 @@ const t = s.texts || {};
 const on = s.sections || {};
 const pageTitle = title ? `${title} · ${s.name}` : t.siteTitle;
 const desc = description || t.siteDescription;
-const links = [
-  [t.navPortfolio, '/portfolio/', on.portfolio],
-  [t.navJournal, '/#journal', on.journal],
-  [t.navShop, '/#shop', on.shop],
-  [t.navAbout, '/#about', on.socials !== false || on.currently !== false],
-  [t.navContact, '/#contact', on.contact],
-].filter(([, , show]) => show !== false);
+const L = lists(s);
+const nav = L.nav.filter((l) => visible(l, on));
+const foot = L.footer.filter((l) => visible(l, on));
 ---
 <!doctype html>
 <html lang="en">
@@ -37,8 +33,7 @@ const links = [
   <header class="wrap nav">
     <nav class="nav-links" aria-label="Main">
       <a href="/" class="nav-home" aria-label="Home"><span class="tv-woven silk"><span class="tv-woven-name">{s.name.toUpperCase()}</span></span></a>
-      {links.map(([label, href]) => <a href={href} aria-current={current === href ? 'page' : undefined}>{label}</a>)}
-      {s.instagram && <a href={`https://instagram.com/${s.instagram}`} rel="me noopener">{t.navInstagram}</a>}
+      {nav.map((l) => <a {...linkAttrs(l.url)} aria-current={current && current === l.url ? 'page' : undefined}>{l.label}</a>)}
     </nav>
   </header>
 
@@ -48,11 +43,11 @@ const links = [
     <footer class="foot" aria-label="Site footer">
       <span class="tv-woven silk"><span class="tv-woven-name">{s.name.toUpperCase()}</span><span class="tv-woven-sub">{t.footerLabel}</span></span>
       {on.footerScript !== false && <p class="tv-issue">{t.footerScript}</p>}
-      <nav aria-label="Footer">
-        {s.instagram && <a href={`https://instagram.com/${s.instagram}`} rel="me noopener">Instagram</a>}
-        {s.pinterest && <a href={`https://pinterest.com/${s.pinterest}`} rel="me noopener">Pinterest</a>}
-        {on.contact !== false && <a href="/#contact">{t.navContact}</a>}
-      </nav>
+      {foot.length > 0 && (
+        <nav aria-label="Footer">
+          {foot.map((l) => <a {...linkAttrs(l.url)}>{l.label}</a>)}
+        </nav>
+      )}
       <p class="copy">© {new Date().getFullYear()} {s.name} · {t.footerCopy}</p>
       <p class="own">{s.footerLine}</p>
     </footer>
