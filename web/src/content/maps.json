@@ -2364,104 +2364,104 @@
       {
         "name": "Café & Brunch",
         "label": "Cafés",
-        "emoji": "☕",
-        "intro": "Café de Flore, Holybelly, Ten Belles — the essential Parisian café circuit."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Aesthetic Café",
         "label": "Aesthetic",
-        "emoji": "🌸",
-        "intro": "Angelina, Ladurée, Pierre Hermé — the most beautiful patisseries in the world."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Boulangerie",
         "label": "Bakeries",
-        "emoji": "🥐",
-        "intro": "Du Pain et des Idées, Poilâne, Maison Landemaine — the world's greatest bread city."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Restaurant",
         "label": "Restaurants",
-        "emoji": "🍽",
+        "emoji": "",
         "intro": "Septime, Clown Bar, Bistrot Paul Bert, Cheval d'Or — Paris's most essential tables."
       },
       {
         "name": "Fine Dining",
         "label": "Fine Dining",
-        "emoji": "⭐",
-        "intro": "Guy Savoy, Arpège, L'Ambroisie, Épicure — Michelin stars and legendary rooms."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Bar & Cocktails",
         "label": "Bars",
-        "emoji": "🍸",
-        "intro": "Bar Hemingway at the Ritz, Little Red Door, Candelaria — Paris's best cocktail destinations."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Hotel",
         "label": "Hotels",
-        "emoji": "🏨",
-        "intro": "Le Bristol, Costes, Particulier Montmartre, Amour — from palaces to the coolest boutiques."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Shopping",
         "label": "Shopping",
-        "emoji": "🛍",
-        "intro": "Merci, Galeries Lafayette, Le Bon Marché, La Samaritaine — the essential Paris shopping circuit."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Luxury",
         "label": "Luxury",
-        "emoji": "💎",
-        "intro": "Place Vendôme, Avenue Montaigne, Hermès, Dior — Paris's Golden Triangle."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Beauty",
         "label": "Beauty",
-        "emoji": "💄",
-        "intro": "Sephora, Diptyque, Byredo, Guerlain — Paris beauty pilgrimages."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Vintage",
         "label": "Vintage",
-        "emoji": "🪡",
-        "intro": "Marché aux Puces, Kilo Shop, Free'P'Star — Paris vintage from flea to curated."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Designer Vintage",
         "label": "Designer Vintage",
-        "emoji": "👜",
-        "intro": "Didier Ludot, Réciproque, Dépôt-Vente Passy — Chanel, Hermès, Dior pre-loved."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Museum & Culture",
         "label": "Museums",
-        "emoji": "🏛",
-        "intro": "Orsay, Pompidou, Rodin, Picasso — the world's greatest concentration of museums."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Market",
         "label": "Markets",
-        "emoji": "🌿",
-        "intro": "Marché d'Aligre, Enfants Rouges, Rue Montorgueil — the real Parisian food scene."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Photo Spot",
         "label": "Photo Spots",
-        "emoji": "📸",
-        "intro": "Rue Crémieux, Canal Saint-Martin, Pont Alexandre III — Paris's most photogenic addresses."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Park & Garden",
         "label": "Parks",
-        "emoji": "🌳",
-        "intro": "Luxembourg, Tuileries, Buttes-Chaumont — Paris's most beautiful green spaces."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Experience",
         "label": "Experiences",
-        "emoji": "✨",
-        "intro": "Concerts in Sainte-Chapelle, dawn at the Eiffel Tower, Seine at night — only in Paris."
+        "emoji": "",
+        "intro": ""
       }
     ],
     "places": [
