@@ -85,7 +85,7 @@
     "introPhotos": true,
     "socials": true,
     "currently": true,
-    "journal": false,
+    "journal": true,
     "shop": false,
     "instagram": false,
     "contact": true,
@@ -144,5 +144,13 @@
       "value": "Kylie Minogue & Madonna",
       "url": ""
     }
+  ],
+  "sectionOrder": [
+    "intro",
+    "about",
+    "journal",
+    "shop",
+    "instagram",
+    "contact"
   ]
 }
