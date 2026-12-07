@@ -10,8 +10,8 @@
         "name": "[Item name]",
         "price": "[Price]",
         "url": "",
-        "x": 30,
-        "y": 24
+        "x": 15,
+        "y": 20
       },
       {
         "brand": "[Brand]",

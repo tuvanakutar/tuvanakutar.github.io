@@ -21,8 +21,8 @@
   "contactIntro": "",
   "footerLine": "",
   "texts": {
-    "siteTitle": "Tuvana Kutar — atelier, journal & portfolio",
-    "siteDescription": "A fashion atelier’s notebook: design, styling and the stories in between.",
+    "siteTitle": "Tuvana Kutar ",
+    "siteDescription": "",
     "navPortfolio": "Portfolio",
     "navJournal": "Journal",
     "navShop": "Shop",
@@ -63,8 +63,8 @@
     "portfolioKicker": "Atelier · selected work",
     "portfolioSoft": "The",
     "portfolioBold": "Portfolio",
-    "footerLabel": "ATELIER · ISTANBUL",
-    "footerScript": "made by hand, by Tuvana",
+    "footerLabel": "ISTANBUL",
+    "footerScript": "by Tuvana",
     "footerCopy": "All rights reserved · tuvanakutar.com",
     "labelStyle": "Style:",
     "labelSample": "Sample #:",
@@ -79,7 +79,7 @@
     "labelMessage": "Message"
   },
   "sections": {
-    "intro": true,
+    "intro": false,
     "introPhotos": true,
     "socials": true,
     "currently": true,
