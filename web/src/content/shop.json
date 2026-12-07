@@ -1,33 +1,17 @@
 [
   {
-    "id": "s1",
+    "id": "s1796673435116",
     "image": "",
-    "caption": "[Post caption]",
-    "date": "2026-12-01",
+    "caption": "",
+    "date": "2026-12-07",
     "items": [
       {
-        "brand": "[Brand]",
-        "name": "[Item name]",
-        "price": "[Price]",
+        "brand": "",
+        "name": "",
+        "price": "",
         "url": "",
-        "x": 15,
-        "y": 20
-      },
-      {
-        "brand": "[Brand]",
-        "name": "[Item name]",
-        "price": "[Price]",
-        "url": "",
-        "x": 58,
-        "y": 52
-      },
-      {
-        "brand": "[Brand]",
-        "name": "[Item name]",
-        "price": "[Price]",
-        "url": "",
-        "x": 40,
-        "y": 82
+        "x": 50,
+        "y": 50
       }
     ]
   }

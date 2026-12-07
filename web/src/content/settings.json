@@ -83,7 +83,7 @@
     "introPhotos": true,
     "socials": true,
     "currently": true,
-    "journal": true,
+    "journal": false,
     "shop": true,
     "instagram": true,
     "contact": true,
