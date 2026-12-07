@@ -26,7 +26,7 @@
   /* ---------- GitHub ---------- */
   async function gh(path, opts = {}) {
     const res = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}${path}`, {
-             cache: 'no-store',
+      cache: 'no-store',
       ...opts,
       headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${cfg.token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) },
     });
@@ -50,6 +50,39 @@
     data.settings.sections ||= {};
     data.settings.currently ||= {};
     data.settings.instagramPhotos ||= [];
+    initLists(data.settings);
+    orig.settings = ser(data.settings);
+  }
+
+  // Menu, footer, find me and currently are editable lists (older files get them filled in once).
+  function initLists(st) {
+    const t = st.texts || {};
+    const ig = st.instagram ? `https://instagram.com/${st.instagram}` : '';
+    st.navLinks ||= [
+      { label: t.navPortfolio || 'Portfolio', url: '/portfolio/' },
+      { label: t.navJournal || 'Journal', url: '/#journal' },
+      { label: t.navShop || 'Shop', url: '/#shop' },
+      { label: t.navAbout || 'About', url: '/#about' },
+      { label: t.navContact || 'Contact', url: '/#contact' },
+      ...(ig ? [{ label: t.navInstagram || 'Instagram', url: ig }] : []),
+    ];
+    st.footerLinks ||= [
+      ...(ig ? [{ label: 'Instagram', url: ig }] : []),
+      ...(st.pinterest ? [{ label: 'Pinterest', url: `https://pinterest.com/${st.pinterest}` }] : []),
+      { label: t.navContact || 'Contact', url: '/#contact' },
+    ];
+    st.socialLinks ||= [
+      ...(ig ? [{ label: 'Instagram', text: '@' + st.instagram, url: ig }] : []),
+      ...(st.pinterest ? [{ label: 'Pinterest', text: '@' + st.pinterest, url: `https://pinterest.com/${st.pinterest}` }] : []),
+      { label: t.emailRibbon || 'Email', text: st.email || '', url: st.email ? `mailto:${st.email}` : '/#contact' },
+    ];
+    const c = st.currently || {};
+    st.currentlyItems ||= [
+      { label: t.labelReading || 'Reading', value: c.reading || '', url: '' },
+      { label: t.labelSewing || 'Sewing', value: c.sewing || '', url: '' },
+      { label: t.labelWearing || 'Wearing', value: c.wearing || '', url: '' },
+      { label: t.labelListening || 'Listening', value: c.listening || '', url: '' },
+    ];
   }
 
   const ser = (v, sp) => JSON.stringify(v, (k, x) => (k.startsWith('_') ? undefined : x), sp);
@@ -152,6 +185,23 @@
       <input type="checkbox" data-toggle="${key}" ${on ? 'checked' : ''} style="width:22px;height:22px"></label>`;
   };
 
+  // An editable list: each row has the given fields, plus up/down/delete; "+ add" at the end.
+  const listEditor = (path, cols, addLabel, blank) => {
+    const arr = getPath(path) || [];
+    return `<div class="list">${arr.map((_, i) => `
+      <div class="item">
+        <div class="item-head"><span class="num">${i + 1}</span>
+          <span style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn small" data-lmove="${path}:${i}:-1" ${i === 0 ? 'disabled' : ''} aria-label="Yukarı">↑</button>
+            <button class="btn small" data-lmove="${path}:${i}:1" ${i === arr.length - 1 ? 'disabled' : ''} aria-label="Aşağı">↓</button>
+            <button class="btn small danger" data-ldel="${path}:${i}">Sil</button>
+          </span></div>
+        <div class="grid2">${cols.map(([k, l, type, hint]) => field(l, `${path}.${i}.${k}`, { type: type || 'text', hint: hint || '' })).join('')}</div>
+      </div>`).join('')}
+      <button class="btn" data-ladd="${path}" data-blank='${esc(JSON.stringify(blank))}'>+ ${esc(addLabel)}</button></div>`;
+  };
+  const URL_HINT = 'Tam adres (https://…), e-posta için mailto:adres, sitedeki bir bölüm için /#journal gibi';
+
   /* ---------- screens ---------- */
   function renderLogin(err = '') {
     $('#topActions').hidden = true;
@@ -191,14 +241,14 @@
   }
 
   const TABS = [
-    ['settings', 'Hakkımda'], ['texts', 'Metinler'], ['sections', 'Bölümler'],
+    ['settings', 'Hakkımda'], ['links', 'Menü & linkler'], ['texts', 'Metinler'], ['sections', 'Bölümler'],
     ['journal', 'Journal'], ['portfolio', 'Portfolyo'], ['shop', 'Shop the post'], ['instagram', 'Instagram'],
   ];
 
   function render() {
     $('#topActions').hidden = false;
     const tabs = `<div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>`;
-    const body = { settings: vSettings, texts: vTexts, sections: vSections, journal: vJournal, portfolio: vPortfolio, shop: vShop, instagram: vInstagram }[tab]();
+    const body = { settings: vSettings, links: vLinks, texts: vTexts, sections: vSections, journal: vJournal, portfolio: vPortfolio, shop: vShop, instagram: vInstagram }[tab]();
     app.innerHTML = tabs + body;
     afterRender();
     refreshPublish();
@@ -218,26 +268,32 @@
         <div>${photo('Polaroid 2', S + 'atelierPhoto')}${field('Altyazı', S + 'atelierCaption')}</div>
       </div>
       <p class="section-title">Currently kartı</p>
+      ${listEditor('settings.currentlyItems', [['label', 'Başlık (örn. Listening)'], ['value', 'Yazı (örn. playlist adı)'], ['url', 'Link (isteğe bağlı)', 'url', 'örn. Spotify playlist linkin']], 'Satır ekle', { label: '', value: '', url: '' })}
+      <p class="hint">Yazısı boş olan satır kartta görünmez. Linki olan satır tıklanabilir olur.</p>
+      <p class="section-title">İletişim ve Instagram</p>
       <div class="grid2">
-        ${field('Reading', S + 'currently.reading')}${field('Sewing', S + 'currently.sewing')}
-        ${field('Wearing', S + 'currently.wearing')}${field('Listening', S + 'currently.listening')}
-      </div>
-      <p class="hint">Boş bıraktığın satır kartta görünmez.</p>
-      <p class="section-title">Sosyal medya ve iletişim</p>
-      <div class="grid2">
-        ${field('Instagram kullanıcı adı', S + 'instagram', { hint: '@ olmadan' })}
-        ${field('Pinterest kullanıcı adı', S + 'pinterest', { hint: 'Boş bırakırsan gizlenir' })}
         ${field('E-posta', S + 'email', { type: 'email', hint: 'İletişim formu mesajları bu adrese yazılır' })}
+        ${field('Instagram kullanıcı adı', S + 'instagram', { hint: '@ olmadan — Instagram akışı bölümü için' })}
         ${field('Contact kısa yazı', S + 'contactIntro', { type: 'textarea', rows: 2 })}
-        ${field('Footer satırı', S + 'footerLine', { wide: true })}
+        ${field('Footer satırı', S + 'footerLine')}
       </div></div>`;
+  }
+
+  function vLinks() {
+    return `<p class="script">links</p><h1>Menü &amp; linkler</h1>
+      <p class="muted">Sıralamayı oklarla değiştirirsin. Kapattığın bir bölüme giden link (örn. /#shop) menüden kendiliğinden gizlenir.</p>
+      <div class="card"><h2>Menü</h2><p class="hint">Sol baştaki isim etiketi her zaman ana sayfaya gider.</p>
+        ${listEditor('settings.navLinks', [['label', 'Yazı'], ['url', 'Link', 'text', URL_HINT]], 'Menüye link ekle', { label: '', url: '' })}</div>
+      <div class="card"><h2>Find me</h2><p class="hint">Saten kurdeleler: solda ad, sağda küçük yazı (örn. @kullaniciadi).</p>
+        ${listEditor('settings.socialLinks', [['label', 'Ad (örn. TikTok)'], ['text', 'Küçük yazı (örn. @tuvanakutar)'], ['url', 'Link', 'text', URL_HINT]], 'Kurdele ekle', { label: '', text: '', url: '' })}</div>
+      <div class="card"><h2>Footer</h2>
+        ${listEditor('settings.footerLinks', [['label', 'Yazı'], ['url', 'Link', 'text', URL_HINT]], 'Footer’a link ekle', { label: '', url: '' })}</div>`;
   }
 
   const TEXTS = [
     ['Genel', [['siteTitle', 'Sekme başlığı (Google’da görünen ad)'], ['siteDescription', 'Site açıklaması (Google’da görünen)']]],
-    ['Menü', [['navPortfolio', 'Portfolio'], ['navJournal', 'Journal'], ['navShop', 'Shop'], ['navAbout', 'About'], ['navContact', 'Contact'], ['navInstagram', 'Instagram']]],
     ['Giriş', [['introTitle', 'Büyük başlık'], ['labelName', 'Form: Name'], ['labelOccupation', 'Form: Occupation'], ['labelBornIn', 'Form: Born in'], ['labelLivesIn', 'Form: Lives in'], ['labelLoves', 'Form: Loves']]],
-    ['Find me ve Currently', [['findMe', 'El yazısı başlık'], ['emailRibbon', 'Email kurdelesi'], ['emailRibbonEmpty', 'E-posta yoksa yazan'], ['currentlyTitle', 'Kart başlığı'], ['labelReading', 'Reading'], ['labelSewing', 'Sewing'], ['labelWearing', 'Wearing'], ['labelListening', 'Listening']]],
+    ['Find me ve Currently', [['findMe', 'Find me el yazısı başlık'], ['currentlyTitle', 'Currently kart başlığı']]],
     ['Journal', [['journalScript', 'El yazısı başlık'], ['journalTitle', 'Ana sayfa başlığı'], ['journalAll', 'Tüm yazılar linki'], ['journalPageTitle', 'Journal sayfası başlığı'], ['journalBack', 'Yazıdan geri dönüş linki'], ['cardIssue', 'Kart: ISSUE'], ['cardTitle', 'Kart: Title'], ['cardTopic', 'Kart: Topic'], ['cardDate', 'Kart: Date'], ['cardRead', 'Kart: Read']]],
     ['Portfolyo', [['portfolioKicker', 'Üst satır'], ['portfolioSoft', 'Manşet italik kelime'], ['portfolioBold', 'Manşet kalın kelime'], ['labelStyle', 'Kart: Style'], ['labelSample', 'Kart: Sample #'], ['labelYear', 'Kart: Date']]],
     ['Shop the post', [['shopTitle', 'Ana sayfa başlığı'], ['shopAll', 'Tümü linki'], ['shopKicker', 'Shop sayfası üst satır'], ['shopPageTitle', 'Shop sayfası başlığı'], ['shopButton', 'Buton'], ['shopNote', 'Alt not']]],
@@ -358,7 +414,9 @@
           <div class="photo-actions" style="margin-top:10px">
             <span class="btn small file-btn">${p.image ? 'Fotoğrafı değiştir' : 'Fotoğraf yükle'}<input type="file" accept="image/*" data-photo="${P}image"></span>
           </div>
-          <div class="grid2" style="margin-top:16px">${field('Altyazı', P + 'caption')}${field('Tarih', P + 'date', { type: 'date' })}</div>
+          <div class="grid2" style="margin-top:16px">${field('Altyazı', P + 'caption')}${field('Tarih', P + 'date', { type: 'date', hint: 'Sıralama için kullanılır' })}</div>
+          <label class="row" style="cursor:pointer;margin-top:12px"><span class="row-main"><span class="row-title">Tarih sitede görünsün</span><br><span class="row-sub">Kapalıyken altyazının yanında tarih yazmaz</span></span>
+            <input type="checkbox" data-check="${P}hideDate" data-invert ${p.hideDate ? '' : 'checked'} style="width:22px;height:22px"></label>
         </div>
         <div class="list">
           ${p.items.map((it, n) => `
@@ -413,6 +471,7 @@
 
   app.addEventListener('change', async (e) => {
     const el = e.target;
+    if (el.dataset.check) { setPath(el.dataset.check, el.dataset.invert !== undefined ? !el.checked : el.checked); refreshPublish(); return; }
     if (el.dataset.toggle) { data.settings.sections[el.dataset.toggle] = el.checked; render(); return; }
     if (el.dataset.photo && el.files[0]) { setPath(el.dataset.photo, await readImage(el.files[0])); render(); return; }
     if (el.dataset.igadd !== undefined) {
@@ -457,6 +516,9 @@
     }
     if (d.move) { const [list, i, dir] = d.move.split(':'); const a = data[list]; const j = +i + +dir; [a[+i], a[j]] = [a[j], a[+i]]; render(); return; }
     if (d.clear) { setPath(d.clear, ''); render(); return; }
+    if (d.ladd) { getPath(d.ladd).push(JSON.parse(d.blank)); render(); return; }
+    if (d.ldel) { const k = d.ldel.lastIndexOf(':'); if (!confirmInline(b)) return; getPath(d.ldel.slice(0, k)).splice(+d.ldel.slice(k + 1), 1); render(); return; }
+    if (d.lmove) { const [path, i, dir] = d.lmove.split(':'); const a = getPath(path); const j = +i + +dir; [a[+i], a[j]] = [a[j], a[+i]]; render(); return; }
     if (d.igdel !== undefined) { data.settings.instagramPhotos.splice(+d.igdel, 1); render(); return; }
     if (d.pick !== undefined) { pinItem = +d.pick; render(); return; }
     if (d.additem) { const p = data.shop[+d.additem]; p.items.push({ brand: '', name: '', price: '', url: '', x: 50, y: 50 }); pinItem = p.items.length - 1; render(); return; }
