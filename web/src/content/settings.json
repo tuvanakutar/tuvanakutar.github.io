@@ -88,7 +88,7 @@
     "journal": true,
     "shop": false,
     "instagram": false,
-    "contact": true,
+    "contact": false,
     "portfolio": false,
     "footerScript": false
   },
