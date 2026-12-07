@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import ShopPost from '../components/ShopPost.astro';
 import IssueCard from '../components/IssueCard.astro';
-import { getSettings, getPosts, getShopPosts, getInstagram, img, lists, linkAttrs } from '../lib/content';
+import { getSettings, getPosts, getShopPosts, getInstagram, img, lists, linkAttrs, shopSlides } from '../lib/content';
 
 const s: any = await getSettings();
 const t = s.texts || {};
@@ -16,9 +16,13 @@ const atelier = img(s.atelierPhoto);
 const L = lists(s);
 const showSocials = show('socials') && L.socials.length > 0;
 const showCurrently = show('currently') && L.currently.length > 0;
+const ORDER = ['intro', 'about', 'journal', 'shop', 'instagram', 'contact'];
+const order = [...(s.sectionOrder || []).filter((k: string) => ORDER.includes(k)), ...ORDER.filter((k) => !(s.sectionOrder || []).includes(k))];
 ---
 <Base>
-  {(show('intro') || show('introPhotos')) && (
+  {order.map((key) => (
+    <Fragment>
+      {key === 'intro' && (show('intro') || show('introPhotos')) && (
     <section class="intro" aria-label={s.name}>
       {show('intro') && (
         <div class="intro-text">
@@ -48,8 +52,7 @@ const showCurrently = show('currently') && L.currently.length > 0;
       )}
     </section>
   )}
-
-  {(showSocials || showCurrently) && (
+      {key === 'about' && (showSocials || showCurrently) && (
     <section id="about" class="sec about" aria-label={t.navAbout || 'About'}>
       {showSocials && (
         <nav class="social" aria-label="Links">
@@ -72,8 +75,7 @@ const showCurrently = show('currently') && L.currently.length > 0;
       )}
     </section>
   )}
-
-  {show('journal') && posts.length > 0 && (
+      {key === 'journal' && show('journal') && posts.length > 0 && (
     <section id="journal" class="sec" aria-labelledby="jr-h">
       <p class="tv-issue" style="text-align: left; margin: 0 0 4px;">{t.journalScript}</p>
       <h2 id="jr-h" class="h2">{t.journalTitle}</h2>
@@ -81,8 +83,7 @@ const showCurrently = show('currently') && L.currently.length > 0;
       <p style="margin: 40px 0 0;"><a class="lnk" href="/journal/">{t.journalAll}</a></p>
     </section>
   )}
-
-  {show('shop') && shop.length > 0 && (
+      {key === 'shop' && show('shop') && shop.length > 0 && (
     <section id="shop" class="sec" aria-labelledby="sh-h">
       <div class="ig-head">
         <h2 id="sh-h" class="h2">{t.shopTitle}</h2>
@@ -90,7 +91,7 @@ const showCurrently = show('currently') && L.currently.length > 0;
       </div>
       <div class="shop-teaser">
         {shop.map((p: any) => {
-          const src = img(p.image);
+          const src = shopSlides(p)[0];
           return (
             <a href="/shop/" class="tv-polaroid">
               <span class="tv-tape tv-tape-top" aria-hidden="true"></span>
@@ -102,8 +103,7 @@ const showCurrently = show('currently') && L.currently.length > 0;
       </div>
     </section>
   )}
-
-  {show('instagram') && s.instagram && (
+      {key === 'instagram' && show('instagram') && s.instagram && (
     <section id="instagram" class="sec" aria-labelledby="ig-h">
       <div class="ig-head">
         <h2 id="ig-h" class="h2">@{s.instagram}</h2>
@@ -116,8 +116,7 @@ const showCurrently = show('currently') && L.currently.length > 0;
       </div>
     </section>
   )}
-
-  {show('contact') && (
+      {key === 'contact' && show('contact') && (
     <section id="contact" class="sec" aria-labelledby="ct-h">
       <div class="sheet contact">
         <div class="contact-text">
@@ -140,6 +139,8 @@ const showCurrently = show('currently') && L.currently.length > 0;
       </div>
     </section>
   )}
+    </Fragment>
+  ))}
 </Base>
 
 <script>
