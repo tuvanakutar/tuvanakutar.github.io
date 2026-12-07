@@ -8,79 +8,79 @@
       {
         "name": "Café & Brunch",
         "label": "Cafés",
-        "emoji": "☕",
-        "intro": "Monmouth, Towpath, Ottolenghi, e5 Bakehouse — the essential London café circuit."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Aesthetic Café",
         "label": "Aesthetic",
-        "emoji": "🌸",
-        "intro": "Peggy Porschen, Sketch, Claridge's, Fortnum's — London's most beautiful rooms for tea and pastry."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Restaurant",
         "label": "Restaurants",
-        "emoji": "🍽",
-        "intro": "Brat, St. John, Kiln, Dishoom, Padella — London's most essential tables."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Fine Dining",
         "label": "Fine Dining",
-        "emoji": "⭐",
-        "intro": "The Ledbury, Core, Clove Club, Ikoyi — Michelin stars and London's greatest rooms."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Bar & Cocktails",
         "label": "Bars",
-        "emoji": "🍸",
-        "intro": "Connaught Bar, Nightjar, Dukes, Tayer + Elementary — London's best cocktail destinations."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Pub",
         "label": "Pubs",
-        "emoji": "🍺",
-        "intro": "The Harwood Arms, The Marksman, Ye Olde Cheshire Cheese — London's essential pub circuit."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Hotel",
         "label": "Hotels",
-        "emoji": "🏨",
-        "intro": "Claridge's, The Connaught, Ham Yard, The Ned — from grand palaces to the coolest boutiques."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Shopping",
         "label": "Shopping",
-        "emoji": "🛍",
-        "intro": "Liberty, Dover Street Market, Lamb's Conduit St, Columbia Road — the essential London shopping circuit."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Luxury",
         "label": "Luxury",
-        "emoji": "💎",
-        "intro": "Bond Street, Harrods, Fortnum's, Burberry — London luxury at its finest."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Beauty",
         "label": "Beauty",
-        "emoji": "💄",
-        "intro": "Space NK, Charlotte Tilbury, Penhaligon's, Jo Loves — London beauty pilgrimages."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Vintage",
         "label": "Vintage",
-        "emoji": "🪡",
-        "intro": "Portobello Road, Brick Lane, Rellik — London vintage from market to archive."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Designer Vintage",
         "label": "Designer Vintage",
-        "emoji": "👜",
-        "intro": "Rellik, Steinberg & Tolkien, Feather & Stitch — Chanel, Westwood, Halston pre-loved."
+        "emoji": "",
+        "intro": ""
       },
       {
         "name": "Museum & Culture",
         "label": "Museums",
-        "emoji": "🏛",
+        "emoji": "",
         "intro": "V&A, Tate Modern, Sir John Soane's, Barbican — the world's greatest concentration of free museums."
       },
       {
