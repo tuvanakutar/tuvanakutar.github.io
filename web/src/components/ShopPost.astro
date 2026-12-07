@@ -15,7 +15,7 @@ const items = post.items || [];
         <span class="pin" style={`left: ${it.x ?? 50}%; top: ${it.y ?? 50}%;`} aria-hidden="true">{i + 1}</span>
       ))}
     </span>
-    <figcaption>{post.caption}{post.date ? `, ${fmtDate(post.date)}` : ''}</figcaption>
+    <figcaption>{post.caption}{post.date && !post.hideDate ? `${post.caption ? ', ' : ''}${fmtDate(post.date)}` : ''}</figcaption>
   </figure>
   <ol aria-label="Items in this post">
     {items.map((it: any, i: number) => (
