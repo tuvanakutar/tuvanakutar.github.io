@@ -12,6 +12,22 @@
         "url": "",
         "x": 19,
         "y": 20
+      },
+      {
+        "brand": "Parfums de Marly",
+        "name": "Delina Hair Perfume",
+        "price": "",
+        "url": "",
+        "x": 48,
+        "y": 17
+      },
+      {
+        "brand": "Parfums de Marly",
+        "name": "Delina la Rosee",
+        "price": "",
+        "url": "",
+        "x": 80,
+        "y": 19
       }
     ]
   }
