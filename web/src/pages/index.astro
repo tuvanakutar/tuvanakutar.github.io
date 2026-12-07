@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import ShopPost from '../components/ShopPost.astro';
 import IssueCard from '../components/IssueCard.astro';
-import { getSettings, getPosts, getShopPosts, getInstagram, img } from '../lib/content';
+import { getSettings, getPosts, getShopPosts, getInstagram, img, lists, linkAttrs } from '../lib/content';
 
 const s: any = await getSettings();
 const t = s.texts || {};
@@ -11,13 +11,11 @@ const show = (k: string) => on[k] !== false;
 const posts = await getPosts(3);
 const shop = await getShopPosts(1);
 const ig = await getInstagram(s);
-const cur = s.currently || {};
 const hero = img(s.heroPhoto);
 const atelier = img(s.atelierPhoto);
-const curRows = [
-  [t.labelReading, cur.reading], [t.labelSewing, cur.sewing],
-  [t.labelWearing, cur.wearing], [t.labelListening, cur.listening],
-].filter(([, v]) => v);
+const L = lists(s);
+const showSocials = show('socials') && L.socials.length > 0;
+const showCurrently = show('currently') && L.currently.length > 0;
 ---
 <Base>
   {(show('intro') || show('introPhotos')) && (
@@ -51,21 +49,24 @@ const curRows = [
     </section>
   )}
 
-  {(show('socials') || show('currently')) && (
-    <section id="about" class="sec about" aria-label={t.navAbout}>
-      {show('socials') && (
-        <nav class="social" aria-label="Social media">
+  {(showSocials || showCurrently) && (
+    <section id="about" class="sec about" aria-label={t.navAbout || 'About'}>
+      {showSocials && (
+        <nav class="social" aria-label="Links">
           <p class="tv-issue">{t.findMe}</p>
-          {s.instagram && <a href={`https://instagram.com/${s.instagram}`} class="ribbon" rel="me noopener"><span>Instagram</span><small>@{s.instagram}</small></a>}
-          {s.pinterest && <a href={`https://pinterest.com/${s.pinterest}`} class="ribbon" rel="me noopener"><span>Pinterest</span><small>@{s.pinterest}</small></a>}
-          <a href={s.email ? `mailto:${s.email}` : '#contact'} class="ribbon"><span>{t.emailRibbon}</span><small>{s.email || t.emailRibbonEmpty}</small></a>
+          {L.socials.map((l) => (
+            <a {...linkAttrs(l.url)} class="ribbon"><span>{l.label}</span>{l.text && <small>{l.text}</small>}</a>
+          ))}
         </nav>
       )}
-      {show('currently') && curRows.length > 0 && (
+      {showCurrently && (
         <aside class="tv-libcard currently" aria-label={t.currentlyTitle}>
           <div class="tv-libcard-head">{t.currentlyTitle}</div>
-          {curRows.map(([k, v], i) => (
-            <div class="tv-libcard-row" style={i === curRows.length - 1 ? 'border-bottom: 0;' : undefined}><div class="tv-libcard-k">{k}</div><div class="tv-libcard-v">{v}</div></div>
+          {L.currently.map((c, i) => (
+            <div class="tv-libcard-row" style={i === L.currently.length - 1 ? 'border-bottom: 0;' : undefined}>
+              <div class="tv-libcard-k">{c.label}</div>
+              <div class="tv-libcard-v">{c.url ? <a {...linkAttrs(c.url)} class="cur-link">{c.value} <span aria-hidden="true">↗</span></a> : c.value}</div>
+            </div>
           ))}
         </aside>
       )}
