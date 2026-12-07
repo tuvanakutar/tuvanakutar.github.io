@@ -46,7 +46,18 @@ a.lnk { color: var(--rose); text-underline-offset: 4px; font-family: var(--font-
 .ribbon:nth-of-type(2) { transform: rotate(1.5deg); }
 .ribbon:nth-of-type(3) { transform: rotate(-1deg); }
 .ribbon:hover { transform: rotate(0deg) translateY(-2px); }
-.currently { flex: 1 1 400px; width: auto; min-width: 0; transform: rotate(-1.5deg); margin-left: 64px; }
+.currently { flex: 1 1 400px; max-width: 640px; width: auto; min-width: 0; transform: rotate(-1.5deg); }
+.social + .currently { margin-left: 64px; }
+a.cur-link { color: inherit; text-decoration: underline; text-decoration-color: var(--rose); text-underline-offset: 4px; }
+a.cur-link:hover { color: var(--rose); }
+
+/* when sections are switched off, whatever comes first sits close under the menu */
+main > .sec:first-child { padding-top: 48px; }
+.intro-photos:only-child { flex: 0 1 560px; margin: 24px auto 0; }
+.intro-text:only-child { flex-basis: 100%; }
+.about > :only-child { margin-left: auto; margin-right: auto; }
+.about:has(> :only-child) { justify-content: center; }
+.intro:has(> .intro-photos:only-child) + .sec { padding-top: 56px; }
 
 /* cards (journal, portfolio) */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 48px 36px; margin-top: 48px; }
@@ -127,7 +138,10 @@ a.tv-btn { display: inline-flex; align-items: center; text-decoration: none; }
   .ig-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .ig-grid .tv-polaroid { padding: 5px 5px 16px; }
   .foot .tv-woven-name, .nav-home .tv-woven-name { font-size: 18px; letter-spacing: .22em; }
-  .currently { margin-left: 0; }
+  .currently, .social + .currently { margin-left: 0; }
+  .about { gap: 40px; }
+  main > .sec:first-child { padding-top: 32px; }
+  .intro { gap: 32px; padding-top: 32px; }
   .contact { padding: 28px 22px 32px; }
   .contact .tv-field { flex-wrap: wrap; }
 }
