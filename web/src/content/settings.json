@@ -145,7 +145,7 @@
     },
     {
       "label": "Listening",
-      "value": "Kylie Minogue & Madonna",
+      "value": "Old Madonna songs",
       "url": ""
     }
   ],
@@ -159,6 +159,11 @@
   ],
   "photoStyle": "polaroid",
   "photoLayout": "receipt",
-  "receiptItems": [],
+  "receiptItems": [
+    {
+      "label": "Making a 2027 master plan",
+      "value": ""
+    }
+  ],
   "instagramPosts": []
 }
