@@ -22,13 +22,39 @@ export const getPost = async (slug: string) => (postsJson as any[]).find((p) => 
 export const getProjects = async () => projectsJson as any[];
 export const getShopPosts = async (limit = 1000) => [...(shopJson as any[])].sort(byDateDesc).slice(0, limit);
 
-/** Instagram posts: our own widget's saved posts (scripts/instagram.mjs), else photos picked in the panel. */
-export async function getInstagram(settings: any): Promise<{ src: string; href: string; alt: string; video?: boolean }[]> {
+// What scripts/instagram.mjs saved at build time (empty without INSTAGRAM_TOKEN).
+const igFiles = import.meta.glob('../data/instagram.json', { eager: true, import: 'default' });
+const ig: any = Object.values(igFiles)[0] || {};
+const igLatest: any[] = Array.isArray(ig) ? ig : ig.latest || [];
+const igByCode: Record<string, any> = ig.byCode || {};
+export const codeOf = (url = '') => (url.match(/instagram\.com\/(?:[^/]+\/)?(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/) || [])[1] || '';
+
+/** Instagram section: the posts you pasted in the panel, else your newest 6, else uploaded photos. */
+export async function getInstagram(settings: any): Promise<{ src: string; href: string; alt: string }[]> {
   const profile = `https://instagram.com/${settings.instagram || 'tuvanakutar'}`;
-  const files = import.meta.glob('../data/instagram.json', { eager: true, import: 'default' });
-  const saved = (Object.values(files)[0] as any[]) || [];
-  if (saved.length) return saved;
+  const picked = (settings.instagramPosts || [])
+    .map((p: any) => {
+      const hit = igByCode[codeOf(p.url)];
+      const n = (p.pick && p.pick[0]) || 1;
+      const src = hit?.slides?.[n] || img(p.cover);
+      return src ? { src, href: p.url, alt: hit?.alt || 'Instagram post' } : null;
+    })
+    .filter(Boolean);
+  if (picked.length) return picked;
+  if (igLatest.length) return igLatest;
   return (settings.instagramPhotos || []).slice(0, 6).filter(Boolean).map((src: string) => ({ src, href: profile, alt: 'Instagram post' }));
+}
+
+/** A shop post's pictures: the slides picked from an Instagram post, else the uploaded photos. */
+export function shopSlides(post: any): string[] {
+  if (post.ig?.url) {
+    const hit = igByCode[codeOf(post.ig.url)];
+    const picks: number[] = post.ig.pick?.length ? post.ig.pick : [1];
+    const got = picks.map((n) => hit?.slides?.[n]).filter(Boolean);
+    if (got.length) return got;
+  }
+  const list = [...(post.images || []), post.image].filter(Boolean);
+  return list.length ? list : [''];
 }
 
 export type Link = { label: string; url?: string; text?: string; value?: string };
