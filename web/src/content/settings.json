@@ -86,7 +86,7 @@
     "socials": true,
     "currently": true,
     "journal": true,
-    "shop": false,
+    "shop": true,
     "instagram": false,
     "contact": false,
     "portfolio": false,
