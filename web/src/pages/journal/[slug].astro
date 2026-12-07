@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import IssueCard from '../../components/IssueCard.astro';
 import { getPosts, getPost, getSettings, img, richText, fmtDate } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -10,10 +11,17 @@ const { slug } = Astro.params;
 const post: any = await getPost(slug!);
 const cover = img(post?.cover);
 const t: any = (await getSettings()).texts || {};
+const all: any[] = await getPosts();               // newest first
+const at = all.findIndex((p) => p.slug === slug);
+const newer = at > 0 ? all[at - 1] : null;          // next issue
+const older = at >= 0 && at < all.length - 1 ? all[at + 1] : null; // previous issue
+const others = all.filter((p) => p.slug !== slug);
+const related = [...others.filter((p) => p.topic && p.topic === post.topic), ...others.filter((p) => !p.topic || p.topic !== post.topic)].slice(0, 3);
+const tx = (k: string, d: string) => (t[k] ?? d);
 ---
 <Base title={post.title} description={post.excerpt}>
   <article class="article sec" style="padding-top: 56px;">
-    <p class="tv-issue" style="text-align: left; margin: 0 0 4px;">{t.cardIssue} {String(post.issue ?? '').padStart(2, '0')}</p>
+    <p class="post-issue">{t.cardIssue} {String(post.issue ?? '').padStart(2, '0')}</p>
     <h1 class="h2">{post.title}</h1>
     <div class="tv-libcard">
       <div class="tv-libcard-head">{(t.journalScript || '').toUpperCase()}</div>
@@ -25,6 +33,19 @@ const t: any = (await getSettings()).texts || {};
     </div>
     {cover && <figure class="post-img" style="margin-top: 0;"><img src={cover} alt={post.cover?.alt || post.title}></figure>}
     <div class="prose" set:html={richText(post.body)} />
-    <p style="margin-top: 56px;"><a class="lnk" href="/journal/">{t.journalBack}</a></p>
+    {(older || newer) && (
+      <nav class="issue-nav" aria-label="Issues">
+        {older ? <a class="issue-nav-link prev" href={`/journal/${older.slug}/`}><span class="issue-nav-k">{tx('prevIssue', '← Previous issue')}</span><span class="issue-nav-t">{older.title}</span></a> : <span></span>}
+        {newer ? <a class="issue-nav-link next" href={`/journal/${newer.slug}/`}><span class="issue-nav-k">{tx('nextIssue', 'Next issue →')}</span><span class="issue-nav-t">{newer.title}</span></a> : <span></span>}
+      </nav>
+    )}
+    <p style="margin-top: 40px;"><a class="lnk" href="/journal/">{t.journalBack}</a></p>
   </article>
+  {related.length > 0 && (
+    <section class="sec related" aria-labelledby="rel">
+      <p class="tv-issue" style="text-align: left; margin: 0 0 4px;">{tx('relatedScript', 'Keep reading')}</p>
+      <h2 id="rel" class="h2">{tx('relatedTitle', 'You might also like.')}</h2>
+      <div class="cards">{related.map((p: any) => <IssueCard post={p} />)}</div>
+    </section>
+  )}
 </Base>

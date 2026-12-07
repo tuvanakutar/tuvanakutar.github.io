@@ -41,7 +41,7 @@ const foot = L.footer.filter((l) => visible(l, on));
     <slot />
 
     <footer class="foot" aria-label="Site footer">
-      <span class="tv-woven silk"><span class="tv-woven-name">{s.name.toUpperCase()}</span><span class="tv-woven-sub">{t.footerLabel}</span></span>
+      <a href="#top" class="to-top" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;"><span class="tv-woven silk"><span class="tv-woven-name">{s.name.toUpperCase()}</span><span class="tv-woven-sub">{t.footerLabel}</span></span></a>
       {on.footerScript !== false && <p class="tv-issue">{t.footerScript}</p>}
       {foot.length > 0 && (
         <nav aria-label="Footer">
