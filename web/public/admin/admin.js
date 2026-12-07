@@ -296,7 +296,7 @@
     ['Find me ve Currently', [['findMe', 'Find me el yazısı başlık'], ['currentlyTitle', 'Currently kart başlığı']]],
     ['Journal', [['journalScript', 'El yazısı başlık'], ['journalTitle', 'Ana sayfa başlığı'], ['journalAll', 'Tüm yazılar linki'], ['journalPageTitle', 'Journal sayfası başlığı'], ['journalBack', 'Yazıdan geri dönüş linki'], ['cardIssue', 'Kart: ISSUE'], ['cardTitle', 'Kart: Title'], ['cardTopic', 'Kart: Topic'], ['cardDate', 'Kart: Date'], ['cardRead', 'Kart: Read']]],
     ['Portfolyo', [['portfolioKicker', 'Üst satır'], ['portfolioSoft', 'Manşet italik kelime'], ['portfolioBold', 'Manşet kalın kelime'], ['labelStyle', 'Kart: Style'], ['labelSample', 'Kart: Sample #'], ['labelYear', 'Kart: Date']]],
-    ['Shop the post', [['shopTitle', 'Ana sayfa başlığı'], ['shopAll', 'Tümü linki'], ['shopKicker', 'Shop sayfası üst satır'], ['shopPageTitle', 'Shop sayfası başlığı'], ['shopButton', 'Buton'], ['shopNote', 'Alt not']]],
+    ['Shop the post', [['shopTitle', 'Ana sayfa başlığı'], ['shopHomeButton', 'Ana sayfa butonu'], ['shopKicker', 'Shop sayfası üst satır'], ['shopPageTitle', 'Shop sayfası başlığı'], ['shopButton', 'Buton'], ['shopNote', 'Alt not']]],
     ['Instagram', [['instagramButton', 'Takip butonu']]],
     ['Contact', [['contactScript', 'El yazısı başlık'], ['contactTitle', 'Başlık'], ['labelEmail', 'Form: Email'], ['labelSubject', 'Form: Subject'], ['labelMessage', 'Form: Message'], ['contactSend', 'Gönder butonu'], ['contactNoEmail', 'E-posta yoksa çıkan not'], ['contactOpening', 'Gönderince çıkan not']]],
     ['Footer', [['footerLabel', 'Etiket alt satırı'], ['footerScript', 'El yazısı satır'], ['footerCopy', 'Telif satırı']]],
@@ -391,7 +391,7 @@
   function vShop() {
     if (editing?.kind === 'shop') return vShopPost(editing.index);
     return `<div class="bar"><div><p class="script">shop the post</p><h1>Shop the post</h1></div><button class="btn primary" data-new="shop">+ Yeni gönderi</button></div>
-      <p class="muted">Ana sayfada en yeni tarihli gönderi görünür; hepsi /shop sayfasında.</p>
+      <p class="muted">Ana sayfada en yeni 3 gönderinin sadece fotoğrafı görünür; ürünler ve etiketler butonla açılan /shop sayfasında.</p>
       <div class="list">${data.shop.map((p, i) => `
         <div class="row">${p.image ? `<img src="${esc(imgUrl(p.image))}" alt="">` : '<span class="ph"></span>'}
           <div class="row-main"><div class="row-title">${esc(p.caption || 'Altyazısız')}</div><div class="row-sub">${esc(p.date)} · ${p.items?.length || 0} ürün</div></div>
