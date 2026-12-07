@@ -106,6 +106,10 @@
       "url": "/#about"
     },
     {
+      "label": "Portfolio",
+      "url": "/portfolio"
+    },
+    {
       "label": "City Maps",
       "url": "/city-maps"
     }
