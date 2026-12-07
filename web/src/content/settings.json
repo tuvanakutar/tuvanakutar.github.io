@@ -10,7 +10,7 @@
     "wearing": "[Piece of the week]",
     "listening": "[Song or album]"
   },
-  "heroPhoto": "/uploads/2026-12-snapinsta-to-772663841-18127050259775651-8150433734861223967-dq6f.jpg",
+  "heroPhoto": "",
   "heroCaption": "",
   "atelierPhoto": "/uploads/2026-12-bazaart-6bb4c861-4a5f-45fb-b679-ccea6109a9da-pjle.jpg",
   "atelierCaption": "",
@@ -95,7 +95,7 @@
   "navLinks": [
     {
       "label": "Journal",
-      "url": "/#journal"
+      "url": "/journal"
     },
     {
       "label": "Shop",
