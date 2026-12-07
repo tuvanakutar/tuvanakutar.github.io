@@ -157,7 +157,8 @@
     "instagram",
     "contact"
   ],
-  "photoStyle": "polaroid",
-  "photoLayout": "receipt",
-  "receiptItems": []
+  "photoStyle": "clipping",
+  "photoLayout": "two",
+  "receiptItems": [],
+  "instagramPosts": []
 }
