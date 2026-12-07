@@ -26,6 +26,7 @@
   /* ---------- GitHub ---------- */
   async function gh(path, opts = {}) {
     const res = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}${path}`, {
+             cache: 'no-store',
       ...opts,
       headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${cfg.token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) },
     });
