@@ -13,7 +13,7 @@
   "heroPhoto": "/uploads/2026-12-snapinsta-to-772663841-18127050259775651-8150433734861223967-dq6f.jpg",
   "heroCaption": "",
   "atelierPhoto": "",
-  "atelierCaption": "the atelier",
+  "atelierCaption": "",
   "instagram": "tuvanakutar",
   "pinterest": "kedilita",
   "instagramPhotos": [
@@ -91,5 +91,79 @@
     "contact": true,
     "portfolio": false,
     "footerScript": true
-  }
+  },
+  "navLinks": [
+    {
+      "label": "Portfolio",
+      "url": "/portfolio/"
+    },
+    {
+      "label": "Journal",
+      "url": "/#journal"
+    },
+    {
+      "label": "Shop",
+      "url": "/#shop"
+    },
+    {
+      "label": "About",
+      "url": "/#about"
+    },
+    {
+      "label": "Contact",
+      "url": "/#contact"
+    },
+    {
+      "label": "Instagram",
+      "url": "https://instagram.com/tuvanakutar"
+    }
+  ],
+  "footerLinks": [
+    {
+      "label": "Instagram",
+      "url": "https://instagram.com/tuvanakutar"
+    },
+    {
+      "label": "Pinterest",
+      "url": "https://pinterest.com/kedilita"
+    },
+    {
+      "label": "Contact",
+      "url": "/#contact"
+    }
+  ],
+  "socialLinks": [
+    {
+      "label": "Instagram",
+      "text": "@tuvanakutar",
+      "url": "https://instagram.com/tuvanakutar"
+    },
+    {
+      "label": "Pinterest",
+      "text": "@kedilita",
+      "url": "https://pinterest.com/kedilita"
+    },
+    {
+      "label": "Email",
+      "text": "tuvanapriv@gmail.com",
+      "url": "mailto:tuvanapriv@gmail.com"
+    }
+  ],
+  "currentlyItems": [
+    {
+      "label": "Reading",
+      "value": "[Book title]",
+      "url": ""
+    },
+    {
+      "label": "Watching",
+      "value": "The Body",
+      "url": ""
+    },
+    {
+      "label": "Listening",
+      "value": "",
+      "url": "https://open.spotify.com/playlist/3bNsHwtSKCEFA322IPYoYS?si=P3a3gb6ZSVOD_cv6X-a57g&utm_source=copy-link&pi=U1I7PLuuTC2h_"
+    }
+  ]
 }
