@@ -5,12 +5,29 @@ import postsJson from '../content/posts.json';
 import projectsJson from '../content/projects.json';
 import shopJson from '../content/shop.json';
 import mapsJson from '../content/maps.json';
+import favoritesJson from '../content/favorites.json';
 
 const byDateDesc = (a: any, b: any) => String(b.date || '').localeCompare(String(a.date || ''));
 
 /** Picture path as stored by the panel ("/uploads/…"), or null. */
 export function img(src: any): string | null {
   return typeof src === 'string' && src ? src : null;
+}
+
+/** A project's video: an uploaded file (/uploads/x.mp4) or a YouTube / Vimeo / Instagram / TikTok link. */
+export function videoOf(url: any): { kind: 'file' | 'iframe'; src: string; ratio: string } | null {
+  const u = typeof url === 'string' ? url.trim() : '';
+  if (!u) return null;
+  if (/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u)) return { kind: 'file', src: u, ratio: '4 / 5' };
+  let m = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/);
+  if (m) return { kind: 'iframe', src: `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&playsinline=1`, ratio: /shorts\//.test(u) ? '9 / 16' : '16 / 9' };
+  m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (m) return { kind: 'iframe', src: `https://player.vimeo.com/video/${m[1]}`, ratio: '16 / 9' };
+  m = u.match(/instagram\.com\/(?:[^/]+\/)?(p|reel|reels|tv)\/([\w-]+)/);
+  if (m) return { kind: 'iframe', src: `https://www.instagram.com/${m[1] === 'p' ? 'p' : 'reel'}/${m[2]}/embed/`, ratio: '9 / 15' };
+  m = u.match(/tiktok\.com\/.*\/video\/(\d+)/);
+  if (m) return { kind: 'iframe', src: `https://www.tiktok.com/embed/v2/${m[1]}`, ratio: '9 / 17' };
+  return null;
 }
 
 export function richText(md: string): string {
@@ -21,6 +38,7 @@ export const getSettings = async () => settingsJson as any;
 export const getPosts = async (limit = 1000) => [...(postsJson as any[])].sort(byDateDesc).slice(0, limit);
 export const getPost = async (slug: string) => (postsJson as any[]).find((p) => p.slug === slug);
 export const getProjects = async () => projectsJson as any[];
+export const getFavorites = async () => (favoritesJson as any[]).filter((f) => f && (f.name || f.image));
 export const getMaps = async () => (mapsJson as any[]).filter((c) => c && c.slug);
 export const getMap = async (slug: string) => (mapsJson as any[]).find((c) => c.slug === slug);
 export const getShopPosts = async (limit = 1000) => [...(shopJson as any[])].sort(byDateDesc).slice(0, limit);

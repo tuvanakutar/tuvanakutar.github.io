@@ -5,7 +5,7 @@
   'use strict';
   const CONTENT = 'web/src/content/';
   const UPLOADS = 'web/public/uploads/';
-  const FILES = ['settings', 'posts', 'projects', 'shop', 'maps'];
+  const FILES = ['settings', 'posts', 'projects', 'shop', 'maps', 'favorites'];
   const KEY = 'tuvana-admin';
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -45,7 +45,7 @@
       try {
         const r = await gh(`/contents/${CONTENT}${f}.json?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`);
         txt = r.content ? b64ToText(r.content) : await (await fetch(r.download_url, { cache: 'no-store' })).text();
-      } catch (e) { if (f !== 'maps') throw e; }
+      } catch (e) { if (f !== 'maps' && f !== 'favorites') throw e; }
       data[f] = JSON.parse(txt);
       orig[f] = ser(data[f]);
     }
@@ -113,8 +113,8 @@
         tree.push({ path: `${CONTENT}${f}.json`, mode: '100644', type: 'blob', sha: blob.sha });
       }
       const newTree = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base.tree.sha, tree }) });
-      const names = { settings: 'ayarlar', posts: 'journal', projects: 'portfolyo', shop: 'shop', maps: 'city maps' };
-      const msg = `Panel: ${[...files.map((f) => names[f]), uploads.length ? `${uploads.length} fotoğraf` : ''].filter(Boolean).join(', ')} güncellendi`;
+      const names = { settings: 'ayarlar', posts: 'journal', projects: 'portfolyo', shop: 'shop', maps: 'city maps', favorites: 'things I love' };
+      const msg = `Panel: ${[...files.map((f) => names[f]), uploads.length ? `${uploads.length} dosya` : ''].filter(Boolean).join(', ')} güncellendi`;
       const commit = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message: msg, tree: newTree.sha, parents: [ref.object.sha] }) });
       await gh(`/git/refs/heads/${cfg.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
       for (const f of files) orig[f] = ser(data[f]);
@@ -140,11 +140,20 @@
     const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
     const c = document.createElement('canvas');
     c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.86));
+    const ctx = c.getContext('2d');
+    ctx.drawImage(bmp, 0, 0, c.width, c.height);
+    // Keep see-through backgrounds: PNG/WebP/GIF with transparent pixels stay transparent (WebP, or PNG where WebP isn't supported).
+    let alpha = false;
+    if (!/jpe?g/i.test(file.type)) {
+      const px = ctx.getImageData(0, 0, c.width, c.height).data;
+      for (let i = 3; i < px.length; i += 16) if (px[i] < 250) { alpha = true; break; }
+    }
+    let blob = await new Promise((r) => c.toBlob(r, alpha ? 'image/webp' : 'image/jpeg', alpha ? 0.9 : 0.86));
+    if (alpha && (!blob || blob.type !== 'image/webp')) blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+    const ext = blob.type === 'image/webp' ? 'webp' : blob.type === 'image/png' ? 'png' : 'jpg';
     const b64 = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
     const d = new Date();
-    const src = `/uploads/${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${slugify(file.name.replace(/\.[^.]+$/, '')) || 'foto'}-${Math.random().toString(36).slice(2, 6)}.jpg`;
+    const src = `/uploads/${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${slugify(file.name.replace(/\.[^.]+$/, '')) || 'foto'}-${Math.random().toString(36).slice(2, 6)}.${ext}`;
     pending[src] = { b64, url: URL.createObjectURL(blob) };
     return src;
   }
@@ -348,13 +357,13 @@
 
   const TABS = [
     ['settings', 'Hakkımda'], ['links', 'Menü & linkler'], ['texts', 'Metinler'], ['sections', 'Bölümler'],
-    ['journal', 'Journal'], ['portfolio', 'Portfolyo'], ['shop', 'Shop the post'], ['instagram', 'Instagram'], ['maps', 'City maps'],
+    ['journal', 'Journal'], ['portfolio', 'Portfolyo'], ['shop', 'Shop the post'], ['instagram', 'Instagram'], ['maps', 'City maps'], ['favorites', 'Things I love'],
   ];
 
   function render() {
     $('#topActions').hidden = false;
     const tabs = `<div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>`;
-    const body = { settings: vSettings, links: vLinks, texts: vTexts, sections: vSections, journal: vJournal, portfolio: vPortfolio, shop: vShop, instagram: vInstagram, maps: vMaps }[tab]();
+    const body = { settings: vSettings, links: vLinks, texts: vTexts, sections: vSections, journal: vJournal, portfolio: vPortfolio, shop: vShop, instagram: vInstagram, maps: vMaps, favorites: vFavs }[tab]();
     app.innerHTML = tabs + body;
     afterRender();
     refreshPublish();
@@ -410,6 +419,7 @@
     ['Find me ve Currently', [['findMe', 'Find me el yazısı başlık'], ['currentlyTitle', 'Currently kart başlığı']]],
     ['Journal', [['journalScript', 'El yazısı başlık'], ['journalTitle', 'Ana sayfa başlığı'], ['journalAll', 'Tüm yazılar linki'], ['journalPageTitle', 'Journal sayfası başlığı'], ['journalBack', 'Yazıdan geri dönüş linki'], ['cardIssue', 'Kart: ISSUE'], ['cardTitle', 'Kart: Title'], ['cardTopic', 'Kart: Topic'], ['cardDate', 'Kart: Date'], ['cardRead', 'Kart: Read'], ['prevIssue', 'Yazı sonu: önceki'], ['nextIssue', 'Yazı sonu: sonraki'], ['relatedScript', 'Önerilenler el yazısı'], ['relatedTitle', 'Önerilenler başlığı']]],
     ['City maps', [['mapsTitle', 'Sekme/sayfa adı'], ['mapsScript', 'El yazısı başlık'], ['mapsPageTitle', 'Sayfa başlığı'], ['mapsIntro', 'Sayfa kısa yazısı'], ['mapsPlaces', '“places” kelimesi'], ['mapsBeen', '“been there” yazısı'], ['mapsAll', 'Filtre: All'], ['mapsBeenChip', 'Filtre: Been there'], ['mapsLocal', 'Rozet: local pick'], ['mapsBack', 'Geri dönüş linki']]],
+    ['Things I love', [['favTitle', 'Sekme/sayfa adı'], ['favScript', 'El yazısı başlık'], ['favPageTitle', 'Sayfa başlığı'], ['favIntro', 'Sayfa kısa yazısı'], ['favAll', 'Filtre: All'], ['favShop', 'Shop butonu'], ['favEmpty', 'Liste boşken yazı']]],
     ['Portfolyo', [['portfolioKicker', 'Üst satır'], ['portfolioSoft', 'Manşet italik kelime'], ['portfolioBold', 'Manşet kalın kelime'], ['labelStyle', 'Kart: Style'], ['labelSample', 'Kart: Sample #'], ['labelYear', 'Kart: Date']]],
     ['Shop the post', [['shopTitle', 'Ana sayfa başlığı'], ['shopHomeButton', 'Ana sayfa butonu'], ['shopKicker', 'Shop sayfası üst satır'], ['shopPageTitle', 'Shop sayfası başlığı'], ['shopButton', 'Buton'], ['shopNote', 'Alt not']]],
     ['Instagram', [['instagramButton', 'Takip butonu']]],
@@ -510,7 +520,86 @@
           ${field('Kalem notu', P + 'note', { hint: 'örn. draping is key! (boş olabilir)', wide: true })}
           ${field('Link', P + 'link', { type: 'url', hint: 'İsteğe bağlı: kart tıklanınca gideceği adres', wide: true })}
         </div>
-      </div></div>`;
+      </div>
+      <p class="section-title">Video (isteğe bağlı)</p>
+      ${videoBox(P + 'video')}
+      </div>`;
+  }
+
+  /* video: an uploaded file or a YouTube / Vimeo / Instagram / TikTok link */
+  function videoBox(path) {
+    const v = getPath(path) || '';
+    const isFile = /^\/uploads\/.+\.(mp4|webm|mov|m4v)$/i.test(v);
+    return `<div class="grid2">
+      <div>${isFile ? `<video src="${esc(imgUrl(v))}" muted loop autoplay playsinline style="width:100%;max-width:280px;display:block;background:#eee"></video>` : '<p class="muted" style="margin:0 0 8px">Telefondan video yükle (en fazla 45 MB) ya da yanına link yapıştır.</p>'}
+        <div class="photo-actions" style="margin-top:10px"><span class="btn small file-btn">${isFile ? 'Videoyu değiştir' : 'Video yükle'}<input type="file" accept="video/mp4,video/webm,video/quicktime,video/*" data-video="${path}" aria-label="Video yükle"></span>
+        ${v ? `<button class="btn small danger" data-clear="${path}">Videoyu kaldır</button>` : ''}</div></div>
+      <div>${field('…ya da video linki', path, { type: 'url', hint: 'YouTube, Vimeo, Instagram reel veya TikTok linki. Video varsa kartta fotoğraf yerine o oynar; fotoğraf kapak olur.' })}</div>
+    </div>`;
+  }
+  async function readVideo(file) {
+    if (file.size > 45 * 1024 * 1024) { toast(`Video çok büyük (${Math.round(file.size / 1048576)} MB). 45 MB altına küçült ya da YouTube/Instagram linki kullan.`); return null; }
+    const b64 = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(file); });
+    const ext = (file.name.match(/\.(mp4|webm|mov|m4v)$/i) || [, file.type === 'video/webm' ? 'webm' : file.type === 'video/quicktime' ? 'mov' : 'mp4'])[1].toLowerCase();
+    const d = new Date();
+    const src = `/uploads/${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${slugify(file.name.replace(/\.[^.]+$/, '')) || 'video'}-${Math.random().toString(36).slice(2, 6)}.${ext}`;
+    pending[src] = { b64, url: URL.createObjectURL(file) };
+    return src;
+  }
+
+  /* --- things I love --- */
+  function vFavs() {
+    if (editing?.kind === 'fav') return vFav(editing.index);
+    const F = data.favorites;
+    return `<div class="bar"><div><p class="script">little obsessions</p><h1>Things I love</h1></div><button class="btn primary" data-new="fav">+ Yeni ürün</button></div>
+      <p class="muted">Sitede /things-i-love/ adresinde. Menüye eklemek için <b>Menü &amp; linkler</b> sekmesinde adres olarak <b>/things-i-love/</b> yaz.</p>
+      <div class="card" style="margin:14px 0 20px"><p style="margin:0 0 10px"><b>Eski siteden aktar:</b> Wix'teki Things I Love listesindeki tüm ürünleri fotoğraflarıyla buraya çeker. Sonra <b>Yayınla</b>'ya bas.</p>
+        <button class="btn" data-favimport>Eski Things I Love'ı içe aktar</button></div>
+      <div class="list">${F.map((f, i) => `
+        <div class="row">${f.image ? `<img src="${esc(imgUrl(f.image))}" alt="">` : '<span class="ph"></span>'}
+          <div class="row-main"><div class="row-title">${esc(f.name || 'İsimsiz')}</div><div class="row-sub">${esc([f.category, f.brand, f.price].filter(Boolean).join(' · '))}</div></div>
+          <div class="row-actions">
+            <button class="btn small" data-move="favorites:${i}:-1" ${i === 0 ? 'disabled' : ''} aria-label="Yukarı">↑</button>
+            <button class="btn small" data-move="favorites:${i}:1" ${i === F.length - 1 ? 'disabled' : ''} aria-label="Aşağı">↓</button>
+            <button class="btn small" data-edit="fav:${i}">Düzenle</button><button class="btn small danger" data-del="favorites:${i}">Sil</button>
+          </div></div>`).join('') || '<p class="muted">Henüz ürün yok.</p>'}</div>`;
+  }
+  function vFav(i) {
+    const P = `favorites.${i}.`;
+    const cats = [...new Set(data.favorites.map((f) => f.category).filter(Boolean))];
+    return `<div class="bar"><button class="btn quiet" data-back>← Things I love</button><button class="btn small danger" data-del="favorites:${i}">Ürünü sil</button></div>
+      <div class="card"><div class="grid2">
+        <div>${photo('Fotoğraf', P + 'image')}</div>
+        <div class="grid2" style="align-content:start">
+          <label class="field wide"><span>Kategori</span><input data-bind="${P}category" value="${esc(data.favorites[i].category || '')}" list="favcats"><datalist id="favcats">${cats.map((c) => `<option value="${esc(c)}">`).join('')}</datalist><small class="hint">Var olanlardan seç ya da yenisini yaz. Sitede filtre olur.</small></label>
+          ${field('Ürün adı', P + 'name', { wide: true })}${field('Marka', P + 'brand')}${field('Fiyat', P + 'price', { hint: 'örn. $42 (boş olabilir)' })}
+          ${field('Not (el yazısıyla)', P + 'note', { wide: true })}
+          ${field('Link', P + 'link', { type: 'url', hint: 'Ürün sayfası (Shop → butonu)', wide: true })}
+        </div></div></div>`;
+  }
+  const OLD_DB = ['https://vtzdqmeqtsrmfgthhmgi.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ0emRxbWVxdHNybWZndGhobWdpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM3NDYwODQsImV4cCI6MjA4OTMyMjA4NH0.ZhrsMvowbSoHizLJNd6tjXq9tYIGBpVtOLJs12LiiEU'];
+  async function importFavs(btn) {
+    btn.disabled = true; btn.textContent = 'Liste alınıyor…';
+    let rows;
+    try {
+      const r = await fetch(`${OLD_DB[0]}/rest/v1/favorites?published=eq.true&order=created_at.desc`, { headers: { apikey: OLD_DB[1], Authorization: 'Bearer ' + OLD_DB[1] }, cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status === 540 || r.status >= 500 ? 'eski veritabanı uykuda olabilir — supabase.com\'dan projeyi bir kez “Restore” et' : 'HTTP ' + r.status);
+      rows = await r.json();
+    } catch (e) { btn.disabled = false; btn.textContent = 'Eski Things I Love\'ı içe aktar'; toast('Alınamadı: ' + e.message); return; }
+    const have = new Set(data.favorites.map((f) => (f.name + '|' + f.brand).toLowerCase()));
+    let n = 0, imgFail = 0;
+    for (const row of rows) {
+      if (have.has(((row.name || '') + '|' + (row.brand || '')).toLowerCase())) continue;
+      btn.textContent = `Aktarılıyor… ${++n}/${rows.length}`;
+      let image = '';
+      if (row.image_url) {
+        try { const b = await (await fetch(row.image_url, { cache: 'no-store' })).blob(); image = await readImage(new File([b], slugify(row.name || 'urun') + '.jpg', { type: b.type }), 1200); }
+        catch { image = row.image_url; imgFail++; }
+      }
+      data.favorites.push({ id: 'f' + Date.now() + n, category: row.category || '', name: row.name || '', brand: row.brand || '', note: row.note || '', price: row.price || '', link: row.link || '', image });
+    }
+    render();
+    toast(n ? `${n} ürün aktarıldı${imgFail ? ` (${imgFail} fotoğraf eski adresinden gösterilecek)` : ''}. Şimdi Yayınla'ya bas.` : 'Aktarılacak yeni ürün yok.');
   }
 
   /* --- city maps --- */
@@ -766,6 +855,7 @@
       refreshPublish(); return;
     }
     if (el.dataset.toggle) { data.settings.sections[el.dataset.toggle] = el.checked; render(); return; }
+    if (el.dataset.video && el.files[0]) { const src = await readVideo(el.files[0]); if (src) { setPath(el.dataset.video, src); render(); } return; }
     if (el.dataset.photo && el.files[0]) { setPath(el.dataset.photo, await readImage(el.files[0])); render(); return; }
     if (el.dataset.igadd !== undefined) {
       for (const f of [...el.files].slice(0, 6 - data.settings.instagramPhotos.length)) data.settings.instagramPhotos.push(await readImage(f, 900));
@@ -786,6 +876,7 @@
     const d = b.dataset;
     if (d.popen !== undefined) { openPlace = openPlace === +d.popen ? -1 : +d.popen; const keep = [$('#psearch')?.value, $('#pfilter')?.value]; render(); if ($('#psearch')) { $('#psearch').value = keep[0] || ''; $('#pfilter').value = keep[1] || ''; filterPlaces(); } return; }
     if (d.padd !== undefined) { const c = data.maps[+d.padd]; c.places.unshift({ name: '', category: (c.categories[0] || {}).name || '', area: '', address: '', lat: '', lng: '', note: '', tip: '', local: false, been: false }); openPlace = 0; render(); return; }
+    if (d.favimport !== undefined) { importFavs(b); return; }
     if (d.geocode) { const [ci, pi] = d.geocode.split(':').map(Number); geocode(b, ci, pi); return; }
     if (d.importExt !== undefined) { b.disabled = true; importExternal(b); return; }
     if (d.tab) { tab = d.tab; editing = null; render(); return; }
@@ -801,6 +892,10 @@
         data.projects.push({ id: 'p' + Date.now(), title: '', sample: String(data.projects.length + 1).padStart(2, '0'), year: String(today.getFullYear()), note: '', image: '', link: '' });
         editing = { kind: 'project', index: data.projects.length - 1 };
       } else {
+        if (d.new === 'fav') {
+          data.favorites.unshift({ id: 'f' + Date.now(), category: '', name: '', brand: '', note: '', price: '', link: '', image: '' });
+          editing = { kind: 'fav', index: 0 }; render(); return;
+        }
         if (d.new === 'city') {
           const tpl = data.maps[0]?.categories || [];
           data.maps.push({ slug: '', city: '', country: '', intro: '', cover: '', categories: tpl.map((k) => ({ ...k })), places: [] });

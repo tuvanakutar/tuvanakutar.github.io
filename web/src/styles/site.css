@@ -372,3 +372,35 @@ a.tv-btn { display: inline-flex; align-items: center; text-decoration: none; }
   .city-postmark { width: 72px; height: 72px; right: -14px; top: -18px; }
   .spot-name { font-size: 20px; }
 }
+
+/* portfolio videos */
+.vid { position: relative; }
+.vid video { display: block; width: 100%; object-fit: cover; background: var(--powder); }
+.vid-embed { width: 100%; background: var(--powder); overflow: hidden; }
+.vid-embed iframe { width: 100%; height: 100%; border: 0; display: block; }
+.vid-sound { position: absolute; right: 10px; bottom: 10px; font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; padding: 6px 10px; border: 0; border-radius: 999px; background: rgba(255,253,251,.88); color: var(--ink); cursor: pointer; box-shadow: var(--shadow-paper); }
+.vid-sound.on { background: var(--rose); color: #fff; }
+.sheet-link { display: inline-block; margin-top: 12px; font-size: 18px; }
+
+/* things I love */
+.favs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 44px 30px; margin-top: 40px; }
+.fav { position: relative; display: flex; flex-direction: column; padding: 12px 12px 16px; background: var(--paper-white); box-shadow: var(--shadow-paper); text-decoration: none; color: var(--ink); transition: transform .2s; }
+.fav[hidden] { display: none; }
+.fav.f1 { transform: rotate(-1.5deg); } .fav.f2 { transform: rotate(1.2deg); margin-top: 18px; } .fav.f3 { transform: rotate(-.6deg); } .fav.f4 { transform: rotate(1.8deg); margin-top: 10px; }
+a.fav:hover { transform: rotate(0) translateY(-4px); }
+.fav-img { display: block; aspect-ratio: 1 / 1; background: var(--powder); overflow: hidden; }
+.fav-img img, .fav-img .ph { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fav-body { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; flex: 1; }
+.fav-cat { font-family: var(--font-sans); font-size: 10px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: var(--rose); }
+.fav-brand { font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #8a6a76; }
+.fav-name { font-family: var(--font-serif); font-size: 22px; line-height: 1.15; }
+.fav-note { font-family: var(--font-hand); font-size: 20px; line-height: 1.2; color: var(--ink); margin-top: 2px; }
+.fav-foot { display: flex; justify-content: space-between; align-items: baseline; margin-top: auto; padding-top: 10px; font-family: var(--font-serif); font-size: 17px; }
+.fav-shop { font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--rose); }
+@media (max-width: 700px) {
+  .favs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 14px; }
+  .fav { padding: 8px 8px 12px; }
+  .fav.f2, .fav.f4 { margin-top: 0; }
+  .fav-name { font-size: 18px; }
+  .fav-note { font-size: 17px; }
+}

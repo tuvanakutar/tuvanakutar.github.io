@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getProjects, getSettings, img } from '../../lib/content';
+import { getProjects, getSettings, img, videoOf } from '../../lib/content';
 const projects = await getProjects();
 const t: any = (await getSettings()).texts || {};
 ---
@@ -11,22 +11,47 @@ const t: any = (await getSettings()).texts || {};
     <div class="cards" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));">
       {projects.map((p: any, i: number) => {
         const src = img(p.image);
-        const Tag = p.link ? 'a' : 'article';
+        const vid = videoOf(p.video);
+        const Tag = p.link && !vid ? 'a' : 'article';
         return (
           <Tag class="sheet" href={p.link || undefined} style="display: block; text-decoration: none; color: inherit;">
             {i % 2 === 0
               ? <span class="tv-tape tv-tape-top" aria-hidden="true"></span>
               : <span class="tv-clip" aria-hidden="true"><svg viewBox="0 0 22 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 22V52a5 5 0 0 1-10 0V10a8 8 0 0 1 16 0v40a11 11 0 0 1-22 0V22"/></svg></span>}
-            {src ? <img class="ph-img" src={src} alt={p.image?.alt || p.title} loading="lazy" style="aspect-ratio: 4 / 5;"> : <span class="ph" role="img" aria-label="Project photo" style="aspect-ratio: 4 / 5;"></span>}
+            {vid?.kind === 'file' ? (
+              <div class="vid">
+                <video class="ph-img" src={vid.src} poster={src || undefined} muted loop playsinline autoplay preload="metadata" style="aspect-ratio: 4 / 5;" aria-label={p.title}></video>
+                <button class="vid-sound" type="button" aria-label="Sound on" data-sound>♪ <span>sound</span></button>
+              </div>
+            ) : vid ? (
+              <div class="vid vid-embed" style={`aspect-ratio: ${vid.ratio};`}><iframe src={vid.src} title={p.title || 'Video'} loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+            ) : src ? <img class="ph-img" src={src} alt={p.image?.alt || p.title} loading="lazy" style="aspect-ratio: 4 / 5;"> : <span class="ph" role="img" aria-label="Project photo" style="aspect-ratio: 4 / 5;"></span>}
             <div style="display: grid; gap: 6px; margin-top: 14px;">
               <div class="sheet-row"><b>{t.labelStyle}</b><span>{p.title}</span></div>
               <div class="sheet-row"><b>{t.labelSample}</b><span>{p.sample}</span></div>
               <div class="sheet-row"><b>{t.labelYear}</b><span>{p.year}</span></div>
             </div>
+            {p.link && vid && <a class="lnk sheet-link" href={p.link} target="_blank" rel="noopener">{t.portfolioView ?? 'View →'}</a>}
             {p.note && <p class="tv-note tv-note-rose" style="position: absolute; right: -12px; bottom: -34px; margin: 0; font-size: 24px;"><span>{p.note}</span></p>}
           </Tag>
         );
       })}
     </div>
   </section>
+  <script is:inline>
+    document.querySelectorAll('[data-sound]').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var v = b.parentElement.querySelector('video'); if (!v) return;
+        document.querySelectorAll('.vid video').forEach(function (o) { if (o !== v) { o.muted = true; o.parentElement.querySelector('[data-sound]')?.classList.remove('on'); } });
+        v.muted = !v.muted; if (!v.muted) v.play();
+        b.classList.toggle('on', !v.muted); b.setAttribute('aria-label', v.muted ? 'Sound on' : 'Sound off');
+      });
+    });
+    // play only when on screen (saves phone battery/data)
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { var v = e.target; if (e.isIntersecting) v.play().catch(function () {}); else v.pause(); }); }, { threshold: 0.25 });
+      document.querySelectorAll('.vid video').forEach(function (v) { io.observe(v); });
+    }
+  </script>
 </Base>
