@@ -107,12 +107,12 @@
       "url": "/journal"
     },
     {
-      "label": "Shop",
-      "url": "/#shop"
-    },
-    {
       "label": "Socials",
       "url": "/#about"
+    },
+    {
+      "label": "Shop",
+      "url": "/#shop"
     },
     {
       "label": "Things I love",
