@@ -104,12 +104,20 @@
       },
       {
         "brand": "Buxom",
-        "name": "",
+        "name": "Full-On Plumping Lip Polish Kimberly",
         "price": "",
         "url": "",
         "x": 60,
         "y": 77,
         "slide": 1
+      },
+      {
+        "brand": "Dior",
+        "name": "Lip Glow Butter 101 Glazed Pink",
+        "price": "",
+        "url": "",
+        "x": 50,
+        "y": 50
       }
     ],
     "hideDate": true
