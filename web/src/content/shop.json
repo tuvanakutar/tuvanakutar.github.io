@@ -1,31 +1,5 @@
 [
   {
-    "id": "s1796729064022",
-    "source": "upload",
-    "ig": {
-      "url": "",
-      "pick": [
-        1
-      ],
-      "photos": ""
-    },
-    "image": "/uploads/2026-12-img-4511-kiny.jpg",
-    "caption": "",
-    "date": "2026-12-08",
-    "items": [
-      {
-        "brand": "Essie",
-        "name": "Ballet Slippers",
-        "price": "",
-        "url": "",
-        "x": 81,
-        "y": 66,
-        "slide": 1
-      }
-    ],
-    "hideDate": true
-  },
-  {
     "id": "s1796683717300",
     "source": "upload",
     "ig": {
@@ -251,6 +225,32 @@
         "url": "",
         "x": 86,
         "y": 77,
+        "slide": 1
+      }
+    ],
+    "hideDate": true
+  },
+  {
+    "id": "s1796729064022",
+    "source": "upload",
+    "ig": {
+      "url": "",
+      "pick": [
+        1
+      ],
+      "photos": ""
+    },
+    "image": "/uploads/2026-12-img-4511-kiny.jpg",
+    "caption": "",
+    "date": "2026-12-08",
+    "items": [
+      {
+        "brand": "Essie",
+        "name": "Ballet Slippers",
+        "price": "",
+        "url": "",
+        "x": 81,
+        "y": 66,
         "slide": 1
       }
     ],
