@@ -1,28 +1,5 @@
 [
   {
-    "id": "s1796726358721",
-    "source": "ig",
-    "ig": {
-      "url": "https://www.instagram.com/p/DeWXg-DAHWG/?knvt=MTJ1bHI4eWZ0M2llMQ==",
-      "pick": [
-        1
-      ]
-    },
-    "image": "",
-    "caption": "",
-    "date": "2026-12-08",
-    "items": [
-      {
-        "brand": "",
-        "name": "",
-        "price": "",
-        "url": "",
-        "x": 50,
-        "y": 50
-      }
-    ]
-  },
-  {
     "id": "s1796683717300",
     "source": "upload",
     "ig": {
