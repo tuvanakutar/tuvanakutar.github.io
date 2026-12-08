@@ -1,1 +1,232 @@
-[]
+[
+  {
+    "id": "f17967242602291",
+    "category": "Skincare",
+    "name": "Peptide Lip Boost",
+    "brand": "Rhode",
+    "note": "",
+    "price": "",
+    "link": "https://www.rhodeskin.com/products/peptide-lip-boost-unscented",
+    "image": "/uploads/2026-12-peptide-lip-boost-7029.jpg"
+  },
+  {
+    "id": "f17967242607012",
+    "category": "Hair",
+    "name": "Boar Bristle Hairbrush",
+    "brand": "Mason Pearson",
+    "note": "",
+    "price": "",
+    "link": "https://masonpearson.com/",
+    "image": "/uploads/2026-12-boar-bristle-hairbrush-5v0o.jpg"
+  },
+  {
+    "id": "f17967242610203",
+    "category": "Skincare",
+    "name": "101 Ointment",
+    "brand": "Lanolips",
+    "note": "",
+    "price": "",
+    "link": "https://lanolips.com/collections/101-ointments",
+    "image": "/uploads/2026-12-101-ointment-82zu.jpg"
+  },
+  {
+    "id": "f17967242615444",
+    "category": "Skincare",
+    "name": "Lip Mask",
+    "brand": "Charlotte Tilbury",
+    "note": "",
+    "price": "",
+    "link": "https://www.charlottetilbury.com/us/product/life-changing-lip-mask-pillow-talk",
+    "image": "/uploads/2026-12-lip-mask-5hak.jpg"
+  },
+  {
+    "id": "f17967242618875",
+    "category": "Makeup",
+    "name": "Radiant Creamy Concealer",
+    "brand": "Nars",
+    "note": "",
+    "price": "",
+    "link": "https://www.narscosmetics.com/USA/radiant-creamy-concealer/999NACRCC0001.html?dwvar_999NACRCC0001_color=7845012672&cgid=concealers",
+    "image": "/uploads/2026-12-radiant-creamy-concealer-fgy3.jpg"
+  },
+  {
+    "id": "f17967242621916",
+    "category": "Makeup",
+    "name": "Rouge Coco Gloss",
+    "brand": "Chanel",
+    "note": "",
+    "price": "",
+    "link": "https://www.chanel.com/us/makeup/p/156726/rouge-coco-gloss-moisturizing-glossimer/",
+    "image": "/uploads/2026-12-rouge-coco-gloss-iu82.jpg"
+  },
+  {
+    "id": "f17967242630537",
+    "category": "Makeup",
+    "name": "Lip Glow Butter",
+    "brand": "Dior",
+    "note": "",
+    "price": "",
+    "link": "https://www.dior.com/en_us/beauty/products/dior-addict-lip-glow-butter-Y0000050.html",
+    "image": "/uploads/2026-12-lip-glow-butter-rlbm.jpg"
+  },
+  {
+    "id": "f17967242648118",
+    "category": "Hair",
+    "name": "NOUNOU Hair Mask",
+    "brand": "Davines",
+    "note": "",
+    "price": "",
+    "link": "https://world.davines.com/products/nounou-hair-mask",
+    "image": "/uploads/2026-12-nounou-hair-mask-ogtm.webp"
+  },
+  {
+    "id": "f17967242665909",
+    "category": "Hair",
+    "name": "NATURALTECH Nourishing Hair Building Pak",
+    "brand": "Davines",
+    "note": "",
+    "price": "",
+    "link": "https://world.davines.com/products/nourishing-hair-building-pak",
+    "image": "/uploads/2026-12-naturaltech-nourishing-hair-building-pak-js7q.webp"
+  },
+  {
+    "id": "f179672426761510",
+    "category": "Makeup",
+    "name": "Lash Slick",
+    "brand": "Glossier",
+    "note": "",
+    "price": "",
+    "link": "https://www.glossier.com/products/lash-slick?srsltid=AfmBOoqqJbtZfNQM0o0gc9yE8oz8wk82yE6jH4tC3t4GBPdcxRh--Bjr",
+    "image": "/uploads/2026-12-lash-slick-wb3h.webp"
+  },
+  {
+    "id": "f179672426877311",
+    "category": "Makeup",
+    "name": "Luminous Silk Cheek Tint",
+    "brand": "Armani Beauty",
+    "note": "",
+    "price": "",
+    "link": "https://www.armanibeauty.com/int/makeup/face/blush-and-bronzer/luminous-silk-cheek-tint/ww-00852-arm.html?dwvar_ww-00852-arm_color=53%20BOLD%20PINK",
+    "image": "/uploads/2026-12-luminous-silk-cheek-tint-6u45.webp"
+  },
+  {
+    "id": "f179672426958812",
+    "category": "Makeup",
+    "name": "Veil Soft Focus Setting Spray",
+    "brand": "Hourglass",
+    "note": "",
+    "price": "",
+    "link": "https://www.hourglasscosmetics.com/products/veil-soft-focus-setting-spray",
+    "image": "/uploads/2026-12-veil-soft-focus-setting-spray-88p5.webp"
+  },
+  {
+    "id": "f179672427018413",
+    "category": "Makeup",
+    "name": "Veil Hydrating Skin Tint",
+    "brand": "Hourglass",
+    "note": "",
+    "price": "",
+    "link": "https://www.hourglasscosmetics.com/products/veil-hydrating-skin-tint?variant=42724466229446",
+    "image": "/uploads/2026-12-veil-hydrating-skin-tint-lice.jpg"
+  },
+  {
+    "id": "f179672427162414",
+    "category": "Hair",
+    "name": "N° 5 Leave-In Moisturize & Mend Conditioner",
+    "brand": "Olaplex",
+    "note": "",
+    "price": "",
+    "link": "https://olaplex.com/collections/all-products/products/olaplex-n-5-leave-in-moisturize-mend-leave-in-conditioner-us",
+    "image": "/uploads/2026-12-n-5-leave-in-moisturize-mend-conditioner-rat2.webp"
+  },
+  {
+    "id": "f179672427360615",
+    "category": "Hair",
+    "name": "N° 6 Bond Smoother",
+    "brand": "Olaplex",
+    "note": "",
+    "price": "",
+    "link": "https://olaplex.com/collections/all-products/products/olaplex-n-6-bond-smoother-us",
+    "image": "/uploads/2026-12-n-6-bond-smoother-96xb.webp"
+  },
+  {
+    "id": "f179672427467716",
+    "category": "Hair",
+    "name": "Genesis Bain Nutri-fortifiant",
+    "brand": "Kérastase",
+    "note": "",
+    "price": "",
+    "link": "https://www.kerastase-usa.com/collections/genesis/bain-nutri-fortifiant-shampoo.html",
+    "image": "/uploads/2026-12-genesis-bain-nutri-fortifiant-9jmj.webp"
+  },
+  {
+    "id": "f179672427524117",
+    "category": "Hair",
+    "name": "Genesis Défense Thermique",
+    "brand": "Kérastase",
+    "note": "",
+    "price": "",
+    "link": "https://www.kerastase-usa.com/collections/genesis/defense-thermique-blow-dry-primer.html",
+    "image": "/uploads/2026-12-genesis-defense-thermique-8fvr.webp"
+  },
+  {
+    "id": "f179672427602518",
+    "category": "Hair",
+    "name": "Gloss Absolu Glaze Drops",
+    "brand": "Kérastase",
+    "note": "",
+    "price": "",
+    "link": "https://www.kerastase-usa.com/collections/gloss-absolu/glaze-drops-hair-oil.html",
+    "image": "/uploads/2026-12-gloss-absolu-glaze-drops-kb6z.webp"
+  },
+  {
+    "id": "f179672427670719",
+    "category": "Skincare",
+    "name": "Sensibio AR Cream",
+    "brand": "Bioderma",
+    "note": "",
+    "price": "",
+    "link": "https://www.bioderma.us/en/p/sensibio-ar-cream.html#28688B",
+    "image": "/uploads/2026-12-sensibio-ar-cream-737v.jpg"
+  },
+  {
+    "id": "f179672427802020",
+    "category": "Skincare",
+    "name": "Sensibio Foaming Gel",
+    "brand": "Bioderma",
+    "note": "",
+    "price": "",
+    "link": "https://www.bioderma.us/en/p/sensibio-foaming-gel.html#28727A",
+    "image": "/uploads/2026-12-sensibio-foaming-gel-0kkb.webp"
+  },
+  {
+    "id": "f179672427912321",
+    "category": "Makeup",
+    "name": "Le Blanc Rosy Light Drops",
+    "brand": "CHANEL",
+    "note": "",
+    "price": "",
+    "link": "https://www.chanel.com/us/makeup/p/145220/le-blanc-rosy-light-drops/",
+    "image": "/uploads/2026-12-le-blanc-rosy-light-drops-8er9.webp"
+  },
+  {
+    "id": "f179672428058922",
+    "category": "Makeup",
+    "name": "Baume Essentiel",
+    "brand": "Chanel",
+    "note": "",
+    "price": "",
+    "link": "https://www.chanel.com/us/makeup/p/169097/baume-essentiel-multi-use-glow-stick/",
+    "image": "/uploads/2026-12-baume-essentiel-x646.webp"
+  },
+  {
+    "id": "f179672428228223",
+    "category": "Skincare",
+    "name": "INTRAL Environmental Lightweight Shield Broad Spectrum SPF 50",
+    "brand": "Darphin",
+    "note": "",
+    "price": "",
+    "link": "https://m.darphin.com/product/8504/21668/skincare/category/special-care/intral-environmental-lightweight-shield-broad-spectrum/spf-50-for-sensitive-skin-100-mineral-uvauvb-filters#/sku/78015",
+    "image": "/uploads/2026-12-intral-environmental-lightweight-shield-broad-spectrum-spf-5-2lol.jpg"
+  }
+]
