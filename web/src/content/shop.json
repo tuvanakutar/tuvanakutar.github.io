@@ -116,8 +116,9 @@
         "name": "Lip Glow Butter 101 Glazed Pink",
         "price": "",
         "url": "",
-        "x": 50,
-        "y": 50
+        "x": 74,
+        "y": 68,
+        "slide": 1
       }
     ],
     "hideDate": true
