@@ -3,7 +3,14 @@
   "pinterestUser": "",
   "pinterestBoard": "https://www.pinterest.com/kedilita/lifestyle/",
   "pinterestCount": 60,
-  "items": [],
+  "items": [
+    {
+      "type": "photo",
+      "image": "/uploads/2026-12-img-4525-gwxf.jpg",
+      "caption": "",
+      "link": ""
+    }
+  ],
   "hidden": [
     "udt6hvy",
     "u1qz3o2h",
