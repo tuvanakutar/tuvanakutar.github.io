@@ -3,12 +3,14 @@ import Base from '../../layouts/Base.astro';
 import { getProjects, getSettings, img, videoOf } from '../../lib/content';
 const projects = await getProjects();
 const t: any = (await getSettings()).texts || {};
+const tx = (k: string, d: string) => (t[k] ?? d);
 ---
 <Base title={t.navPortfolio} current="/portfolio/">
   <section class="sec" style="padding-top: 56px;" aria-labelledby="h">
-    <p class="kick">{t.portfolioKicker}</p>
-    <h1 id="h" style="margin: 0;"><span class="tv-cutout" style="--tv-tilt: -2deg;"><span class="tv-cutout-soft" style="font-size: clamp(40px, 5vw, 64px);">{t.portfolioSoft}</span><span class="tv-cutout-bold" style="font-size: clamp(34px, 4.4vw, 56px);">{t.portfolioBold}</span></span></h1>
-    <div class="cards" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));">
+    {tx('portfolioScript', 'made by me') && <p class="tv-issue" style="text-align: left; margin: 0 0 4px;">{tx('portfolioScript', 'made by me')}</p>}
+    {tx('portfolioTitle', 'Portfolio.') && <h1 id="h" class="h2">{tx('portfolioTitle', 'Portfolio.')}</h1>}
+    {tx('portfolioIntro', '') && <p class="maps-intro">{tx('portfolioIntro', '')}</p>}
+    <div class="cards" style="margin-top: 40px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));">
       {projects.map((p: any, i: number) => {
         const src = img(p.image);
         const vid = videoOf(p.video);

@@ -382,25 +382,33 @@ a.tv-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .vid-sound.on { background: var(--rose); color: #fff; }
 .sheet-link { display: inline-block; margin-top: 12px; font-size: 18px; }
 
-/* things I love */
-.favs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 44px 30px; margin-top: 40px; }
-.fav { position: relative; display: flex; flex-direction: column; padding: 12px 12px 16px; background: var(--paper-white); box-shadow: var(--shadow-paper); text-decoration: none; color: var(--ink); transition: transform .2s; }
+/* things I love — a little beauty shelf */
+.favs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 48px 28px; margin-top: 40px; }
+.fav { position: relative; display: flex; flex-direction: column; padding: 14px 14px 18px; background: #fff; border: 1px solid rgba(168,57,95,.14); box-shadow: 0 1px 2px rgba(31,26,28,.05), 0 10px 24px -12px rgba(168,57,95,.25); text-decoration: none; color: var(--ink); transition: transform .25s, box-shadow .25s; }
 .fav[hidden] { display: none; }
-.fav.f1 { transform: rotate(-1.5deg); } .fav.f2 { transform: rotate(1.2deg); margin-top: 18px; } .fav.f3 { transform: rotate(-.6deg); } .fav.f4 { transform: rotate(1.8deg); margin-top: 10px; }
-a.fav:hover { transform: rotate(0) translateY(-4px); }
-.fav-img { display: block; aspect-ratio: 1 / 1; background: var(--powder); overflow: hidden; }
-.fav-img img, .fav-img .ph { display: block; width: 100%; height: 100%; object-fit: cover; }
-.fav-body { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; flex: 1; }
-.fav-cat { font-family: var(--font-sans); font-size: 10px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: var(--rose); }
-.fav-brand { font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #8a6a76; }
-.fav-name { font-family: var(--font-serif); font-size: 22px; line-height: 1.15; }
-.fav-note { font-family: var(--font-hand); font-size: 20px; line-height: 1.2; color: var(--ink); margin-top: 2px; }
-.fav-foot { display: flex; justify-content: space-between; align-items: baseline; margin-top: auto; padding-top: 10px; font-family: var(--font-serif); font-size: 17px; }
-.fav-shop { font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--rose); }
+a.fav:hover { transform: translateY(-5px); box-shadow: 0 2px 4px rgba(31,26,28,.06), 0 18px 34px -14px rgba(168,57,95,.4); }
+.fav-no { position: absolute; top: 12px; left: 14px; z-index: 2; font-family: var(--font-sans); font-size: 10px; font-weight: 600; letter-spacing: .22em; color: #b28a98; }
+.fav-cat { position: absolute; top: 12px; right: 14px; z-index: 2; font-family: var(--font-sans); font-size: 10px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--rose); }
+.fav-img { display: block; aspect-ratio: 1 / 1; background: #fff; margin-top: 18px; overflow: hidden; }
+.fav-img img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 6%; transition: transform .35s; }
+a.fav:hover .fav-img img { transform: scale(1.04); }
+.fav-img .ph { display: block; width: 100%; height: 100%; background: var(--powder); }
+.fav-brand { display: block; margin-top: 14px; font-family: var(--font-sans); font-size: 10.5px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--rose); }
+.fav-pname { display: block; margin-top: 4px; font-family: var(--font-serif); font-size: 23px; line-height: 1.15; }
+.fav-note { font-family: var(--font-hand); font-size: 21px; line-height: 1.2; color: var(--rose); margin-top: 12px; }
+.fav-foot { display: flex; justify-content: space-between; align-items: baseline; margin-top: auto; padding-top: 14px; }
+.fav-price { font-family: var(--font-serif); font-size: 18px; }
+.fav-shop { font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--ink); border-bottom: 1.5px solid var(--rose); padding-bottom: 2px; }
+a.fav:hover .fav-shop { color: var(--rose); }
 @media (max-width: 700px) {
-  .favs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 14px; }
-  .fav { padding: 8px 8px 12px; }
-  .fav.f2, .fav.f4 { margin-top: 0; }
-  .fav-name { font-size: 18px; }
-  .fav-note { font-size: 17px; }
+  .favs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
+  .fav { padding: 10px 10px 14px; }
+  .fav-no, .fav-cat { top: 9px; font-size: 8.5px; letter-spacing: .16em; }
+  .fav-no { left: 10px; } .fav-cat { right: 10px; }
+  .fav-img { margin-top: 14px; }
+  .fav-note { font-size: 17px; margin-top: 8px; }
+  .fav-shop { font-size: 9.5px; letter-spacing: .14em; }
+  .fav-price { font-size: 15px; }
+  .fav-brand { font-size: 9px; letter-spacing: .16em; margin-top: 10px; }
+  .fav-pname { font-size: 18px; }
 }

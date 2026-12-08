@@ -5,7 +5,6 @@ const items = await getFavorites();
 const t: any = (await getSettings()).texts || {};
 const tx = (k: string, d: string) => (t[k] ?? d);
 const cats = [...new Set(items.map((i: any) => i.category).filter(Boolean))];
-const deco = ['tape', 'clip', 'tape-r', 'none'];
 ---
 <Base title={tx('favTitle', 'Things I love')} current="/things-i-love/">
   <section class="sec" style="padding-top: 56px;" aria-labelledby="h">
@@ -23,20 +22,15 @@ const deco = ['tape', 'clip', 'tape-r', 'none'];
       {items.map((f: any, i: number) => {
         const src = img(f.image);
         const Tag = f.link ? 'a' : 'article';
-        const d = deco[i % deco.length];
         return (
-          <Tag class={`fav f${(i % 4) + 1}`} data-cat={f.category || ''} href={f.link || undefined} target={f.link ? '_blank' : undefined} rel={f.link ? 'noopener sponsored' : undefined}>
-            {d === 'tape' && <span class="tv-tape tv-tape-top" aria-hidden="true"></span>}
-            {d === 'tape-r' && <span class="tv-tape" style="top:-10px; right:18px; --tv-tilt: 8deg;" aria-hidden="true"></span>}
-            {d === 'clip' && <span class="tv-clip" aria-hidden="true"><svg viewBox="0 0 22 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 22V52a5 5 0 0 1-10 0V10a8 8 0 0 1 16 0v40a11 11 0 0 1-22 0V22"/></svg></span>}
+          <Tag class="fav" data-cat={f.category || ''} href={f.link || undefined} target={f.link ? '_blank' : undefined} rel={f.link ? 'noopener sponsored' : undefined}>
+            <span class="fav-no">No. {String(i + 1).padStart(2, '0')}</span>
+            {f.category && <span class="fav-cat">{f.category}</span>}
             <span class="fav-img">{src ? <img src={src} alt={f.name || ''} loading="lazy"> : <span class="ph" role="img" aria-label="Photo"></span>}</span>
-            <span class="fav-body">
-              {f.category && <span class="fav-cat">{f.category}</span>}
-              {f.brand && <span class="fav-brand">{f.brand}</span>}
-              <span class="fav-name">{f.name}</span>
-              {f.note && <span class="fav-note">{f.note}</span>}
-              {(f.price || f.link) && <span class="fav-foot"><span>{f.price}</span>{f.link && <span class="fav-shop">{tx('favShop', 'Shop →')}</span>}</span>}
-            </span>
+            {f.brand && <span class="fav-brand">{f.brand}</span>}
+            <span class="fav-pname">{f.name}</span>
+            {f.note && <span class="fav-note">{f.note}</span>}
+            {(f.price || f.link) && <span class="fav-foot"><span class="fav-price">{f.price}</span>{f.link && <span class="fav-shop">{tx('favShop', 'Shop →')}</span>}</span>}
           </Tag>
         );
       })}

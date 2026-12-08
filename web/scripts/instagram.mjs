@@ -1,10 +1,11 @@
-// Our own Instagram widget: runs before every build.
-// With INSTAGRAM_TOKEN it reads your posts from Instagram's API and downloads the pictures
-// into public/ig/ (Instagram's own picture links expire), then writes src/data/instagram.json:
-//   latest  – your newest 6 posts (used when you haven't picked posts in the panel)
-//   byCode  – every post you pasted a link to in the panel (Instagram section or Shop the post),
-//             with the slides you picked from a slideshow post.
-// Without a token it writes empty data and the site uses the photos you uploaded in the panel.
+// Our own Instagram widget: runs before every build (on GitHub).
+// You only paste post links in the panel. For every link this script fetches the post's public
+// embed page (the same one Instagram gives anyone who embeds a post), reads all the pictures of
+// the post – every slide of a slideshow – and saves them into public/ig/ (Instagram's own picture
+// links expire). No Instagram key needed.
+// If INSTAGRAM_TOKEN is set it is also used for "latest posts" (when no links are pasted).
+// If Instagram can't be reached, the pictures already on the live site are kept.
+// Writes src/data/instagram.json (used by the site) and public/ig/index.json (used by the panel).
 import { mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,107 +14,139 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outJson = join(root, 'src/data/instagram.json');
 const outDir = join(root, 'public/ig');
 const token = process.env.INSTAGRAM_TOKEN;
-const FIELDS = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{media_type,media_url,thumbnail_url}';
+const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
+const MAX_SLIDES = 20;
 
 export const codeOf = (url = '') => (url.match(/instagram\.com\/(?:[^/]+\/)?(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/) || [])[1] || '';
+const read = async (f) => JSON.parse(await readFile(join(root, f), 'utf8'));
 
-async function save(data) {
-  await mkdir(dirname(outJson), { recursive: true });
-  await writeFile(outJson, JSON.stringify(data, null, 2));
+async function site() {
+  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, '');
+  // on GitHub: <account>.github.io (it forwards to your own domain once that is connected)
+  if (process.env.GITHUB_REPOSITORY_OWNER) return `https://${process.env.GITHUB_REPOSITORY_OWNER.toLowerCase()}.github.io`;
+  try { const d = (await readFile(join(root, 'public/CNAME'), 'utf8')).trim(); if (d) return `https://${d}`; } catch {}
+  return 'https://tuvkut.github.io';
 }
 
 async function wanted() {
-  const read = async (f) => JSON.parse(await readFile(join(root, 'src/content', f), 'utf8'));
-  const settings = await read('settings.json');
-  const shop = await read('shop.json');
-  const want = new Map(); // code -> set of slide numbers (empty = first only)
-  const add = (url, pick) => {
-    const c = codeOf(url);
-    if (!c) return;
-    const s = want.get(c) || new Set();
-    (pick && pick.length ? pick : [1]).forEach((n) => s.add(+n));
-    want.set(c, s);
-  };
-  (settings.instagramPosts || []).forEach((p) => add(p.url, p.pick?.slice(0, 1)));
-  shop.forEach((p) => p.ig?.url && add(p.ig.url, p.ig.pick));
-  return want;
+  const settings = await read('src/content/settings.json');
+  const shop = await read('src/content/shop.json');
+  const codes = new Set();
+  (settings.instagramPosts || []).forEach((p) => codeOf(p.url) && codes.add(codeOf(p.url)));
+  shop.forEach((p) => codeOf(p.ig?.url) && codes.add(codeOf(p.ig.url)));
+  return [...codes];
 }
 
 async function download(url, file) {
-  const r = await fetch(url);
-  if (!r.ok) return null;
-  await writeFile(join(outDir, file), Buffer.from(await r.arrayBuffer()));
-  return `/ig/${file}`;
+  try {
+    const r = await fetch(url, { headers: { 'User-Agent': UA } });
+    if (!r.ok) return null;
+    await writeFile(join(outDir, file), Buffer.from(await r.arrayBuffer()));
+    return `/ig/${file}`;
+  } catch { return null; }
 }
 
-const pic = (m) => (m.media_type === 'VIDEO' ? m.thumbnail_url : m.media_url);
-// Works with both kinds of Instagram key: "Instagram login" (graph.instagram.com)
-// and the newer "Unified login" (graph.facebook.com + your Instagram account id).
-async function mediaBase(tok) {
-  const a = await fetch(`https://graph.instagram.com/me?fields=id&access_token=${encodeURIComponent(tok)}`);
-  if (a.ok) return 'https://graph.instagram.com/me/media';
-  const b = await fetch(`https://graph.facebook.com/v26.0/me/assigned_instagram_accounts?access_token=${encodeURIComponent(tok)}`);
-  if (!b.ok) throw new Error(`Instagram key not accepted (${a.status}/${b.status})`);
-  const id = (await b.json()).data?.[0]?.id;
-  if (!id) throw new Error('No Instagram account is shared with this key');
-  return `https://graph.facebook.com/v26.0/${id}/media`;
-}
-const slidesOf = (m) => (m.children?.data?.length ? m.children.data : [m]);
-
-if (!token) {
-  console.log('[instagram] no INSTAGRAM_TOKEN, skipping');
-  await save({ latest: [], byCode: {} });
-  process.exit(0);
-}
-
-try {
-  const want = await wanted();
-  const found = new Map();
-  const all = [];
-  let next = `${await mediaBase(token)}?fields=${encodeURIComponent(FIELDS)}&limit=50&access_token=${encodeURIComponent(token)}`;
-  for (let page = 0; next && page < 20; page++) {
-    const res = await fetch(next);
-    if (!res.ok) throw new Error(`Instagram API ${res.status}: ${(await res.text()).slice(0, 200)}`);
-    const body = await res.json();
-    for (const m of body.data || []) {
-      all.push(m);
-      const c = codeOf(m.permalink);
-      if (want.has(c)) found.set(c, m);
+/* Read a post's pictures from its public embed page */
+function fromEmbed(html) {
+  const key = '"contextJSON":"';
+  const at = html.indexOf(key);
+  if (at >= 0) {
+    let s = '';
+    for (let j = at + key.length; j < html.length; j++) {
+      const ch = html[j];
+      if (ch === '\\') { s += ch + html[j + 1]; j++; continue; }
+      if (ch === '"') break;
+      s += ch;
     }
-    if (all.length >= 6 && [...want.keys()].every((c) => found.has(c))) break;
-    next = body.paging?.next;
+    try {
+      const m = JSON.parse(JSON.parse(`"${s}"`)).gql_data?.shortcode_media;
+      if (m) {
+        const kids = m.edge_sidecar_to_children?.edges?.map((e) => e.node) || [];
+        const list = (kids.length ? kids : [m]).map((n) => n.display_url).filter(Boolean);
+        const alt = (m.edge_media_to_caption?.edges?.[0]?.node?.text || '').replace(/\s+/g, ' ').slice(0, 120);
+        if (list.length) return { list, alt };
+      }
+    } catch {}
   }
-
-  await rm(outDir, { recursive: true, force: true });
-  await mkdir(outDir, { recursive: true });
-
-  const latest = [];
-  for (const m of all) {
-    if (latest.length >= 6) break;
-    const src = pic(m) || pic(slidesOf(m)[0]);
-    const saved = src && (await download(src, `${m.id}.jpg`));
-    if (saved) latest.push({ src: saved, href: m.permalink, alt: (m.caption || 'Instagram post').replace(/\s+/g, ' ').slice(0, 120) });
-  }
-
-  const byCode = {};
-  for (const [code, picks] of want) {
-    const m = found.get(code);
-    if (!m) { console.warn(`[instagram] post ${code} not found on your account`); continue; }
-    const slides = slidesOf(m);
-    const out = {};
-    for (const n of picks) {
-      const s = slides[n - 1];
-      const src = s && pic(s);
-      const saved = src && (await download(src, `${code}-${n}.jpg`));
-      if (saved) out[n] = saved;
-    }
-    byCode[code] = { href: m.permalink, count: slides.length, slides: out, alt: (m.caption || '').replace(/\s+/g, ' ').slice(0, 120) };
-  }
-
-  await save({ latest, byCode });
-  console.log(`[instagram] ${latest.length} latest, ${Object.keys(byCode).length} picked posts`);
-} catch (e) {
-  // Never break the site because of Instagram.
-  console.warn('[instagram] could not load posts:', e.message);
-  await save({ latest: [], byCode: {} });
+  const img = html.match(/class="EmbeddedMediaImage"[^>]*src="([^"]+)"/);
+  return img ? { list: [img[1].replace(/&amp;/g, '&')], alt: '' } : null;
 }
+
+async function scrape(code) {
+  for (const path of [`p/${code}/embed/captioned/`, `p/${code}/embed/`]) {
+    try {
+      const r = await fetch(`https://www.instagram.com/${path}`, { headers: { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.9' } });
+      if (!r.ok) continue;
+      const got = fromEmbed(await r.text());
+      if (got) return got;
+    } catch {}
+  }
+  return null;
+}
+
+/* Optional: newest posts through the official API (only if INSTAGRAM_TOKEN exists) */
+async function latestFromApi() {
+  if (!token) return [];
+  try {
+    const tk = encodeURIComponent(token);
+    let base = 'https://graph.instagram.com/me/media';
+    if (!(await fetch(`https://graph.instagram.com/me?fields=id&access_token=${tk}`)).ok) {
+      const b = await fetch(`https://graph.facebook.com/v26.0/me/assigned_instagram_accounts?access_token=${tk}`);
+      const id = b.ok ? (await b.json()).data?.[0]?.id : null;
+      if (!id) return [];
+      base = `https://graph.facebook.com/v26.0/${id}/media`;
+    }
+    const r = await fetch(`${base}?fields=id,caption,media_type,media_url,thumbnail_url,permalink&limit=6&access_token=${tk}`);
+    if (!r.ok) return [];
+    const out = [];
+    for (const m of (await r.json()).data || []) {
+      const src = m.media_type === 'VIDEO' ? m.thumbnail_url : m.media_url;
+      const saved = src && (await download(src, `latest-${m.id}.jpg`));
+      if (saved) out.push({ src: saved, href: m.permalink, alt: (m.caption || 'Instagram post').replace(/\s+/g, ' ').slice(0, 120) });
+    }
+    return out;
+  } catch { return []; }
+}
+
+const SITE = await site();
+let previous = { byCode: {} };
+try { const r = await fetch(`${SITE}/ig/index.json`, { cache: 'no-store' }); if (r.ok) previous = await r.json(); } catch {}
+
+await rm(outDir, { recursive: true, force: true });
+await mkdir(outDir, { recursive: true });
+
+const byCode = {};
+let fresh = 0, kept = 0;
+for (const code of await wanted()) {
+  const got = await scrape(code);
+  if (got) {
+    const slides = {};
+    for (const [i, u] of got.list.slice(0, MAX_SLIDES).entries()) {
+      const saved = await download(u, `${code}-${i + 1}.jpg`);
+      if (saved) slides[i + 1] = saved;
+    }
+    if (Object.keys(slides).length) {
+      byCode[code] = { href: `https://www.instagram.com/p/${code}/`, count: got.list.length, slides, alt: got.alt };
+      fresh++;
+      continue;
+    }
+  }
+  // Instagram didn't answer: keep the copy from the live site
+  const old = previous.byCode?.[code];
+  if (old) {
+    const slides = {};
+    for (const [n, p] of Object.entries(old.slides || {})) {
+      const saved = await download(`${SITE}${p}`, p.split('/').pop());
+      if (saved) slides[n] = saved;
+    }
+    if (Object.keys(slides).length) { byCode[code] = { ...old, slides }; kept++; continue; }
+  }
+  console.warn(`[instagram] could not get pictures for ${code}`);
+}
+
+const latest = await latestFromApi();
+const data = { latest, byCode };
+await mkdir(dirname(outJson), { recursive: true });
+await writeFile(outJson, JSON.stringify(data, null, 2));
+await writeFile(join(outDir, 'index.json'), JSON.stringify({ updated: new Date().toISOString(), byCode }));
+console.log(`[instagram] ${fresh} posts from Instagram, ${kept} kept from the live site, ${latest.length} latest`);

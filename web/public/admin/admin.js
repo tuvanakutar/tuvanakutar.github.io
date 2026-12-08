@@ -276,20 +276,36 @@
     }
     return (igAll = all);
   }
+  // Pictures the site already downloaded (GitHub saves every slide of each pasted link at publish time)
+  let igSite = null;
+  async function igSiteIndex() {
+    if (igSite) return igSite;
+    try { const r = await fetch('/ig/index.json?t=' + Date.now(), { cache: 'no-store' }); igSite = r.ok ? await r.json() : { byCode: {} }; }
+    catch { igSite = { byCode: {} }; }
+    return igSite;
+  }
   function igLookup(url) {
     const code = codeOf(url);
-    if (!code || !cfg.igToken) return null;
+    if (!code) return null;
     if (igCache[code]) return igCache[code];
     igCache[code] = { state: 'loading', slides: [] };
-    igPosts().then((all) => {
+    const viaApi = () => igPosts().then((all) => {
       const m = all.find((x) => codeOf(x.permalink) === code);
-      if (!m) { igCache[code] = { state: 'missing', slides: [] }; }
-      else {
-        const list = m.children?.data?.length ? m.children.data : [m];
-        igCache[code] = { state: 'ok', slides: list.map((c) => (c.media_type === 'VIDEO' ? c.thumbnail_url : c.media_url)) };
+      if (!m) return false;
+      const list = m.children?.data?.length ? m.children.data : [m];
+      igCache[code] = { state: 'ok', slides: list.map((c) => (c.media_type === 'VIDEO' ? c.thumbnail_url : c.media_url)) };
+      return true;
+    }).catch(() => false);
+    igSiteIndex().then(async (idx) => {
+      const hit = idx.byCode?.[code];
+      if (hit && hit.slides) {
+        const n = Math.max(hit.count || 0, ...Object.keys(hit.slides).map(Number));
+        igCache[code] = { state: 'ok', slides: Array.from({ length: n }, (_, i) => hit.slides[i + 1] || '') };
+      } else if (!(cfg.igToken && (await viaApi()))) {
+        igCache[code] = { state: 'pending', slides: [] };
       }
       render();
-    }).catch((e) => { igCache[code] = { state: 'error', slides: [], msg: e.message }; render(); });
+    });
     return igCache[code];
   }
   // Slide chooser for one Instagram link. multi: pick several (shop) or one (Instagram section).
@@ -299,19 +315,17 @@
     const hit = igLookup(obj.url);
     if (!obj.url) return '';
     if (!codeOf(obj.url)) return '<p class="err">Bu bir Instagram gönderi linki değil (instagram.com/p/… olmalı).</p>';
-    if (!cfg.igToken) {
-      return `<label class="field"><span>Hangi kareler? (slideshow ise, örn. 1,3)</span>
-        <input data-picks="${path}" value="${esc(pick.join(','))}" placeholder="${multi ? '1,2,3' : '1'}"></label>
-        <p class="hint">Kareleri görerek seçmek için Instagram sekmesine Instagram anahtarını bir kez gir.</p>`;
+    if (!hit || hit.state === 'loading') return '<p class="hint">Kareler getiriliyor…</p>';
+    if (hit.state === 'pending') {
+      return `<p class="hint">Yeni link 👍 <b>Yayınla</b>'ya bas; GitHub gönderideki tüm kareleri indirir. 1–2 dakika sonra paneli yenileyince kareler burada çıkar ve seçebilirsin.</p>
+        <label class="field"><span>Şimdilik kare numarası (slideshow ise, örn. 1,3)</span>
+        <input data-picks="${path}" value="${esc(pick.join(','))}" placeholder="${multi ? '1,2,3' : '1'}"></label>`;
     }
-    if (!hit || hit.state === 'loading') return '<p class="hint">Instagram’dan kareler getiriliyor…</p>';
-    if (hit.state === 'missing') return '<p class="err">Bu gönderi senin hesabında bulunamadı.</p>';
-    if (hit.state === 'error') return `<p class="err">${esc(hit.msg)}</p>`;
     const on = (n) => (pick.length ? pick.includes(n) : n === 1);
     return `<p class="hint">${hit.slides.length > 1 ? `Bu gönderide ${hit.slides.length} kare var. ${multi ? 'Sitede görünecekleri seç.' : 'Gösterilecek kareyi seç.'}` : 'Tek kareli gönderi.'}</p>
       <div class="ig-grid">${hit.slides.map((src, i) => `
         <label class="photo" style="cursor:pointer">
-          <span class="photo-frame" style="transform:none;${on(i + 1) ? 'outline:3px solid var(--rose)' : 'opacity:.55'}"><img src="${esc(src)}" alt="Kare ${i + 1}" referrerpolicy="no-referrer"></span>
+          <span class="photo-frame" style="transform:none;${on(i + 1) ? 'outline:3px solid var(--rose)' : 'opacity:.55'}">${src ? `<img src="${esc(src)}" alt="Kare ${i + 1}" referrerpolicy="no-referrer">` : '<span class="ph"></span>'}</span>
           <span><input type="${multi ? 'checkbox' : 'radio'}" name="pk-${esc(path)}" data-pick="${path}:${i + 1}" ${on(i + 1) ? 'checked' : ''}> Kare ${i + 1}</span>
         </label>`).join('')}</div>`;
   }
@@ -420,7 +434,7 @@
     ['Journal', [['journalScript', 'El yazısı başlık'], ['journalTitle', 'Ana sayfa başlığı'], ['journalAll', 'Tüm yazılar linki'], ['journalPageTitle', 'Journal sayfası başlığı'], ['journalBack', 'Yazıdan geri dönüş linki'], ['cardIssue', 'Kart: ISSUE'], ['cardTitle', 'Kart: Title'], ['cardTopic', 'Kart: Topic'], ['cardDate', 'Kart: Date'], ['cardRead', 'Kart: Read'], ['prevIssue', 'Yazı sonu: önceki'], ['nextIssue', 'Yazı sonu: sonraki'], ['relatedScript', 'Önerilenler el yazısı'], ['relatedTitle', 'Önerilenler başlığı']]],
     ['City maps', [['mapsTitle', 'Sekme/sayfa adı'], ['mapsScript', 'El yazısı başlık'], ['mapsPageTitle', 'Sayfa başlığı'], ['mapsIntro', 'Sayfa kısa yazısı'], ['mapsPlaces', '“places” kelimesi'], ['mapsBeen', '“been there” yazısı'], ['mapsAll', 'Filtre: All'], ['mapsBeenChip', 'Filtre: Been there'], ['mapsLocal', 'Rozet: local pick'], ['mapsBack', 'Geri dönüş linki']]],
     ['Things I love', [['favTitle', 'Sekme/sayfa adı'], ['favScript', 'El yazısı başlık'], ['favPageTitle', 'Sayfa başlığı'], ['favIntro', 'Sayfa kısa yazısı'], ['favAll', 'Filtre: All'], ['favShop', 'Shop butonu'], ['favEmpty', 'Liste boşken yazı']]],
-    ['Portfolyo', [['portfolioKicker', 'Üst satır'], ['portfolioSoft', 'Manşet italik kelime'], ['portfolioBold', 'Manşet kalın kelime'], ['labelStyle', 'Kart: Style'], ['labelSample', 'Kart: Sample #'], ['labelYear', 'Kart: Date']]],
+    ['Portfolyo', [['portfolioScript', 'El yazısı başlık (silersen gizlenir)'], ['portfolioTitle', 'Sayfa başlığı'], ['portfolioIntro', 'Kısa yazı'], ['labelStyle', 'Kart: Style'], ['labelSample', 'Kart: Sample #'], ['labelYear', 'Kart: Date']]],
     ['Shop the post', [['shopTitle', 'Ana sayfa başlığı'], ['shopHomeButton', 'Ana sayfa butonu'], ['shopKicker', 'Shop sayfası üst satır'], ['shopPageTitle', 'Shop sayfası başlığı'], ['shopButton', 'Buton'], ['shopNote', 'Alt not']]],
     ['Instagram', [['instagramButton', 'Takip butonu']]],
     ['Contact', [['contactScript', 'El yazısı başlık'], ['contactTitle', 'Başlık'], ['labelEmail', 'Form: Email'], ['labelSubject', 'Form: Subject'], ['labelMessage', 'Form: Message'], ['contactSend', 'Gönder butonu'], ['contactNoEmail', 'E-posta yoksa çıkan not'], ['contactOpening', 'Gönderince çıkan not']]],
@@ -766,16 +780,12 @@
     const list = data.settings.instagramPhotos;
     return `<p class="script">@${esc(data.settings.instagram)}</p><h1>Instagram</h1>
       <div class="card" style="margin-top:24px">
-        <h2>Önizleme anahtarı</h2>
-        <p class="hint">Instagram linklerindeki kareleri burada görebilmen için. Sadece bu tarayıcıda saklanır, siteye yazılmaz. GitHub’daki INSTAGRAM_TOKEN ile aynı anahtarı kullanabilirsin.</p>
-        <form id="igtok" class="grid2" style="margin-top:10px">
-          <label class="field"><span>Instagram anahtarı</span><input type="password" name="t" value="${cfg.igToken ? '••••••••' : ''}" autocomplete="off"></label>
-          <div class="field" style="align-content:end"><span style="display:flex;gap:8px"><button class="btn" type="submit">Kaydet</button>${cfg.igToken ? '<button class="btn quiet" type="button" data-igforget>Unut</button>' : ''}</span></div>
-        </form>
+        <h2>Nasıl çalışır?</h2>
+        <p class="hint">Instagram anahtarına gerek yok. Gönderinin linkini yapıştır ve <b>Yayınla</b>'ya bas: GitHub gönderideki tüm kareleri indirip siteye kaydeder. 1–2 dakika sonra paneli yenileyince kareleri görüp hangisinin görüneceğini seçersin. Shop the post'taki linkler de aynı şekilde çalışır.</p>
       </div>
       <div class="card">
         <h2>Sitede görünecek gönderiler</h2>
-        <p class="hint">Linkini yapıştırdığın gönderiler sırayla görünür (en fazla 6). Boş bırakırsan en yeni 6 gönderin otomatik gelir.</p>
+        <p class="hint">Linkini yapıştırdığın gönderiler sırayla görünür (en fazla 6). Boş bırakırsan aşağıdaki yedek fotoğraflar görünür.</p>
         <div class="list" style="margin-top:14px">
           ${data.settings.instagramPosts.map((ip, n) => `
             <div class="item">
@@ -792,7 +802,7 @@
       </div>
       <div class="card">
         <h2>Yedek fotoğraflar</h2>
-        <p class="hint">GitHub’da INSTAGRAM_TOKEN yoksa ya da Instagram’a ulaşılamazsa bunlar gösterilir (en fazla 6).</p>
+        <p class="hint">Hiç gönderi linki yoksa bunlar gösterilir (en fazla 6).</p>
         <div class="ig-grid" style="margin-top:14px">
           ${list.map((src, n) => `<div class="photo"><div class="photo-frame"><img src="${esc(imgUrl(src))}" alt=""></div><button class="btn small quiet" data-igdel="${n}">Kaldır</button></div>`).join('')}
           ${list.length < 6 ? `<div class="photo"><div class="photo-frame"><span class="ph"></span></div><span class="btn small file-btn">Ekle<input type="file" accept="image/*" multiple data-igadd></span></div>` : ''}
