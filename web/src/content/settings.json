@@ -91,7 +91,7 @@
     "currently": true,
     "journal": true,
     "shop": false,
-    "instagram": false,
+    "instagram": true,
     "contact": false,
     "portfolio": true,
     "footerScript": false
