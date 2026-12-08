@@ -86,8 +86,9 @@
     "labelMessage": "Message",
     "portfolioScript": "Made by Tuvana",
     "portfolioTitle": "Portfolio.",
-    "favScript": "Little Obsessions",
-    "favPageTitle": "Things I love."
+    "favScript": "little obsessions",
+    "favPageTitle": "Things I love.",
+    "shopScript": "get the look"
   },
   "sections": {
     "intro": true,
