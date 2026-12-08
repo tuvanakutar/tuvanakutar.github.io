@@ -190,6 +190,42 @@
         "x": 37,
         "y": 77,
         "slide": 1
+      },
+      {
+        "brand": "Chanel",
+        "name": "Stylo Ombre 42 Celestial Pink",
+        "price": "",
+        "url": "",
+        "x": 44,
+        "y": 70,
+        "slide": 1
+      },
+      {
+        "brand": "Charlotte Tilbury",
+        "name": "Eyeliner Pencil Barbarella Brown",
+        "price": "",
+        "url": "",
+        "x": 49,
+        "y": 79,
+        "slide": 1
+      },
+      {
+        "brand": "Glossier ",
+        "name": "Lash Slick Brown",
+        "price": "",
+        "url": "",
+        "x": 80,
+        "y": 67,
+        "slide": 1
+      },
+      {
+        "brand": "Charlotte Tilbury",
+        "name": "Pillow Talk Mascara",
+        "price": "",
+        "url": "",
+        "x": 86,
+        "y": 77,
+        "slide": 1
       }
     ],
     "hideDate": true
