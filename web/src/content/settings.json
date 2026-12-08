@@ -112,6 +112,10 @@
     {
       "label": "City Maps",
       "url": "/city-maps"
+    },
+    {
+      "label": "Things I love",
+      "url": "/things-i-love"
     }
   ],
   "footerLinks": [],
