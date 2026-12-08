@@ -108,12 +108,12 @@
       "url": "/#about"
     },
     {
-      "label": "City Maps",
-      "url": "/city-maps"
-    },
-    {
       "label": "Things I love",
       "url": "/things-i-love"
+    },
+    {
+      "label": "City Maps",
+      "url": "/city-maps"
     }
   ],
   "footerLinks": [],
