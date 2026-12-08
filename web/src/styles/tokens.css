@@ -5,8 +5,8 @@
   --paper-white: #fffdfb;
   --powder: #ecc5d3;
   --blush-deep: #e3a9bf;
-  --rose: #a8395f;
-  --on-rose: #fffdfb;
+  --rose: #d99aae;
+  --on-rose: #2b1820;
   --ink: #1f1a1c;
   --ink-muted: #6b5560;
   --on-ink: #fbf6ee;
@@ -16,7 +16,7 @@
   --silver: #8f9296;
   --tape: rgba(239,227,200,0.78);
   --vellum: rgba(253,240,245,0.72);
-  --focus: #a8395f;
+  --focus: #d48ea6;
   --shadow-paper: 0 1px 2px rgba(31,26,28,0.10), 0 6px 18px rgba(31,26,28,0.08);
   --shadow-lift: 0 2px 4px rgba(31,26,28,0.12), 0 14px 32px rgba(31,26,28,0.14);
 }

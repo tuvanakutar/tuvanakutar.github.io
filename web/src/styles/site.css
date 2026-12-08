@@ -324,8 +324,8 @@ a.tv-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .heart-ink { color: var(--rose); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
 .chip { font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: .08em; padding: 8px 14px; border: 1.5px solid var(--rose); background: var(--paper-white); color: var(--ink); border-radius: 999px; cursor: pointer; white-space: nowrap; }
-.chip.on { background: var(--rose); color: #fff; }
-.chip.on .heart-ink { color: #fff; }
+.chip.on { background: var(--rose); color: var(--on-rose); }
+.chip.on .heart-ink { color: var(--on-rose); }
 .chip-intro { font-family: var(--font-hand); font-size: 24px; line-height: 1.25; color: var(--rose); margin: 14px 0 0; }
 .city-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 36px; margin-top: 32px; align-items: start; }
 .city-map-wrap { position: sticky; top: 16px; padding: 10px 10px 8px; background: var(--paper-white); box-shadow: var(--shadow-paper); }
@@ -379,7 +379,7 @@ a.tv-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .vid-embed { width: 100%; background: var(--powder); overflow: hidden; }
 .vid-embed iframe { width: 100%; height: 100%; border: 0; display: block; }
 .vid-sound { position: absolute; right: 10px; bottom: 10px; font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; padding: 6px 10px; border: 0; border-radius: 999px; background: rgba(255,253,251,.88); color: var(--ink); cursor: pointer; box-shadow: var(--shadow-paper); }
-.vid-sound.on { background: var(--rose); color: #fff; }
+.vid-sound.on { background: var(--rose); color: var(--on-rose); }
 .sheet-link { display: inline-block; margin-top: 12px; font-size: 18px; }
 
 /* things I love — a little beauty shelf */
