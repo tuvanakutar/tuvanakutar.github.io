@@ -15,7 +15,7 @@ const title = post.caption || tx('shopKicker', 'Shop the post');
 ---
 <Base title={title} current="/shop/" image={shopSlides(post)[0] || undefined}>
   <section class="sec" style="padding-top: 56px;" aria-labelledby="h">
-    <p class="kick">{t.shopKicker}</p>
+    {tx('shopScript', 'Get the look') && <p class="tv-issue" style="text-align: left; margin: 0 0 4px;">{tx('shopScript', 'Get the look')}</p>}
     <h1 id="h" class="h2" style="margin-bottom: 48px;">{title}</h1>
     <ShopPost post={post} button={t.shopButton} />
     {(prev || next) && (

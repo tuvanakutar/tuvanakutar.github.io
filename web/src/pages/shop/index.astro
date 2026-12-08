@@ -4,11 +4,12 @@ import ShopPost from '../../components/ShopPost.astro';
 import { getShopPosts, getSettings } from '../../lib/content';
 const posts = await getShopPosts();
 const t: any = (await getSettings()).texts || {};
+const tx = (k: string, d: string) => (t[k] ?? d);
 ---
 <Base title={t.shopKicker} current="/#shop">
   <section class="sec" style="padding-top: 56px;" aria-labelledby="h">
-    <p class="kick">{t.shopKicker}</p>
-    <h1 id="h" class="h2" style="margin-bottom: 48px;">{t.shopPageTitle}</h1>
+    {tx('shopScript', 'Get the look') && <p class="tv-issue" style="text-align: left; margin: 0 0 4px;">{tx('shopScript', 'Get the look')}</p>}
+    <h1 id="h" class="h2" style="margin-bottom: 48px;">{t.shopPageTitle || 'Shop the post.'}</h1>
     {posts.map((p: any) => <ShopPost post={p} button={t.shopButton} link />)}
     <p class="lede" style="margin-top: 64px; font-size: 16px;">{t.shopNote}</p>
   </section>
