@@ -1,5 +1,120 @@
 [
   {
+    "id": "s1796732381511",
+    "source": "upload",
+    "ig": {
+      "url": "",
+      "pick": [
+        1
+      ]
+    },
+    "image": "/uploads/2026-12-img-3984-nmtc.jpg",
+    "caption": "Favorite Lippies",
+    "date": "2026-12-08",
+    "items": [
+      {
+        "brand": "Rhode",
+        "name": "Peptide Lip Tint Shortcake",
+        "price": "",
+        "url": "",
+        "x": 17,
+        "y": 22,
+        "slide": 1
+      },
+      {
+        "brand": "Rhode",
+        "name": "Peptide Lip Tint Jelly Bean",
+        "price": "",
+        "url": "",
+        "x": 33,
+        "y": 24,
+        "slide": 1
+      },
+      {
+        "brand": "Chanel",
+        "name": "Rouge Coco Hydra Gloss 432 Cristal",
+        "price": "",
+        "url": "",
+        "x": 46,
+        "y": 53,
+        "slide": 1
+      },
+      {
+        "brand": "La Mer",
+        "name": "Lip Volumizer Sheer Shine",
+        "price": "",
+        "url": "",
+        "x": 60,
+        "y": 31,
+        "slide": 1
+      },
+      {
+        "brand": "Dior",
+        "name": "Dior Addict Lip Maximizer 066 Shimmer Candy",
+        "price": "",
+        "url": "",
+        "x": 70,
+        "y": 31,
+        "slide": 1
+      },
+      {
+        "brand": "Clarins",
+        "name": "Lip Perfector 21 Soft Pink Glow",
+        "price": "",
+        "url": "",
+        "x": 83,
+        "y": 30,
+        "slide": 1
+      },
+      {
+        "brand": "Kiko Milano",
+        "name": "Kissable Lip Volume 01 Tutu Rose",
+        "price": "",
+        "url": "",
+        "x": 16,
+        "y": 73,
+        "slide": 1
+      },
+      {
+        "brand": "Kiko Milano",
+        "name": "Hydra Lip Gloss 05 Pearly Pink",
+        "price": "",
+        "url": "",
+        "x": 32,
+        "y": 72,
+        "slide": 1
+      },
+      {
+        "brand": "Too Faced",
+        "name": "Lip Injection Extreme",
+        "price": "",
+        "url": "",
+        "x": 43,
+        "y": 78,
+        "slide": 1
+      },
+      {
+        "brand": "Dior",
+        "name": "Dior Addict Lip Maximizer 001 Pink",
+        "price": "",
+        "url": "",
+        "x": 50,
+        "y": 83,
+        "slide": 1
+      },
+      {
+        "brand": "Buxom",
+        "name": "",
+        "price": "",
+        "url": "",
+        "x": 60,
+        "y": 77,
+        "slide": 1
+      }
+    ],
+    "hideDate": true
+  },
+  {
     "id": "s1796683717300",
     "source": "upload",
     "ig": {
