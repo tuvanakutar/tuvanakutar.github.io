@@ -78,7 +78,9 @@
     "cardRead": "Read",
     "labelEmail": "Email",
     "labelSubject": "Subject",
-    "labelMessage": "Message"
+    "labelMessage": "Message",
+    "portfolioScript": "Made by Tuvana",
+    "portfolioTitle": "Portfolio."
   },
   "sections": {
     "intro": true,
