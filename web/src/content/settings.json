@@ -16,7 +16,14 @@
   "atelierCaption": "",
   "instagram": "tuvanakutar",
   "pinterest": "kedilita",
-  "instagramPhotos": [],
+  "instagramPhotos": [
+    "/uploads/2026-12-img-4510-6a8a.jpg",
+    "/uploads/2026-12-img-4511-h879.jpg",
+    "/uploads/2026-12-img-4512-zo3y.jpg",
+    "/uploads/2026-12-img-4513-py0a.jpg",
+    "/uploads/2026-12-img-4514-7kb2.jpg",
+    "/uploads/2026-12-img-4515-697k.jpg"
+  ],
   "email": "tuvanapriv@gmail.com",
   "contactIntro": "",
   "footerLine": "",
@@ -191,27 +198,39 @@
       ]
     },
     {
-      "url": "https://www.instagram.com/p/Db76lV_AVk2/?lqvp=MWZ3YTR4cWt3cTV4dA==",
+      "url": "https://www.instagram.com/p/Db76lV_AVk2/?evlk=MWZ3YTR4cWt3cTV4dA==",
       "pick": [
         1
+      ],
+      "photos": [
+        "/uploads/2026-12-img-4512-kaef.jpg"
       ]
     },
     {
       "url": "https://www.instagram.com/p/Db8MsywgDgU/?evlk=eDl5d3Q2anV5a2Q3",
       "pick": [
         1
+      ],
+      "photos": [
+        "/uploads/2026-12-img-4513-swv2.jpg"
       ]
     },
     {
       "url": "https://www.instagram.com/p/DcZJ-dfgEJZ/?gwpx=Y2p6YXdrdDA5Nm10",
       "pick": [
         1
+      ],
+      "photos": [
+        "/uploads/2026-12-img-4514-8til.jpg"
       ]
     },
     {
       "url": "https://www.instagram.com/p/DYLGI5SAA6M/?hvrq=YXp0dHVnOWpoOGZq",
       "pick": [
         1
+      ],
+      "photos": [
+        "/uploads/2026-12-img-4515-axqp.jpg"
       ]
     }
   ]
