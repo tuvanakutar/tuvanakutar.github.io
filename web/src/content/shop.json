@@ -23,7 +23,7 @@
       },
       {
         "brand": "Chanel",
-        "name": "Chanel Ombre Premiere Laque 28 Desert Wind",
+        "name": "Ombre Premiere Laque 28 Desert Wind",
         "price": "",
         "url": "",
         "x": 29,
@@ -109,6 +109,86 @@
         "url": "",
         "x": 14,
         "y": 64,
+        "slide": 1
+      },
+      {
+        "brand": "La Mer",
+        "name": "Lip Volumizer Sheer Shine",
+        "price": "",
+        "url": "",
+        "x": 39,
+        "y": 45,
+        "slide": 1
+      },
+      {
+        "brand": "Armani",
+        "name": "Luminous Silk Cheek Tint 53 Bold Pink",
+        "price": "",
+        "url": "",
+        "x": 50,
+        "y": 50
+      },
+      {
+        "brand": "Chanel",
+        "name": "Baume Essentiel Cute",
+        "price": "",
+        "url": "",
+        "x": 63,
+        "y": 37,
+        "slide": 1
+      },
+      {
+        "brand": "Chanel",
+        "name": "Baume Essentiel Transparent",
+        "price": "",
+        "url": "",
+        "x": 74,
+        "y": 40,
+        "slide": 1
+      },
+      {
+        "brand": "Chanel",
+        "name": "Baume Essentiel Sculpting",
+        "price": "",
+        "url": "",
+        "x": 63,
+        "y": 48,
+        "slide": 1
+      },
+      {
+        "brand": "Dior",
+        "name": "Dior Addict 391 Dior Lilac",
+        "price": "",
+        "url": "",
+        "x": 57,
+        "y": 67,
+        "slide": 1
+      },
+      {
+        "brand": "Dior",
+        "name": "Dior Lip Glow Butter 101 Glazed Pink ",
+        "price": "",
+        "url": "",
+        "x": 68,
+        "y": 72,
+        "slide": 1
+      },
+      {
+        "brand": "Chanel",
+        "name": "Rouge Coco Baume 772 Sparkling Pink",
+        "price": "",
+        "url": "",
+        "x": 28,
+        "y": 77,
+        "slide": 1
+      },
+      {
+        "brand": "Chanel",
+        "name": "Rouge Coco Baume 936 Chilling Pink ",
+        "price": "",
+        "url": "",
+        "x": 37,
+        "y": 77,
         "slide": 1
       }
     ],
