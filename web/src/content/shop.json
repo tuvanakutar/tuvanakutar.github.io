@@ -38,6 +38,78 @@
         "x": 39,
         "y": 19,
         "slide": 1
+      },
+      {
+        "brand": "Chanel",
+        "name": "Le Blanc Rosy Light Drops",
+        "price": "",
+        "url": "",
+        "x": 50,
+        "y": 20,
+        "slide": 1
+      },
+      {
+        "brand": "Rhode",
+        "name": "Highlight Milk 01",
+        "price": "",
+        "url": "",
+        "x": 65,
+        "y": 22,
+        "slide": 1
+      },
+      {
+        "brand": "OneSize",
+        "name": "Powder Melt Setting Spray",
+        "price": "",
+        "url": "",
+        "x": 89,
+        "y": 24,
+        "slide": 1
+      },
+      {
+        "brand": "Nars",
+        "name": "Radiant Creamy Concealer Chantilly L1",
+        "price": "",
+        "url": "",
+        "x": 9,
+        "y": 46,
+        "slide": 1
+      },
+      {
+        "brand": "YSL",
+        "name": "Make Me Blush 42 Babydoll Pink",
+        "price": "",
+        "url": "",
+        "x": 19,
+        "y": 38,
+        "slide": 1
+      },
+      {
+        "brand": "YSL",
+        "name": "Make Me Blush 10 Stardust Love",
+        "price": "",
+        "url": "",
+        "x": 30,
+        "y": 55,
+        "slide": 1
+      },
+      {
+        "brand": "Chanel",
+        "name": "Rouge Coco Gloss 726 Icing",
+        "price": "",
+        "url": "",
+        "x": 39,
+        "y": 36,
+        "slide": 1
+      },
+      {
+        "brand": "Chanel",
+        "name": "Rouge Coco Gloss 432 Cristal",
+        "price": "",
+        "url": "",
+        "x": 14,
+        "y": 64,
+        "slide": 1
       }
     ],
     "hideDate": true
