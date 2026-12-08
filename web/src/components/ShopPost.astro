@@ -4,6 +4,7 @@ const { post, button = 'Shop' } = Astro.props as { post: any; button?: string };
 const slides = shopSlides(post);
 const items = post.items || [];
 const many = slides.length > 1;
+const pid = String(post.id || post.caption || 'post').replace(/[^a-zA-Z0-9_-]/g, '');
 const caption = `${post.caption || ''}${post.date && !post.hideDate ? `${post.caption ? ', ' : ''}${fmtDate(post.date)}` : ''}`;
 ---
 <div class="shop">
@@ -16,7 +17,7 @@ const caption = `${post.caption || ''}${post.date && !post.hideDate ? `${post.ca
             ? <img class="ph-img" src={src} alt={post.image?.alt || post.caption || 'Outfit photo'} loading="lazy">
             : <span class="ph" role="img" aria-label="Photo"></span>}
           {items.map((it: any, i: number) => ((+it.slide || 1) === si + 1) && (
-            <span class="pin" style={`left: ${it.x ?? 50}%; top: ${it.y ?? 50}%;`} aria-hidden="true">{i + 1}</span>
+            <a class="pin" id={`pin-${pid}-${i + 1}`} href={`#item-${pid}-${i + 1}`} data-item={`item-${pid}-${i + 1}`} style={`left: ${it.x ?? 50}%; top: ${it.y ?? 50}%;`} aria-label={`${i + 1}: ${it.brand || ''} ${it.name || ''}`}>{i + 1}</a>
           ))}
         </span>
       ))}
@@ -32,19 +33,41 @@ const caption = `${post.caption || ''}${post.date && !post.hideDate ? `${post.ca
   </figure>
   <ol aria-label="Items in this post">
     {items.map((it: any, i: number) => (
-      <li class="sheet">
-        <span class="num">{i + 1}</span>
+      <li class="sheet" id={`item-${pid}-${i + 1}`}>
+        <a class="num" href={`#pin-${pid}-${i + 1}`} data-pin={`pin-${pid}-${i + 1}`} aria-label={`Show ${i + 1} on the photo`}>{i + 1}</a>
         <span class="item"><span class="tv-form-k">{it.brand}</span><span class="item-name">{it.name}</span></span>
         {it.price && <span class="price">{it.price}</span>}
-        {it.url
-          ? <a href={it.url} class="tv-btn tv-btn-primary" rel="sponsored noopener" target="_blank">{button}</a>
-          : <span class="tv-btn tv-btn-primary" aria-disabled="true" style="opacity: .55; display: inline-flex; align-items: center;">{button}</span>}
+        {it.url && <a href={it.url} class="tv-btn tv-btn-primary" rel="sponsored noopener" target="_blank">{button}</a>}
       </li>
     ))}
   </ol>
 </div>
 
 <script>
+  // Tapping a number on the photo glides down to that product and highlights it.
+  document.querySelectorAll<HTMLAnchorElement>('.shop a.pin').forEach((pin) => {
+    pin.addEventListener('click', (e) => {
+      const li = document.getElementById(pin.dataset.item || '');
+      if (!li) return;
+      e.preventDefault();
+      li.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      li.classList.remove('flash'); void li.offsetWidth; li.classList.add('flash');
+      setTimeout(() => li.classList.remove('flash'), 1800);
+    });
+  });
+  // …and the number in the list glides back up to the photo (and to the right slide).
+  document.querySelectorAll<HTMLAnchorElement>('.shop a.num').forEach((num) => {
+    num.addEventListener('click', (e) => {
+      const pin = document.getElementById(num.dataset.pin || '');
+      if (!pin) return;
+      e.preventDefault();
+      const fig = pin.closest('.tv-polaroid') as HTMLElement, track = pin.closest('.slides') as HTMLElement, slide = pin.closest('.slide') as HTMLElement;
+      fig.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (track && slide) track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+      pin.classList.remove('flash'); void pin.offsetWidth; pin.classList.add('flash');
+      setTimeout(() => pin.classList.remove('flash'), 1800);
+    });
+  });
   // Slideshow posts: arrows and dots follow the swipe position.
   document.querySelectorAll('.shop .tv-polaroid').forEach((fig) => {
     const track = fig.querySelector('.slides') as HTMLElement | null;

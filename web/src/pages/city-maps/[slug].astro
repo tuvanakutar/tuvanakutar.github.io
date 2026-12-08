@@ -114,7 +114,7 @@ const data = places.map((p, i) => ({ i, n: p.name, lat: +p.lat, lng: +p.lng, c: 
       P.forEach(function (p) {
         b.extend([p.lng, p.lat]);
         var el = document.createElement('button');
-        el.className = p.b ? 'pin pin-heart' : 'pin pin-dot';
+        el.className = p.b ? 'mpin mpin-heart' : 'mpin mpin-dot';
         el.setAttribute('aria-label', p.n);
         if (p.b) el.innerHTML = HEART;
         el.addEventListener('click', function (e) {

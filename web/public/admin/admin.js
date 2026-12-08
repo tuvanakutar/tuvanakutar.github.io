@@ -710,11 +710,11 @@
   function vShop() {
     if (editing?.kind === 'shop') return vShopPost(editing.index);
     return `<div class="bar"><div><p class="script">shop the post</p><h1>Shop the post</h1></div><button class="btn primary" data-new="shop">+ Yeni gönderi</button></div>
-      <p class="muted">Ana sayfada en yeni 3 gönderinin sadece fotoğrafı görünür; ürünler ve etiketler butonla açılan /shop sayfasında.</p>
+      <p class="muted">Sitede bu sırayla görünür; ↑ ↓ ile değiştir. Ana sayfada en üstteki 3 gönderinin fotoğrafı çıkar, ürünler ve etiketler butonla açılan /shop sayfasında.</p>
       <div class="list">${data.shop.map((p, i) => `
         <div class="row">${shopPics(p)[0]?.src ? `<img src="${esc(shopPics(p)[0].src)}" alt="" referrerpolicy="no-referrer">` : '<span class="ph"></span>'}
           <div class="row-main"><div class="row-title">${esc(p.caption || 'Altyazısız')}</div><div class="row-sub">${esc(p.date)} · ${p.items?.length || 0} ürün</div></div>
-          <div class="row-actions"><button class="btn small" data-edit="shop:${i}">Düzenle</button><button class="btn small danger" data-del="shop:${i}">Sil</button></div>
+          <div class="row-actions"><button class="btn small" data-move="shop:${i}:-1" ${i === 0 ? 'disabled' : ''} aria-label="Yukarı">↑</button><button class="btn small" data-move="shop:${i}:1" ${i === data.shop.length - 1 ? 'disabled' : ''} aria-label="Aşağı">↓</button><button class="btn small" data-edit="shop:${i}">Düzenle</button><button class="btn small danger" data-del="shop:${i}">Sil</button></div>
         </div>`).join('') || '<p class="muted">Henüz gönderi yok.</p>'}</div>`;
   }
   // The pictures a shop post shows, in order: picked Instagram slides, else uploaded photos.

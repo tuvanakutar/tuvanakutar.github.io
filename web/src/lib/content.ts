@@ -41,7 +41,8 @@ export const getProjects = async () => projectsJson as any[];
 export const getFavorites = async () => (favoritesJson as any[]).filter((f) => f && (f.name || f.image));
 export const getMaps = async () => (mapsJson as any[]).filter((c) => c && c.slug);
 export const getMap = async (slug: string) => (mapsJson as any[]).find((c) => c.slug === slug);
-export const getShopPosts = async (limit = 1000) => [...(shopJson as any[])].sort(byDateDesc).slice(0, limit);
+// in the order set in the panel (new posts go on top)
+export const getShopPosts = async (limit = 1000) => [...(shopJson as any[])].slice(0, limit);
 
 // What scripts/instagram.mjs saved at build time (empty without INSTAGRAM_TOKEN).
 const igFiles = import.meta.glob('../data/instagram.json', { eager: true, import: 'default' });
