@@ -57,7 +57,7 @@ export async function getInstagram(settings: any): Promise<{ src: string; href: 
     .map((p: any) => {
       const hit = igByCode[codeOf(p.url)];
       const n = (p.pick && p.pick[0]) || 1;
-      const src = hit?.slides?.[n] || img(p.cover);
+      const src = img(p.photos?.[n - 1]) || hit?.slides?.[n] || img(p.cover);
       return src ? { src, href: p.url, alt: hit?.alt || 'Instagram post' } : null;
     })
     .filter(Boolean);
@@ -68,10 +68,10 @@ export async function getInstagram(settings: any): Promise<{ src: string; href: 
 
 /** A shop post's pictures: the slides picked from an Instagram post, else the uploaded photos. */
 export function shopSlides(post: any): string[] {
-  if (post.ig?.url) {
+  if (post.ig?.url || post.ig?.photos?.length) {
     const hit = igByCode[codeOf(post.ig.url)];
     const picks: number[] = post.ig.pick?.length ? post.ig.pick : [1];
-    const got = picks.map((n) => hit?.slides?.[n]).filter(Boolean);
+    const got = picks.map((n) => img(post.ig.photos?.[n - 1]) || hit?.slides?.[n]).filter(Boolean);
     if (got.length) return got;
   }
   const list = [...(post.images || []), post.image].filter(Boolean);

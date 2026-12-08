@@ -308,28 +308,30 @@
     });
     return igCache[code];
   }
-  // Slide chooser for one Instagram link. multi: pick several (shop) or one (Instagram section).
+  // Slides of one Instagram link: the photos you upload for it (or ones GitHub managed to download).
+  // multi: pick several (shop) or one (Instagram section).
+  function slidesOf(obj) {
+    if (obj.photos?.length) return obj.photos.map((src) => imgUrl(src));
+    const hit = codeOf(obj.url) ? igLookup(obj.url) : null;
+    return hit && hit.state === 'ok' ? hit.slides : [];
+  }
   function slidePicker(path, multi) {
     const obj = getPath(path) || {};
     const pick = obj.pick || [];
-    const hit = igLookup(obj.url);
-    if (!obj.url) return '';
-    if (!codeOf(obj.url)) return '<p class="err">Bu bir Instagram gönderi linki değil (instagram.com/p/… olmalı).</p>';
-    if (!hit || hit.state === 'loading') return '<p class="hint">Kareler getiriliyor…</p>';
-    if (hit.state === 'pending') {
-      return `<p class="hint">Yeni link 👍 <b>Yayınla</b>'ya bas; GitHub gönderideki tüm kareleri indirir. 1–2 dakika sonra paneli yenileyince kareler burada çıkar ve seçebilirsin.</p>
-        <label class="field"><span>Şimdilik kare numarası (slideshow ise, örn. 1,3)</span>
-        <input data-picks="${path}" value="${esc(pick.join(','))}" placeholder="${multi ? '1,2,3' : '1'}"></label>`;
-    }
+    if (obj.url && !codeOf(obj.url)) return '<p class="err">Bu bir Instagram gönderi linki değil (instagram.com/p/… olmalı).</p>';
+    const slides = slidesOf(obj);
     const on = (n) => (pick.length ? pick.includes(n) : n === 1);
-    return `<p class="hint">${hit.slides.length > 1 ? `Bu gönderide ${hit.slides.length} kare var. ${multi ? 'Sitede görünecekleri seç.' : 'Gösterilecek kareyi seç.'}` : 'Tek kareli gönderi.'}</p>
-      <div class="ig-grid">${hit.slides.map((src, i) => `
+    const upload = `<span class="btn small file-btn">${obj.photos?.length ? 'Fotoğrafları değiştir' : 'Fotoğrafları yükle'}<input type="file" accept="image/*" multiple data-igphotos="${path}" aria-label="Gönderinin fotoğrafları"></span>`;
+    return `<p class="hint">Gönderinin fotoğraflarını telefonuna indirip buraya yükle. Slideshow ise karelerin hepsini sırasıyla bir kerede seçebilirsin.</p>
+      <div class="photo-actions" style="margin:8px 0 12px">${upload}${obj.photos?.length ? `<button class="btn small quiet" data-clear="${path}.photos">Fotoğrafları kaldır</button>` : ''}</div>
+      ${slides.length ? `<p class="hint">${slides.length > 1 ? (multi ? 'Sitede görünecek kareleri seç:' : 'Gösterilecek kareyi seç:') : ''}</p>
+      <div class="ig-grid">${slides.map((src, i) => `
         <label class="photo" style="cursor:pointer">
-          <span class="photo-frame" style="transform:none;${on(i + 1) ? 'outline:3px solid var(--rose)' : 'opacity:.55'}">${src ? `<img src="${esc(src)}" alt="Kare ${i + 1}" referrerpolicy="no-referrer">` : '<span class="ph"></span>'}</span>
-          <span><input type="${multi ? 'checkbox' : 'radio'}" name="pk-${esc(path)}" data-pick="${path}:${i + 1}" ${on(i + 1) ? 'checked' : ''}> Kare ${i + 1}</span>
-        </label>`).join('')}</div>`;
+          <span class="photo-frame" style="transform:none;${on(i + 1) ? 'outline:3px solid var(--rose)' : 'opacity:.55'}">${src ? `<img src="${esc(src)}" alt="Kare ${i + 1}">` : '<span class="ph"></span>'}</span>
+          ${slides.length > 1 ? `<span><input type="${multi ? 'checkbox' : 'radio'}" name="pk-${esc(path)}" data-pick="${path}:${i + 1}" ${on(i + 1) ? 'checked' : ''}> Kare ${i + 1}</span>` : ''}
+        </label>`).join('')}</div>` : ''}`;
   }
-  const igThumb = (url, n = 1) => igCache[codeOf(url)]?.slides?.[n - 1] || '';
+  const igThumb = (url, n = 1, obj) => (obj?.photos?.[n - 1] ? imgUrl(obj.photos[n - 1]) : igCache[codeOf(url)]?.slides?.[n - 1] || '');
 
   /* ---------- screens ---------- */
   function renderLogin(err = '') {
@@ -719,7 +721,7 @@
   function shopPics(p) {
     if (p.ig?.url) {
       const picks = p.ig.pick?.length ? p.ig.pick : [1];
-      return picks.map((n) => ({ src: igThumb(p.ig.url, n), label: `Kare ${n}` }));
+      return picks.map((n) => ({ src: igThumb(p.ig.url, n, p.ig), label: `Kare ${n}` }));
     }
     const list = [p.image, ...(p.images || [])].filter(Boolean);
     return (list.length ? list : ['']).map((src, n) => ({ src: imgUrl(src), label: `Fotoğraf ${n + 1}` }));
@@ -781,7 +783,7 @@
     return `<p class="script">@${esc(data.settings.instagram)}</p><h1>Instagram</h1>
       <div class="card" style="margin-top:24px">
         <h2>Nasıl çalışır?</h2>
-        <p class="hint">Instagram anahtarına gerek yok. Gönderinin linkini yapıştır ve <b>Yayınla</b>'ya bas: GitHub gönderideki tüm kareleri indirip siteye kaydeder. 1–2 dakika sonra paneli yenileyince kareleri görüp hangisinin görüneceğini seçersin. Shop the post'taki linkler de aynı şekilde çalışır.</p>
+        <p class="hint">Gönderinin linkini yapıştır, sonra fotoğraflarını yükle. Sitede fotoğrafın görünür, tıklayan gönderine gider. Shop the post'taki Instagram gönderileri de aynı şekilde çalışır.</p>
       </div>
       <div class="card">
         <h2>Sitede görünecek gönderiler</h2>
@@ -867,6 +869,14 @@
     if (el.dataset.toggle) { data.settings.sections[el.dataset.toggle] = el.checked; render(); return; }
     if (el.dataset.video && el.files[0]) { const src = await readVideo(el.files[0]); if (src) { setPath(el.dataset.video, src); render(); } return; }
     if (el.dataset.photo && el.files[0]) { setPath(el.dataset.photo, await readImage(el.files[0])); render(); return; }
+    if (el.dataset.igphotos && el.files.length) {
+      const path = el.dataset.igphotos, list = [];
+      toast('Fotoğraflar hazırlanıyor…');
+      for (const f of [...el.files].slice(0, 20)) list.push(await readImage(f, 1400));
+      setPath(path + '.photos', list);
+      const o = getPath(path); if (!o.pick?.length || o.pick.some((n) => n > list.length)) o.pick = [1];
+      render(); return;
+    }
     if (el.dataset.igadd !== undefined) {
       for (const f of [...el.files].slice(0, 6 - data.settings.instagramPhotos.length)) data.settings.instagramPhotos.push(await readImage(f, 900));
       render(); return;
