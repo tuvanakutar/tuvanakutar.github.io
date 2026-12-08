@@ -11,7 +11,35 @@
     "image": "/uploads/2026-12-img-3225-mp7c.jpg",
     "caption": "My Sephora Favorites",
     "date": "2026-12-08",
-    "items": [],
+    "items": [
+      {
+        "brand": "Chanel",
+        "name": "Ombre Essentielle 230 Gris Paris",
+        "price": "",
+        "url": "",
+        "x": 15,
+        "y": 18,
+        "slide": 1
+      },
+      {
+        "brand": "Chanel",
+        "name": "Chanel Ombre Premiere Laque 28 Desert Wind",
+        "price": "",
+        "url": "",
+        "x": 29,
+        "y": 20,
+        "slide": 1
+      },
+      {
+        "brand": "Dior",
+        "name": "Lip Maximizer 066 Shimmer Candy",
+        "price": "",
+        "url": "",
+        "x": 39,
+        "y": 19,
+        "slide": 1
+      }
+    ],
     "hideDate": true
   }
 ]
