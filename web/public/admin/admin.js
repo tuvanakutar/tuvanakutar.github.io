@@ -581,7 +581,8 @@
       <p class="muted">Sitede /moodboard/ adresinde. Menüye eklemek için <b>Menü &amp; linkler</b> sekmesinde adres olarak <b>/moodboard/</b> yaz.</p>
       <div class="card" style="margin-top:16px">
         <h2>Pinterest</h2>
-        <label style="display:flex;gap:8px;align-items:center;margin:8px 0 12px"><input type="checkbox" data-check="moodboard.pinterestAuto" ${M.pinterestAuto !== false ? 'checked' : ''}> En yeni pinlerim otomatik gelsin</label>
+        <label style="display:flex;gap:8px;align-items:center;margin:8px 0 12px"><input type="checkbox" data-check="moodboard.pinterestAuto" ${M.pinterestAuto !== false ? 'checked' : ''}> Pinterest'ten pinler otomatik gelsin</label>
+        ${field('Pano linki (isteğe bağlı)', 'moodboard.pinterestBoard', { type: 'url', hint: 'Bir panonu göstermek için linkini yapıştır, örn. pinterest.com/kedilita/pink/. Boşsa en yeni pinlerin gelir.' })}
         <div class="grid2">${field('Pinterest kullanıcı adı', 'moodboard.pinterestUser', { hint: `Boşsa: ${data.settings.pinterest || ''}` })}${field('Sayfada en fazla kaç pin', 'moodboard.pinterestCount', { type: 'number', hint: 'En yeni pinlerinden bu kadarı görünür (en fazla 60). Senin eklediklerin buna dahil değil.' })}</div>
         <p class="hint">Pinler her yayında ve her gece GitHub tarafından Pinterest'ten alınır. Görünmesini istemediğin pine dokun, gizlenir.</p>
         ${ps.loading ? '<p class="hint">Pinler yükleniyor…</p>' : (ps.latest.length ? `<div class="ig-grid" style="margin-top:12px">${ps.latest.map((id) => `

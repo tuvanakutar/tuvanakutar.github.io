@@ -40,9 +40,12 @@ const notes = [];
 
 /* newest pins from the public RSS feed */
 async function feed() {
-  if (!user || mood.pinterestAuto === false || !count) return [];
+  if ((!user && !mood.pinterestBoard) || mood.pinterestAuto === false || !count) return [];
   try {
-    const r = await fetch(`https://www.pinterest.com/${encodeURIComponent(user)}/feed.rss`, { headers: { Accept: 'application/rss+xml, application/xml, text/xml' } });
+    // a board link (pinterest.com/<you>/<board>/) shows that board; otherwise your newest pins
+    const board = (String(mood.pinterestBoard || '').match(/pinterest\.[a-z.]+\/([^/?#]+)\/([^/?#]+)/) || []);
+    const url = board[2] ? `https://www.pinterest.com/${board[1]}/${board[2]}.rss` : `https://www.pinterest.com/${encodeURIComponent(user)}/feed.rss`;
+    const r = await fetch(url, { headers: { Accept: 'application/rss+xml, application/xml, text/xml' } });
     notes.push(`rss:${r.status}`);
     if (!r.ok) return [];
     const xml = await r.text();
