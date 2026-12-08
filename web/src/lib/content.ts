@@ -6,6 +6,7 @@ import projectsJson from '../content/projects.json';
 import shopJson from '../content/shop.json';
 import mapsJson from '../content/maps.json';
 import favoritesJson from '../content/favorites.json';
+import moodJson from '../content/moodboard.json';
 
 const byDateDesc = (a: any, b: any) => String(b.date || '').localeCompare(String(a.date || ''));
 
@@ -39,10 +40,71 @@ export const getPosts = async (limit = 1000) => [...(postsJson as any[])].sort(b
 export const getPost = async (slug: string) => (postsJson as any[]).find((p) => p.slug === slug);
 export const getProjects = async () => projectsJson as any[];
 export const getFavorites = async () => (favoritesJson as any[]).filter((f) => f && (f.name || f.image));
+// Picture size (width/height) of a file in public/, read from its header – used to lay out the collage.
+import { readFileSync } from 'node:fs';
+export function ratioOf(src = ''): number {
+  try {
+    if (!src.startsWith('/')) return 1;
+    const b = readFileSync(new URL(`../../public${src}`, import.meta.url));
+    if (b[0] === 0x89 && b[1] === 0x50) return b.readUInt32BE(16) / b.readUInt32BE(20);              // png
+    if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {                // webp
+      const t = b.toString('ascii', 12, 16);
+      if (t === 'VP8X') return (1 + b.readUIntLE(24, 3)) / (1 + b.readUIntLE(27, 3));
+      if (t === 'VP8 ') return (b.readUInt16LE(26) & 0x3fff) / (b.readUInt16LE(28) & 0x3fff);
+      if (t === 'VP8L') { const n = b.readUInt32LE(21); return (1 + (n & 0x3fff)) / (1 + ((n >> 14) & 0x3fff)); }
+    }
+    for (let i = 2; i < b.length - 9;) {                                                                // jpeg
+      if (b[i] !== 0xff) { i++; continue; }
+      const m = b[i + 1];
+      if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return b.readUInt16BE(i + 7) / b.readUInt16BE(i + 5);
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+  } catch {}
+  return 1;
+}
+
+// Moodboard: your own photos and pasted pins (in your order), mixed with your newest Pinterest pins.
+const pinFiles = import.meta.glob('../data/pins.json', { eager: true, import: 'default' });
+const pinData: any = Object.values(pinFiles)[0] || { latest: [], pins: {} };
+const pinIdOf = (url = '') => (url.match(/pin\/(?:[^/]*--)?(\d+)/) || [])[1] || (/pin\.it\/|pinterest\./.test(url) ? (() => { let h = 0; for (const c of url.split('?')[0]) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 'u' + h.toString(36); })() : '');
+export const getMoodboard = async () => {
+  const m: any = moodJson || {};
+  const hidden = new Set(m.hidden || []);
+  const used = new Set<string>();
+  const mine = (m.items || []).map((it: any) => {
+    if (it.type === 'pin') {
+      const id = pinIdOf(it.url); const p = pinData.pins?.[id];
+      if (!p || hidden.has(id)) return null;
+      used.add(id);
+      return { src: p.src, href: it.url, caption: it.caption || '', alt: p.alt || 'Pin', ratio: ratioOf(p.src) };
+    }
+    return it.image ? { src: img(it.image), href: it.link || '', caption: it.caption || '', alt: it.caption || 'Moodboard photo', ratio: ratioOf(img(it.image) || '') } : null;
+  }).filter(Boolean);
+  const feed = m.pinterestAuto === false ? [] : (pinData.latest || []).filter((id: string) => !hidden.has(id) && !used.has(id) && pinData.pins?.[id])
+    .map((id: string) => ({ src: pinData.pins[id].src, href: pinData.pins[id].href, caption: '', alt: pinData.pins[id].alt || 'Pin', ratio: ratioOf(pinData.pins[id].src) }));
+  // one of yours, then two pins, and so on
+  const out: any[] = []; let a = 0, b = 0;
+  while (a < mine.length || b < feed.length) {
+    if (a < mine.length) out.push(mine[a++]);
+    for (let k = 0; k < 2 && b < feed.length; k++) out.push(feed[b++]);
+  }
+  return out;
+};
 export const getMaps = async () => (mapsJson as any[]).filter((c) => c && c.slug);
 export const getMap = async (slug: string) => (mapsJson as any[]).find((c) => c.slug === slug);
 // in the order set in the panel (new posts go on top)
-export const getShopPosts = async (limit = 1000) => [...(shopJson as any[])].slice(0, limit);
+const slugify = (t = '') => t.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+const shopAll = (() => {
+  const seen = new Set<string>();
+  return (shopJson as any[]).map((p) => {
+    let base = slugify(p.slug || p.caption || '') || String(p.id || 'look').toLowerCase(), s = base, n = 2;
+    while (seen.has(s)) s = `${base}-${n++}`;
+    seen.add(s);
+    return { ...p, slug: s };
+  });
+})();
+export const getShopPosts = async (limit = 1000) => shopAll.slice(0, limit);
+export const getShopPost = async (slug: string) => shopAll.find((p) => p.slug === slug);
 
 // What scripts/instagram.mjs saved at build time (empty without INSTAGRAM_TOKEN).
 const igFiles = import.meta.glob('../data/instagram.json', { eager: true, import: 'default' });

@@ -5,7 +5,7 @@
   'use strict';
   const CONTENT = 'web/src/content/';
   const UPLOADS = 'web/public/uploads/';
-  const FILES = ['settings', 'posts', 'projects', 'shop', 'maps', 'favorites'];
+  const FILES = ['settings', 'posts', 'projects', 'shop', 'maps', 'favorites', 'moodboard'];
   const KEY = 'tuvana-admin';
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -45,7 +45,7 @@
       try {
         const r = await gh(`/contents/${CONTENT}${f}.json?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`);
         txt = r.content ? b64ToText(r.content) : await (await fetch(r.download_url, { cache: 'no-store' })).text();
-      } catch (e) { if (f !== 'maps' && f !== 'favorites') throw e; }
+      } catch (e) { if (!['maps', 'favorites', 'moodboard'].includes(f)) throw e; }
       data[f] = JSON.parse(txt);
       orig[f] = ser(data[f]);
     }
@@ -113,7 +113,7 @@
         tree.push({ path: `${CONTENT}${f}.json`, mode: '100644', type: 'blob', sha: blob.sha });
       }
       const newTree = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base.tree.sha, tree }) });
-      const names = { settings: 'ayarlar', posts: 'journal', projects: 'portfolyo', shop: 'shop', maps: 'city maps', favorites: 'things I love' };
+      const names = { settings: 'ayarlar', posts: 'journal', projects: 'portfolyo', shop: 'shop', maps: 'city maps', favorites: 'things I love', moodboard: 'moodboard' };
       const msg = `Panel: ${[...files.map((f) => names[f]), uploads.length ? `${uploads.length} dosya` : ''].filter(Boolean).join(', ')} güncellendi`;
       const commit = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message: msg, tree: newTree.sha, parents: [ref.object.sha] }) });
       await gh(`/git/refs/heads/${cfg.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
@@ -373,13 +373,13 @@
 
   const TABS = [
     ['settings', 'Hakkımda'], ['links', 'Menü & linkler'], ['texts', 'Metinler'], ['sections', 'Bölümler'],
-    ['journal', 'Journal'], ['portfolio', 'Portfolyo'], ['shop', 'Shop the post'], ['instagram', 'Instagram'], ['maps', 'City maps'], ['favorites', 'Things I love'],
+    ['journal', 'Journal'], ['portfolio', 'Portfolyo'], ['shop', 'Shop the post'], ['instagram', 'Instagram'], ['maps', 'City maps'], ['favorites', 'Things I love'], ['moodboard', 'Moodboard'],
   ];
 
   function render() {
     $('#topActions').hidden = false;
     const tabs = `<div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>`;
-    const body = { settings: vSettings, links: vLinks, texts: vTexts, sections: vSections, journal: vJournal, portfolio: vPortfolio, shop: vShop, instagram: vInstagram, maps: vMaps, favorites: vFavs }[tab]();
+    const body = { settings: vSettings, links: vLinks, texts: vTexts, sections: vSections, journal: vJournal, portfolio: vPortfolio, shop: vShop, instagram: vInstagram, maps: vMaps, favorites: vFavs, moodboard: vMood }[tab]();
     app.innerHTML = tabs + body;
     afterRender();
     refreshPublish();
@@ -435,9 +435,10 @@
     ['Find me ve Currently', [['findMe', 'Find me el yazısı başlık'], ['currentlyTitle', 'Currently kart başlığı']]],
     ['Journal', [['journalScript', 'El yazısı başlık'], ['journalTitle', 'Ana sayfa başlığı'], ['journalAll', 'Tüm yazılar linki'], ['journalPageTitle', 'Journal sayfası başlığı'], ['journalBack', 'Yazıdan geri dönüş linki'], ['cardIssue', 'Kart: ISSUE'], ['cardTitle', 'Kart: Title'], ['cardTopic', 'Kart: Topic'], ['cardDate', 'Kart: Date'], ['cardRead', 'Kart: Read'], ['prevIssue', 'Yazı sonu: önceki'], ['nextIssue', 'Yazı sonu: sonraki'], ['relatedScript', 'Önerilenler el yazısı'], ['relatedTitle', 'Önerilenler başlığı']]],
     ['City maps', [['mapsTitle', 'Sekme/sayfa adı'], ['mapsScript', 'El yazısı başlık'], ['mapsPageTitle', 'Sayfa başlığı'], ['mapsIntro', 'Sayfa kısa yazısı'], ['mapsPlaces', '“places” kelimesi'], ['mapsBeen', '“been there” yazısı'], ['mapsAll', 'Filtre: All'], ['mapsBeenChip', 'Filtre: Been there'], ['mapsLocal', 'Rozet: local pick'], ['mapsBack', 'Geri dönüş linki']]],
+    ['Moodboard', [['moodTitle', 'Sekme adı'], ['moodScript', 'El yazısı başlık'], ['moodPageTitle', 'Sayfa başlığı'], ['moodIntro', 'Kısa yazı'], ['moodSoft', 'Kolajdaki etiket: italik kelime (ikisini de silersen etiket kalkar)'], ['moodBold', 'Kolajdaki etiket: kalın kelime'], ['moodEmpty', 'Boşken yazı']]],
     ['Things I love', [['favTitle', 'Sekme/sayfa adı'], ['favScript', 'El yazısı başlık'], ['favPageTitle', 'Sayfa başlığı'], ['favIntro', 'Sayfa kısa yazısı'], ['favAll', 'Filtre: All'], ['favShop', 'Shop butonu'], ['favEmpty', 'Liste boşken yazı']]],
     ['Portfolyo', [['portfolioScript', 'El yazısı başlık (silersen gizlenir)'], ['portfolioTitle', 'Sayfa başlığı'], ['portfolioIntro', 'Kısa yazı'], ['labelStyle', 'Kart: Style'], ['labelSample', 'Kart: Sample #'], ['labelYear', 'Kart: Date']]],
-    ['Shop the post', [['shopTitle', 'Ana sayfa başlığı'], ['shopHomeButton', 'Ana sayfa butonu'], ['shopKicker', 'Shop sayfası üst satır'], ['shopPageTitle', 'Shop sayfası başlığı'], ['shopButton', 'Buton'], ['shopNote', 'Alt not']]],
+    ['Shop the post', [['shopPrev', 'Gönderi sayfası: önceki'], ['shopNext', 'Gönderi sayfası: sonraki'], ['shopBack', 'Gönderi sayfası: tümüne dön'], ['shopTitle', 'Ana sayfa başlığı'], ['shopHomeButton', 'Ana sayfa butonu'], ['shopKicker', 'Shop sayfası üst satır'], ['shopPageTitle', 'Shop sayfası başlığı'], ['shopButton', 'Buton'], ['shopNote', 'Alt not']]],
     ['Instagram', [['instagramButton', 'Takip butonu']]],
     ['Contact', [['contactScript', 'El yazısı başlık'], ['contactTitle', 'Başlık'], ['labelEmail', 'Form: Email'], ['labelSubject', 'Form: Subject'], ['labelMessage', 'Form: Message'], ['contactSend', 'Gönder butonu'], ['contactNoEmail', 'E-posta yoksa çıkan not'], ['contactOpening', 'Gönderince çıkan not']]],
     ['Footer', [['footerLabel', 'Etiket alt satırı'], ['footerScript', 'El yazısı satır'], ['footerCopy', 'Telif satırı']]],
@@ -562,6 +563,52 @@
     pending[src] = { b64, url: URL.createObjectURL(file) };
     return src;
   }
+
+  /* --- moodboard --- */
+  let pinSite = null;
+  function loadPins() {
+    if (pinSite) return pinSite;
+    pinSite = { loading: true, pins: {}, latest: [] };
+    fetch('/pins/index.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).then((j) => { pinSite = { pins: j.pins || {}, latest: j.latest || [] }; render(); }).catch(() => { pinSite = { pins: {}, latest: [] }; render(); });
+    return pinSite;
+  }
+  function vMood() {
+    const M = data.moodboard && !Array.isArray(data.moodboard) ? data.moodboard : (data.moodboard = { pinterestAuto: true, pinterestUser: '', pinterestCount: 24, items: [], hidden: [] });
+    M.items ||= []; M.hidden ||= [];
+    const ps = loadPins();
+    const hidden = new Set(M.hidden);
+    return `<div class="bar"><div><p class="script">collage</p><h1>Moodboard</h1></div></div>
+      <p class="muted">Sitede /moodboard/ adresinde. Menüye eklemek için <b>Menü &amp; linkler</b> sekmesinde adres olarak <b>/moodboard/</b> yaz.</p>
+      <div class="card" style="margin-top:16px">
+        <h2>Pinterest</h2>
+        <label style="display:flex;gap:8px;align-items:center;margin:8px 0 12px"><input type="checkbox" data-check="moodboard.pinterestAuto" ${M.pinterestAuto !== false ? 'checked' : ''}> En yeni pinlerim otomatik gelsin</label>
+        <div class="grid2">${field('Pinterest kullanıcı adı', 'moodboard.pinterestUser', { hint: `Boşsa: ${data.settings.pinterest || ''}` })}${field('Sayfada en fazla kaç pin', 'moodboard.pinterestCount', { type: 'number', hint: 'En yeni pinlerinden bu kadarı görünür (en fazla 60). Senin eklediklerin buna dahil değil.' })}</div>
+        <p class="hint">Pinler her yayında ve her gece GitHub tarafından Pinterest'ten alınır. Görünmesini istemediğin pine dokun, gizlenir.</p>
+        ${ps.loading ? '<p class="hint">Pinler yükleniyor…</p>' : (ps.latest.length ? `<div class="ig-grid" style="margin-top:12px">${ps.latest.map((id) => `
+          <label class="photo" style="cursor:pointer"><span class="photo-frame" style="transform:none;${hidden.has(id) ? 'opacity:.3' : ''}"><img src="${esc(ps.pins[id]?.src || '')}" alt=""></span>
+          <span><input type="checkbox" data-pinhide="${esc(id)}" ${hidden.has(id) ? '' : 'checked'}> Göster</span></label>`).join('')}</div>` : '<p class="hint">Henüz pin yok. Yayınla\'ya bastıktan 1–2 dakika sonra burada görünür.</p>')}
+      </div>
+      <div class="card">
+        <h2>Senin eklediklerin</h2>
+        <p class="hint">Fotoğraf yükle ya da tek bir pinin linkini yapıştır. Bunlar kolajda Pinterest pinlerinin arasına yerleşir.</p>
+        <div class="photo-actions" style="margin:10px 0 16px">
+          <span class="btn small file-btn">Fotoğraf yükle<input type="file" accept="image/*" multiple data-moodadd></span>
+          <button class="btn small" data-ladd="moodboard.items" data-blank='{"type":"pin","url":"","caption":""}'>+ Pin linki ekle</button>
+        </div>
+        <div class="list">${M.items.map((it, n) => `
+          <div class="item"><div class="item-head" style="gap:10px">
+            ${it.type === 'photo' ? `<img src="${esc(imgUrl(it.image))}" alt="" style="width:64px;height:64px;object-fit:cover">` : `<span class="ph" style="width:64px;height:64px;display:block">${ps.pins?.[pinKey(it.url)] ? `<img src="${esc(ps.pins[pinKey(it.url)].src)}" alt="" style="width:64px;height:64px;object-fit:cover">` : ''}</span>`}
+            <span style="flex:1"></span>
+            <button class="btn small" data-lmove="moodboard.items:${n}:-1" ${n === 0 ? 'disabled' : ''} aria-label="Yukarı">↑</button>
+            <button class="btn small" data-lmove="moodboard.items:${n}:1" ${n === M.items.length - 1 ? 'disabled' : ''} aria-label="Aşağı">↓</button>
+            <button class="btn small danger" data-ldel="moodboard.items:${n}">Sil</button></div>
+            <div class="grid2" style="margin-top:8px">
+              ${it.type === 'pin' ? field('Pin linki', `moodboard.items.${n}.url`, { type: 'url', hint: 'Pinterest\'te pin → Paylaş → Bağlantıyı kopyala' }) : field('Link (isteğe bağlı)', `moodboard.items.${n}.link`, { type: 'url' })}
+              ${field('Küçük yazı (isteğe bağlı)', `moodboard.items.${n}.caption`)}
+            </div></div>`).join('') || '<p class="muted">Henüz yok.</p>'}</div>
+      </div>`;
+  }
+  const pinKey = (url = '') => (url.match(/pin\/(?:[^/]*--)?(\d+)/) || [])[1] || (/pin\.it\/|pinterest\./.test(url) ? (() => { let h = 0; for (const c of url.split('?')[0]) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 'u' + h.toString(36); })() : '');
 
   /* --- things I love --- */
   function vFavs() {
@@ -710,7 +757,7 @@
   function vShop() {
     if (editing?.kind === 'shop') return vShopPost(editing.index);
     return `<div class="bar"><div><p class="script">shop the post</p><h1>Shop the post</h1></div><button class="btn primary" data-new="shop">+ Yeni gönderi</button></div>
-      <p class="muted">Sitede bu sırayla görünür; ↑ ↓ ile değiştir. Ana sayfada en üstteki 3 gönderinin fotoğrafı çıkar, ürünler ve etiketler butonla açılan /shop sayfasında.</p>
+      <p class="muted">Sitede bu sırayla görünür; ↑ ↓ ile değiştir. Her gönderinin kendi sayfası var: /shop/altyazı-adı/. Ana sayfada en üstteki 3 gönderinin fotoğrafı çıkar, ürünler ve etiketler butonla açılan /shop sayfasında.</p>
       <div class="list">${data.shop.map((p, i) => `
         <div class="row">${shopPics(p)[0]?.src ? `<img src="${esc(shopPics(p)[0].src)}" alt="" referrerpolicy="no-referrer">` : '<span class="ph"></span>'}
           <div class="row-main"><div class="row-title">${esc(p.caption || 'Altyazısız')}</div><div class="row-sub">${esc(p.date)} · ${p.items?.length || 0} ürün</div></div>
@@ -759,7 +806,7 @@
             ${cur.src ? `<img src="${esc(cur.src)}" alt="" draggable="false" referrerpolicy="no-referrer">` : '<span class="ph"></span>'}
             ${p.items.map((it, n) => ((+it.slide || 1) === pinSlide ? `<span class="pin${n === pinItem ? ' on' : ''}" style="left:calc(10px + (100% - 20px) * ${(+it.x || 50) / 100});top:calc(10px + (100% - 20px) * ${(+it.y || 50) / 100})">${n + 1}</span>` : '')).join('')}
           </div>
-          <div class="grid2" style="margin-top:16px">${field('Altyazı', P + 'caption')}${field('Tarih', P + 'date', { type: 'date', hint: 'Sıralama için kullanılır' })}</div>
+          <div class="grid2" style="margin-top:16px">${field('Altyazı', P + 'caption')}${field('Sayfa adresi', P + 'slug', { hint: `Boşsa altyazıdan: /shop/${esc(slugify(p.slug || p.caption || '') || p.id)}/` })}${field('Tarih', P + 'date', { type: 'date', hint: 'Sıralama için kullanılır' })}</div>
           <label class="row" style="cursor:pointer;margin-top:12px"><span class="row-main"><span class="row-title">Tarih sitede görünsün</span><br><span class="row-sub">Kapalıyken altyazının yanında tarih yazmaz</span></span>
             <input type="checkbox" data-check="${P}hideDate" data-invert ${p.hideDate ? '' : 'checked'} style="width:22px;height:22px"></label>
         </div>
@@ -869,6 +916,15 @@
     if (el.dataset.toggle) { data.settings.sections[el.dataset.toggle] = el.checked; render(); return; }
     if (el.dataset.video && el.files[0]) { const src = await readVideo(el.files[0]); if (src) { setPath(el.dataset.video, src); render(); } return; }
     if (el.dataset.photo && el.files[0]) { setPath(el.dataset.photo, await readImage(el.files[0])); render(); return; }
+    if (el.dataset.moodadd !== undefined && el.files.length) {
+      toast('Fotoğraflar hazırlanıyor…');
+      for (const f of [...el.files].slice(0, 30)) data.moodboard.items.unshift({ type: 'photo', image: await readImage(f, 1400), caption: '', link: '' });
+      render(); return;
+    }
+    if (el.dataset.pinhide) {
+      const id = el.dataset.pinhide, h = new Set(data.moodboard.hidden || []);
+      el.checked ? h.delete(id) : h.add(id); data.moodboard.hidden = [...h]; render(); return;
+    }
     if (el.dataset.igphotos && el.files.length) {
       const path = el.dataset.igphotos, list = [];
       toast('Fotoğraflar hazırlanıyor…');

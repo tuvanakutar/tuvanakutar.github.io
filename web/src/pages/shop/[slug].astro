@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import ShopPost from '../../components/ShopPost.astro';
+import { getShopPosts, getShopPost, getSettings, shopSlides } from '../../lib/content';
+export async function getStaticPaths() {
+  return (await getShopPosts()).map((p: any) => ({ params: { slug: p.slug } }));
+}
+const post: any = await getShopPost(Astro.params.slug!);
+const all: any[] = await getShopPosts();
+const at = all.findIndex((p) => p.slug === post.slug);
+const prev = at > 0 ? all[at - 1] : null, next = at < all.length - 1 ? all[at + 1] : null;
+const t: any = (await getSettings()).texts || {};
+const tx = (k: string, d: string) => (t[k] ?? d);
+const title = post.caption || tx('shopKicker', 'Shop the post');
+---
+<Base title={title} current="/shop/" image={shopSlides(post)[0] || undefined}>
+  <section class="sec" style="padding-top: 56px;" aria-labelledby="h">
+    <p class="kick">{t.shopKicker}</p>
+    <h1 id="h" class="h2" style="margin-bottom: 48px;">{title}</h1>
+    <ShopPost post={post} button={t.shopButton} />
+    {(prev || next) && (
+      <nav class="issue-nav" aria-label="Looks">
+        {prev ? <a class="issue-nav-link prev" href={`/shop/${prev.slug}/`}><span class="issue-nav-k">{tx('shopPrev', '← Previous look')}</span><span class="issue-nav-t">{prev.caption}</span></a> : <span></span>}
+        {next ? <a class="issue-nav-link next" href={`/shop/${next.slug}/`}><span class="issue-nav-k">{tx('shopNext', 'Next look →')}</span><span class="issue-nav-t">{next.caption}</span></a> : <span></span>}
+      </nav>
+    )}
+    <p style="margin-top: 40px;"><a class="lnk" href="/shop/">{tx('shopBack', '← All looks')}</a></p>
+  </section>
+</Base>

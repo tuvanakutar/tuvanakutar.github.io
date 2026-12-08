@@ -1,6 +1,6 @@
 ---
 import { fmtDate, shopSlides } from '../lib/content';
-const { post, button = 'Shop' } = Astro.props as { post: any; button?: string };
+const { post, button = 'Shop', link = false } = Astro.props as { post: any; button?: string; link?: boolean };
 const slides = shopSlides(post);
 const items = post.items || [];
 const many = slides.length > 1;
@@ -29,7 +29,7 @@ const caption = `${post.caption || ''}${post.date && !post.hideDate ? `${post.ca
         <button type="button" class="slide-btn" data-dir="1" aria-label="Next photo">→</button>
       </div>
     )}
-    {caption && <figcaption>{caption}</figcaption>}
+    {caption && <figcaption>{link ? <a href={`/shop/${post.slug}/`} class="shop-permalink">{caption}</a> : caption}</figcaption>}
   </figure>
   <ol aria-label="Items in this post">
     {items.map((it: any, i: number) => (

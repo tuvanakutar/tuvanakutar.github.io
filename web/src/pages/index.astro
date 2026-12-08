@@ -83,7 +83,7 @@ const order = [...(s.sectionOrder || []).filter((k: string) => ORDER.includes(k)
         {shop.map((p: any) => {
           const src = shopSlides(p)[0];
           return (
-            <a href="/shop/" class="tv-polaroid">
+            <a href={`/shop/${p.slug}/`} class="tv-polaroid">
               <span class="tv-tape tv-tape-top" aria-hidden="true"></span>
               {src ? <img class="ph-img" src={src} alt={p.caption || 'Outfit'} loading="lazy"> : <span class="ph" role="img" aria-label="Outfit"></span>}
               {p.caption && <figcaption>{p.caption}</figcaption>}

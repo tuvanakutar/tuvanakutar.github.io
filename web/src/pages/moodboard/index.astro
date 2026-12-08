@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getMoodboard, getSettings } from '../../lib/content';
+const items = await getMoodboard();
+const t: any = (await getSettings()).texts || {};
+const tx = (k: string, d: string) => (t[k] ?? d);
+const soft = tx('moodSoft', 'The'), bold = tx('moodBold', 'Moodboard');
+// collage: pictures keep their shape and are stacked into columns (each goes to the shortest column),
+// slightly overlapping each other; the last picture of each column stretches so the edges stay straight.
+const withTitle = [...items];
+const soft0 = t.moodSoft ?? 'The', bold0 = t.moodBold ?? 'Moodboard';
+if (soft0 || bold0) withTitle.splice(Math.min(3, withTitle.length), 0, { title: true, ratio: 3 });
+function columns(n: number) {
+  const cols = Array.from({ length: n }, () => ({ h: 0, list: [] as any[] }));
+  withTitle.forEach((it: any) => {
+    const c = cols.reduce((m, x) => (x.h < m.h ? x : m), cols[0]);
+    c.list.push(it); c.h += 1 / (it.ratio || 1);
+  });
+  return cols.map((c) => c.list);
+}
+const desk = columns(4), mob = columns(2);
+---
+<Base title={tx('moodTitle', 'Moodboard')} current="/moodboard/">
+  <section class="sec" style="padding-top: 56px;" aria-labelledby="h">
+    {tx('moodScript', "Tuvana's") && <p class="tv-issue" style="text-align: left; margin: 0 0 4px;">{tx('moodScript', "Tuvana's")}</p>}
+    <h1 id="h" class="h2">{tx('moodPageTitle', 'Moodboard.')}</h1>
+    {tx('moodIntro', '') && <p class="maps-intro">{tx('moodIntro', '')}</p>}
+    {items.length === 0 && <p class="maps-intro">{tx('moodEmpty', 'Coming soon.')}</p>}
+    {items.length > 0 && (
+      <>
+        <div class="collage collage-desk">{desk.map((col, ci) => <div class="collage-col" style={`z-index: ${ci % 2 ? 2 : 1};`}>{col.map((it: any, i: number) => it.title
+            ? <span class="collage-title" aria-hidden="true"><span class="tv-cutout" style="--tv-tilt: 0deg;">{soft && <span class="tv-cutout-soft">{soft}</span>}{bold && <span class="tv-cutout-bold">{bold}</span>}</span></span>
+            : (it.href
+              ? <a class="cut" href={it.href} target="_blank" rel="noopener" style={`z-index: ${(i * 3) % 4 + 1};`}><img src={it.src} alt={it.alt} loading="lazy">{it.caption && <span class="cut-cap">{it.caption}</span>}</a>
+              : <figure class="cut" style={`z-index: ${(i * 3) % 4 + 1};`}><img src={it.src} alt={it.alt} loading="lazy">{it.caption && <span class="cut-cap">{it.caption}</span>}</figure>))}</div>)}</div>
+        <div class="collage collage-mob">{mob.map((col, ci) => <div class="collage-col" style={`z-index: ${ci % 2 ? 2 : 1};`}>{col.map((it: any, i: number) => it.title
+            ? <span class="collage-title" aria-hidden="true"><span class="tv-cutout" style="--tv-tilt: 0deg;">{soft && <span class="tv-cutout-soft">{soft}</span>}{bold && <span class="tv-cutout-bold">{bold}</span>}</span></span>
+            : (it.href
+              ? <a class="cut" href={it.href} target="_blank" rel="noopener" style={`z-index: ${(i * 3) % 4 + 1};`}><img src={it.src} alt={it.alt} loading="lazy">{it.caption && <span class="cut-cap">{it.caption}</span>}</a>
+              : <figure class="cut" style={`z-index: ${(i * 3) % 4 + 1};`}><img src={it.src} alt={it.alt} loading="lazy">{it.caption && <span class="cut-cap">{it.caption}</span>}</figure>))}</div>)}</div>
+      </>
+    )}
+  </section>
+</Base>

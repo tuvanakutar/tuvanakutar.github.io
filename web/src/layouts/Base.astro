@@ -4,8 +4,8 @@ import '../styles/bundle.css';
 import '../styles/site.css';
 import { getSettings, lists, visible, linkAttrs } from '../lib/content';
 
-interface Props { title?: string; description?: string; current?: string }
-const { title, description, current = '' } = Astro.props;
+interface Props { title?: string; description?: string; current?: string; image?: string }
+const { title, description, current = '', image } = Astro.props;
 const s: any = await getSettings();
 const t = s.texts || {};
 const on = s.sections || {};
@@ -24,6 +24,7 @@ const foot = L.footer.filter((l) => visible(l, on));
   <meta name="description" content={desc}>
   <meta property="og:title" content={pageTitle}>
   <meta property="og:description" content={desc}>
+  {image && <meta property="og:image" content={new URL(image, Astro.site || Astro.url).href}>}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
