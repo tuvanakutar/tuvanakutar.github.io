@@ -88,12 +88,12 @@ export const getMoodboard = async () => {
       const id = pinIdOf(it.url); const p = pinData.pins?.[id];
       if (!p || hidden.has(id)) return null;
       used.add(id);
-      return { src: p.src, href: it.url, caption: it.caption || '', alt: p.alt || 'Pin', ratio: ratioOf(p.src) };
+      return { src: p.src, href: '', caption: it.caption || '', alt: p.alt || 'Pin', ratio: ratioOf(p.src) };
     }
     return it.image ? { src: img(it.image), href: it.link || '', caption: it.caption || '', alt: it.caption || 'Moodboard photo', ratio: ratioOf(img(it.image) || '') } : null;
   }).filter(Boolean);
   const feed = m.pinterestAuto === false ? [] : (pinData.latest || []).filter((id: string) => !hidden.has(id) && !used.has(id) && pinData.pins?.[id])
-    .map((id: string) => ({ src: pinData.pins[id].src, href: pinData.pins[id].href, caption: '', alt: pinData.pins[id].alt || 'Pin', ratio: ratioOf(pinData.pins[id].src) }));
+    .map((id: string) => ({ src: pinData.pins[id].src, href: '', caption: '', alt: pinData.pins[id].alt || 'Pin', ratio: ratioOf(pinData.pins[id].src) }));
   // one of yours, then two pins, and so on
   const out: any[] = []; let a = 0, b = 0;
   while (a < mine.length || b < feed.length) {
