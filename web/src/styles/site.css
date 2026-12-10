@@ -479,35 +479,68 @@ a.cut:hover { transform: translateY(-4px); z-index: 9 !important; box-shadow: 0 
 .series-name { font-family: var(--font-serif); font-size: 24px; letter-spacing: .14em; text-transform: uppercase; line-height: 1.1; }
 .series-count { font-family: var(--font-sans); font-size: 10.5px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #6b5560; }
 
-/* ---- Q&A: a little letter to write, answered notes below ---- */
-.ask { position: relative; max-width: 640px; margin: 44px 0 0; padding: 40px 40px 30px; background-color: #fffdf8; box-shadow: var(--shadow-paper); transform: rotate(-.6deg);
-  background-image: repeating-linear-gradient(transparent 0 37px, rgba(217,154,174,.28) 37px 38px); background-position: 0 92px; }
-.ask-dear { font-family: var(--font-hand); font-size: 30px; margin: 0 0 6px; }
-.ask textarea, .ask input { width: 100%; border: 0; background: transparent; font-family: var(--font-hand); font-size: 26px; line-height: 38px; color: var(--ink); outline: none; resize: vertical; padding: 0; }
-.ask textarea::placeholder, .ask input::placeholder { color: #c2a6b0; }
-.ask-row { display: flex; align-items: baseline; gap: 14px; margin-top: 10px; }
-.ask-name { flex: 1; display: flex; align-items: baseline; gap: 10px; }
-.ask-name span { font-family: var(--font-hand); font-size: 26px; }
-.ask-count { font-family: var(--font-sans); font-size: 11px; letter-spacing: .12em; color: #a88d97; }
+/* ---- Q&A: a plain pink correspondence card (linen stock, flat shadow) ---- */
+.ask { position: relative; max-width: 640px; margin: 56px 0 0; padding: 48px 54px 40px; background-color: #f5d3dd; background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.10) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(150,80,100,.025) 0 1px, transparent 1px 4px); box-shadow: 14px 14px 0 rgba(60,40,48,.12); transition: transform .5s; }
+.ask-card { position: relative; }
+.ask-dear { font-family: var(--font-hand); font-size: 32px; margin: 0 0 8px; color: #2b1820; }
+.ask textarea, .ask input { width: 100%; border: 0; background: transparent; font-family: var(--font-hand); font-size: 26px; line-height: 40px; color: #2b1820; outline: none; resize: none; padding: 0; }
+.ask textarea { min-height: 200px; }
+.ask textarea::placeholder, .ask input::placeholder { color: rgba(140,70,95,.45); }
+.ask-count { position: absolute; right: 0; top: 14px; font-family: var(--font-sans); font-size: 10px; letter-spacing: .18em; color: rgba(110,60,78,.5); }
+.ask-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-top: 22px; }
+.ask-name { display: flex; align-items: baseline; gap: 12px; flex: 1 1 220px; max-width: 320px; }
+.ask-name span { font-family: var(--font-hand); font-size: 28px; color: #2b1820; white-space: nowrap; }
 .ask-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.ask-actions { display: flex; align-items: center; gap: 18px; margin-top: 22px; flex-wrap: wrap; }
-.ask-status { margin: 0; font-family: var(--font-hand); font-size: 22px; color: var(--rose); }
-.ask.sent { animation: ask-sent .6s ease; }
-@keyframes ask-sent { 40% { transform: rotate(1deg) translateY(-6px); } }
+.ask-actions { display: flex; align-items: center; gap: 18px; margin-left: auto; }
+.ask-send { border: 0; border-bottom: 1px solid #2b1820; background: none; padding: 6px 0; cursor: pointer; font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; letter-spacing: .28em; text-transform: uppercase; color: #2b1820; }
+.ask-send:hover { color: #8c3f5c; border-color: #8c3f5c; } .ask-send:disabled { opacity: .45; cursor: default; }
+.ask-status { margin: 0; font-family: var(--font-hand); font-size: 23px; color: #8c3f5c; }
+.ask.sent { animation: ask-sent .8s ease; }
+@keyframes ask-sent { 45% { transform: translateY(-10px) rotate(-.6deg); } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.qas { max-width: 760px; }
-.qa { position: relative; margin: 0 0 34px; padding: 26px 30px 22px; background: #fff; box-shadow: var(--shadow-paper); }
-.qa.q1 { transform: rotate(-.8deg); } .qa.q2 { transform: rotate(.7deg); margin-left: 24px; } .qa.q3 { transform: rotate(-.3deg); }
-.qa-q { margin: 0; font-family: var(--font-serif); font-style: italic; font-size: 24px; line-height: 1.35; }
-.qa-from { margin: 6px 0 0; font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: #a88d97; }
-.qa-a { margin: 16px 0 0; padding-top: 14px; border-top: 1px dashed #ecc5d3; font-family: var(--font-hand); font-size: 28px; line-height: 1.25; color: var(--ink); }
-.qa-date { margin: 8px 0 0; font-family: var(--font-sans); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #c2a6b0; text-align: right; }
 @media (max-width: 700px) {
-  .ask { padding: 28px 20px 22px; background-position: 0 78px; }
-  .ask-dear { font-size: 26px; }
-  .ask textarea, .ask input, .ask-name span { font-size: 22px; }
-  .qa { padding: 20px 18px 16px; } .qa.q2 { margin-left: 10px; }
-  .qa-q { font-size: 20px; } .qa-a { font-size: 24px; }
+  .ask { margin-top: 40px; padding: 34px 24px 28px; box-shadow: 8px 8px 0 rgba(60,40,48,.12); }
+  .ask-dear { font-size: 27px; } .ask textarea { font-size: 23px; min-height: 170px; }
+  .ask-name { max-width: none; flex-basis: 100%; } .ask-name span { font-size: 24px; } .ask .ask-name input { font-size: 22px; }
+}
+
+/* envelope style (panel: Q&A → Görünüm): the card tucked into an open pink envelope */
+.ask.is-env { --env: #ecbccb; --env-in: #e2aabb; max-width: 620px; margin-top: 48px; padding: 110px 0 0; background: none; box-shadow: none; }
+.ask.is-env.sent { animation: none; }
+.ask.is-env .env-back { position: absolute; left: 0; right: 0; top: 200px; bottom: 0; background: var(--env-in); box-shadow: 0 18px 40px -18px rgba(120,60,80,.35); }
+.ask.is-env .env-flap { position: absolute; left: 0; right: 0; top: 0; height: 201px; background: var(--env); clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+.ask.is-env .env-flap::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.25), rgba(255,255,255,0)); }
+.ask.is-env .ask-card { position: relative; z-index: 2; margin: 0 30px; padding: 40px 40px 150px; background: #fffdf9; box-shadow: 0 2px 10px rgba(120,60,80,.12); transition: transform .7s cubic-bezier(.6,0,.3,1); }
+.ask.is-env .env-front { position: relative; z-index: 3; margin-top: -132px; height: 270px; background: var(--env); clip-path: polygon(0 0, 50% 46%, 100% 0, 100% 100%, 0 100%); filter: drop-shadow(0 -1px 0 rgba(150,80,100,.1)); }
+.ask.is-env .env-front::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - .5px), rgba(150,80,100,.14) 50%, transparent calc(50% + .5px)) left bottom / 50% 54% no-repeat, linear-gradient(to top left, transparent calc(50% - .5px), rgba(150,80,100,.14) 50%, transparent calc(50% + .5px)) right bottom / 50% 54% no-repeat; }
+.ask.is-env .env-bottom { position: absolute; left: 38px; right: 38px; bottom: 26px; display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.ask.is-env.sent .ask-card { transform: translateY(150px); }
+.ask.is-env .ask-count { right: 22px; top: 18px; }
+.ask.is-env .ask-bottom { margin-top: 0; }
+.ask.is-env .ask-name { border-bottom: 1px solid rgba(80,30,50,.35); }
+.ask.is-env textarea::placeholder { color: #c9aeb8; }
+@media (max-width: 700px) {
+  .ask.is-env { margin-top: 36px; padding: 70px 0 0; box-shadow: none; }
+  .ask.is-env .env-back { top: 150px; } .ask.is-env .env-flap { top: 0; height: 151px; }
+  .ask.is-env .ask-card { margin: 0 16px; padding: 30px 22px 140px; }
+  .ask.is-env .env-front { height: 250px; clip-path: polygon(0 0, 50% 38%, 100% 0, 100% 100%, 0 100%); }
+  .ask.is-env .env-bottom { left: 20px; right: 20px; bottom: 20px; }
+}
+
+
+.qas { max-width: 1000px; columns: 2 380px; column-gap: 44px; }
+.qas > .kick { column-span: all; }
+.qa { position: relative; break-inside: avoid; display: inline-block; width: 100%; margin: 0 0 44px; padding: 30px 32px 24px; background-color: #f8dee6; background-image: var(--linen); box-shadow: 10px 10px 0 rgba(60,40,48,.12); }
+.qa-q { margin: 0; font-family: var(--font-serif); font-style: italic; font-size: 22px; line-height: 1.45; color: #2b1820; }
+.qa-q::before { content: 'Q.'; display: block; margin-bottom: 10px; font-style: normal; font-size: 11.5px; font-family: var(--font-sans); font-weight: 500; letter-spacing: .28em; color: #2b1820; }
+.qa-from { margin: 8px 0 0; font-family: var(--font-sans); font-size: 10.5px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: rgba(110,60,78,.6); }
+.qa-a { position: relative; margin: 22px 0 0; padding: 18px 0 0; border-top: 1px solid rgba(110,60,78,.25); font-family: var(--font-hand); font-size: 30px; line-height: 1.25; color: #2b1820; }
+.qa-sig { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; }
+.qa-sig b { font-family: var(--font-hand); font-weight: 400; font-size: 22px; color: #8c3f5c; }
+.qa-date { margin: 0; font-family: var(--font-sans); font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: rgba(110,60,78,.55); }
+@media (max-width: 700px) {
+  .qa { padding: 26px 22px 20px; box-shadow: 7px 7px 0 rgba(60,40,48,.12); }
+  .qa-q { font-size: 19px; } .qa-a { font-size: 26px; }
 }
 @media (max-width: 600px) {
   .series-stack { transform: rotate(2.5deg) translate(4px, 3px); }

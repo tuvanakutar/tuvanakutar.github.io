@@ -374,13 +374,13 @@
 
   const TABS = [
     ['settings', 'Hakkımda'], ['links', 'Menü & linkler'], ['texts', 'Metinler'], ['sections', 'Bölümler'],
-    ['journal', 'Journal'], ['portfolio', 'Portfolyo'], ['shop', 'Shop the post'], ['instagram', 'Instagram'], ['maps', 'City maps'], ['favorites', 'Things I love'], ['moodboard', 'Moodboard'], ['qa', 'Q&A'],
+    ['journal', 'Journal'], ['portfolio', 'Portfolyo'], ['shop', 'Shop the post'], ['instagram', 'Instagram'], ['maps', 'City maps'], ['favorites', 'Things I love'], ['moodboard', 'Moodboard'], ['qa', 'Q&A'], ['stats', 'İstatistik'],
   ];
 
   function render() {
     $('#topActions').hidden = false;
     const tabs = `<div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>`;
-    const body = { settings: vSettings, links: vLinks, texts: vTexts, sections: vSections, journal: vJournal, portfolio: vPortfolio, shop: vShop, instagram: vInstagram, maps: vMaps, favorites: vFavs, moodboard: vMood, qa: vQA }[tab]();
+    const body = { settings: vSettings, links: vLinks, texts: vTexts, sections: vSections, journal: vJournal, portfolio: vPortfolio, shop: vShop, instagram: vInstagram, maps: vMaps, favorites: vFavs, moodboard: vMood, qa: vQA, stats: vStats }[tab]();
     app.innerHTML = tabs + body;
     afterRender();
     refreshPublish();
@@ -436,7 +436,7 @@
     ['Find me ve Currently', [['findMe', 'Find me el yazısı başlık'], ['currentlyTitle', 'Currently kart başlığı']]],
     ['Journal', [['journalScript', 'El yazısı başlık'], ['journalTitle', 'Ana sayfa başlığı'], ['journalAll', 'Tüm yazılar linki'], ['journalPageTitle', 'Journal sayfası başlığı'], ['journalBack', 'Yazıdan geri dönüş linki'], ['cardIssue', 'Kart: ISSUE'], ['cardTitle', 'Kart: Title'], ['cardTopic', 'Kart: Topic'], ['cardDate', 'Kart: Date'], ['cardRead', 'Kart: Read'], ['prevIssue', 'Yazı sonu: önceki'], ['nextIssue', 'Yazı sonu: sonraki'], ['relatedScript', 'Önerilenler el yazısı'], ['relatedTitle', 'Önerilenler başlığı']]],
     ['City maps', [['mapsTitle', 'Sekme/sayfa adı'], ['mapsScript', 'El yazısı başlık'], ['mapsPageTitle', 'Sayfa başlığı'], ['mapsIntro', 'Sayfa kısa yazısı'], ['mapsPlaces', '“places” kelimesi'], ['mapsBeen', '“been there” yazısı'], ['mapsAll', 'Filtre: All'], ['mapsBeenChip', 'Filtre: Been there'], ['mapsLocal', 'Rozet: local pick'], ['mapsBack', 'Geri dönüş linki']]],
-    ['Q&A', [['qaTitle', 'Sekme adı'], ['qaScript', 'El yazısı başlık'], ['qaPageTitle', 'Sayfa başlığı'], ['qaIntro', 'Kısa yazı'], ['qaDear', 'Mektup başı'], ['qaPlaceholder', 'Soru kutusundaki silik yazı'], ['qaNameLabel', 'İsim satırı başı'], ['qaNamePlaceholder', 'İsim kutusundaki silik yazı'], ['qaSend', 'Gönder butonu'], ['qaListTitle', 'Cevaplar başlığı']]],
+    ['Q&A', [['qaTitle', 'Sekme adı'], ['qaScript', 'El yazısı başlık'], ['qaPageTitle', 'Sayfa başlığı'], ['qaIntro', 'Kısa yazı'], ['qaDear', 'Mektup başı'], ['qaPlaceholder', 'Soru kutusundaki silik yazı'], ['qaNameLabel', 'İsim satırı başı'], ['qaNamePlaceholder', 'İsim kutusundaki silik yazı'], ['qaSend', 'Gönder butonu'], ['qaListTitle', 'Cevaplar başlığı'], ['qaSign', 'Cevap altı imza']]],
     ['Moodboard', [['moodTitle', 'Sekme adı'], ['moodScript', 'El yazısı başlık'], ['moodPageTitle', 'Sayfa başlığı'], ['moodIntro', 'Kısa yazı'], ['moodSoft', 'Kolajdaki etiket: italik kelime (ikisini de silersen etiket kalkar)'], ['moodBold', 'Kolajdaki etiket: kalın kelime'], ['moodEmpty', 'Boşken yazı']]],
     ['Things I love', [['favTitle', 'Sekme/sayfa adı'], ['favScript', 'El yazısı başlık'], ['favPageTitle', 'Sayfa başlığı'], ['favIntro', 'Sayfa kısa yazısı'], ['favAll', 'Filtre: All'], ['favShop', 'Shop butonu'], ['favEmpty', 'Liste boşken yazı']]],
     ['Portfolyo', [['portfolioSeriesScript', 'Seri sayfası el yazısı'], ['portfolioPieces', 'Seri kapağı: “pieces”'], ['portfolioBack', 'Seri sayfası: geri linki'], ['portfolioScript', 'El yazısı başlık (silersen gizlenir)'], ['portfolioTitle', 'Sayfa başlığı'], ['portfolioIntro', 'Kısa yazı'], ['labelStyle', 'Kart: Style'], ['labelSample', 'Kart: Sample #'], ['labelYear', 'Kart: Date']]],
@@ -612,6 +612,54 @@
   function qaAfterPublish() {
     for (const id of [...qaDone]) qaApi('/questions/' + id, { method: 'DELETE' }).then((r) => { if (r.ok) qaDone.delete(id); });
   }
+  /* --- statistics: Cloudflare Web Analytics, read through the Q&A worker (keeps the API token off the site) --- */
+  let stats = null; // { days, state, d, msg }
+  function loadStats(days, force) {
+    days = days || stats?.days || 7;
+    if (stats && stats.days === days && !force) return stats;
+    if (!data.settings.qaEndpoint || !cfg.qaKey) return (stats = { days, state: 'setup' });
+    stats = { days, state: 'loading' };
+    qaApi('/stats?days=' + days).then(async (r) => {
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 401) throw new Error('Yönetici anahtarı yanlış (Q&A sekmesindeki).');
+      if (j.error === 'setup') return (stats = { days, state: 'cfsetup' });
+      if (!r.ok) throw new Error(j.error ? 'Cloudflare: ' + j.error : 'İstatistiklere ulaşılamadı (' + r.status + '). Worker kodunu güncelledin mi?');
+      stats = { days, state: 'ok', d: j };
+    }).catch((e) => { stats = { days, state: 'error', msg: e.message }; }).finally(render);
+    return stats;
+  }
+  function vStats() {
+    const st = loadStats();
+    const n = (x) => Number(x || 0).toLocaleString('tr-TR');
+    const head = `<div class="bar"><div><p class="script">who came by</p><h1>İstatistik</h1></div>
+      <div class="row-actions">${[1, 7, 30].map((d) => `<button class="btn small${st.days === d ? ' primary' : ''}" data-statdays="${d}">${d === 1 ? 'Bugün' : 'Son ' + d + ' gün'}</button>`).join('')}<button class="btn small" data-statreload>Yenile</button></div></div>`;
+    if (st.state === 'setup') return head + '<div class="card"><p class="hint">Önce Q&amp;A sekmesinde Worker adresini ve yönetici anahtarını gir.</p></div>';
+    if (st.state === 'cfsetup') return head + `<div class="card"><h2>Bir kerelik ayar</h2><p class="hint">Worker'a Cloudflare istatistiklerini okuma izni vermen gerekiyor:</p>
+      <ol class="hint" style="line-height:1.7"><li>Cloudflare → sağ üstte profil → <b>My Profile → API Tokens → Create Token → Create Custom Token</b></li>
+      <li>İsim: <b>panel istatistik</b>. Permissions: <b>Account → Account Analytics → Read</b>. Continue → Create Token, çıkan uzun yazıyı kopyala.</li>
+      <li>Worker (tuvana) → <b>Settings → Variables and Secrets → Add</b>: Type <b>Secret</b>, Name <b>CF_API_TOKEN</b>, Value: kopyaladığın token. Deploy.</li>
+      <li>Bir tane daha Add: Type <b>Text</b>, Name <b>ACCOUNT_ID</b>, Value: Cloudflare adres çubuğunda dash.cloudflare.com/ sonrasındaki uzun kod. Deploy.</li></ol></div>`;
+    if (st.state === 'loading') return head + '<div class="card"><p class="hint">Getiriliyor…</p></div>';
+    if (st.state === 'error') return head + `<div class="card"><p class="err">${esc(st.msg)}</p></div>`;
+    const d = st.d;
+    const list = (title, rows, fmt = (k) => k) => {
+      const max = Math.max(1, ...rows.map((r) => r.views));
+      return `<div class="card st-card"><h2>${title}</h2>${rows.length ? rows.map((r) => `<div class="st-row"><span class="st-bar" style="width:${(r.views / max) * 100}%"></span><span class="st-k">${esc(fmt(r.key) || '—')}</span><b>${n(r.views)}</b></div>`).join('') : '<p class="hint">Henüz veri yok.</p>'}</div>`;
+    };
+    const days = [];
+    for (let i = st.days - 1; i >= 0; i--) { const t = new Date(Date.now() - i * 864e5); days.push(t.toISOString().slice(0, 10)); }
+    const byDay = Object.fromEntries(d.daily.map((r) => [r.key, r]));
+    const dmax = Math.max(1, ...d.daily.map((r) => r.views));
+    const chart = st.days > 1 ? `<div class="card"><h2>Günlük</h2><div class="st-chart">${days.map((k) => { const r = byDay[k] || { views: 0, visits: 0 }; const dt = new Date(k + 'T12:00:00'); return `<div class="st-col" title="${dt.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}: ${n(r.visits)} ziyaret, ${n(r.views)} sayfa"><span style="height:${(r.views / dmax) * 100}%"><i style="height:${r.views ? (r.visits / r.views) * 100 : 0}%"></i></span><small>${st.days <= 7 ? dt.toLocaleDateString('tr-TR', { weekday: 'short' }) : (dt.getDate() % 5 === 1 ? dt.getDate() : '')}</small></div>`; }).join('')}</div>
+      <p class="hint"><span class="st-key st-key-v"></span> ziyaret &nbsp; <span class="st-key"></span> görüntülenen sayfa</p></div>` : '';
+    const dev = { desktop: 'Bilgisayar', mobile: 'Telefon', tablet: 'Tablet' };
+    return head + `<div class="st-tops"><div class="card st-big"><b>${n(d.total.visits)}</b><span>ziyaret</span></div><div class="card st-big"><b>${n(d.total.views)}</b><span>görüntülenen sayfa</span></div>
+      <div class="card st-big"><b>${d.total.visits ? (d.total.views / d.total.visits).toFixed(1).replace('.', ',') : '0'}</b><span>ziyaret başına sayfa</span></div></div>
+      ${chart}
+      <div class="st-grid">${list('En çok bakılan sayfalar', d.pages)}${list('Nereden gelmişler', d.refs.filter((r) => r.key), (k) => k.replace(/^www\./, ''))}
+      ${list('Ülkeler', d.countries)}${list('Cihaz', d.devices, (k) => dev[k] || k)}${list('Tarayıcı', d.browsers)}</div>
+      <p class="hint">Cloudflare Web Analytics'ten. Ziyaretçilerin kim olduğu görünmez, sadece sayılar. Son birkaç dakika gecikmeli gelebilir.</p>`;
+  }
   function vQA() {
     data.qa = Array.isArray(data.qa) ? data.qa : [];
     const box = loadInbox();
@@ -649,6 +697,7 @@
         <div class="grid2">
           ${field('Soru kutusunun adresi (Worker)', 'settings.qaEndpoint', { type: 'url', hint: 'örn. https://tuvana-qa.KULLANICI.workers.dev' })}
           <label class="field"><span>Yönetici anahtarı</span><input type="password" data-qakey value="${esc(cfg.qaKey || '')}" autocomplete="off"><small class="hint">Sadece bu cihazda saklanır, siteye yazılmaz.</small></label>
+          <label class="field"><span>Soru kartı görünümü</span><select data-bind="settings.qaStyle"><option value="card"${data.settings.qaStyle !== 'envelope' ? ' selected' : ''}>Pembe kart</option><option value="envelope"${data.settings.qaStyle === 'envelope' ? ' selected' : ''}>Zarfın içinde kart</option></select></label>
           ${field('Cloudflare Web Analytics token', 'settings.cfAnalyticsToken', { hint: 'İstatistikler için. Cloudflare → Web Analytics → Add a site → JS snippet içindeki "token".' })}
         </div>
       </div>`;
@@ -1045,6 +1094,8 @@
     if (d.popen !== undefined) { openPlace = openPlace === +d.popen ? -1 : +d.popen; const keep = [$('#psearch')?.value, $('#pfilter')?.value]; render(); if ($('#psearch')) { $('#psearch').value = keep[0] || ''; $('#pfilter').value = keep[1] || ''; filterPlaces(); } return; }
     if (d.padd !== undefined) { const c = data.maps[+d.padd]; c.places.unshift({ name: '', category: (c.categories[0] || {}).name || '', area: '', address: '', lat: '', lng: '', note: '', tip: '', local: false, been: false }); openPlace = 0; render(); return; }
     if (d.qareload !== undefined) { loadInbox(true); render(); return; }
+    if (d.statdays !== undefined) { loadStats(+d.statdays, true); render(); return; }
+    if (d.statreload !== undefined) { loadStats(stats?.days, true); render(); return; }
     if (d.qaanswer) {
       const q = inbox.items.find((x) => x.id === d.qaanswer), a = ($('#ans-' + d.qaanswer)?.value || '').trim();
       if (!a) { toast('Önce cevabını yaz.'); return; }

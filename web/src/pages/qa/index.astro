@@ -5,6 +5,7 @@ const s: any = await getSettings();
 const t: any = s.texts || {};
 const tx = (k: string, d: string) => (t[k] ?? d);
 const qas = await getQA();
+const env = s.qaStyle === 'envelope';
 const endpoint = String(s.qaEndpoint || '').replace(/\/$/, '');
 ---
 <Base title={tx('qaTitle', 'Q&A')} current="/qa/">
@@ -13,21 +14,26 @@ const endpoint = String(s.qaEndpoint || '').replace(/\/$/, '');
     <h1 id="h" class="h2">{tx('qaPageTitle', 'Ask me anything.')}</h1>
     {tx('qaIntro', '') && <p class="maps-intro">{tx('qaIntro', '')}</p>}
 
-    <form class="ask" id="ask" data-endpoint={endpoint} novalidate>
-      <span class="tv-tape tv-tape-top" aria-hidden="true"></span>
-      <p class="ask-dear">{tx('qaDear', 'Dear Tuvana,')}</p>
-      <label class="ask-field ask-q"><span class="sr-only">{tx('qaQuestionLabel', 'Your question')}</span>
-        <textarea name="question" maxlength="600" rows="5" required placeholder={tx('qaPlaceholder', 'write your question here…')}></textarea>
-      </label>
-      <div class="ask-row">
-        <label class="ask-field ask-name"><span>{tx('qaNameLabel', 'xo,')}</span><input name="name" maxlength="60" autocomplete="nickname" placeholder={tx('qaNamePlaceholder', 'your name (optional)')}></label>
+    <form class={env ? 'ask is-env' : 'ask'} id="ask" data-endpoint={endpoint} novalidate>
+      {env && <span class="env-back" aria-hidden="true"></span>}
+      {env && <span class="env-flap" aria-hidden="true"></span>}
+      <div class="ask-card">
+        <p class="ask-dear">{tx('qaDear', 'Dear Tuvana,')}</p>
+        <label class="ask-q"><span class="sr-only">{tx('qaQuestionLabel', 'Your question')}</span>
+          <textarea name="question" maxlength="600" rows="5" required placeholder={tx('qaPlaceholder', 'write your question here…')}></textarea>
+        </label>
         <span class="ask-count" aria-live="polite">0 / 600</span>
       </div>
-      <input type="text" name="website" tabindex="-1" autocomplete="off" class="ask-hp" aria-hidden="true">
-      <div class="ask-actions">
-        <button class="tv-btn tv-btn-stamp" type="submit">{tx('qaSend', 'Send')}</button>
-        <p class="ask-status" role="status"></p>
+      <div class={env ? 'env-front' : 'ask-foot'}>
+        <div class={env ? 'env-bottom ask-bottom' : 'ask-bottom'}>
+          <label class="ask-name"><span>{tx('qaNameLabel', 'xo,')}</span><input name="name" maxlength="60" autocomplete="nickname" placeholder={tx('qaNamePlaceholder', 'your name (optional)')}></label>
+          <div class="ask-actions">
+            <p class="ask-status" role="status"></p>
+            <button class="tv-btn tv-btn-stamp" type="submit">{tx('qaSend', 'Send')}</button>
+          </div>
+        </div>
       </div>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" class="ask-hp" aria-hidden="true">
     </form>
 
     {qas.length > 0 && (
@@ -38,7 +44,7 @@ const endpoint = String(s.qaEndpoint || '').replace(/\/$/, '');
             <p class="qa-q">{q.question}</p>
             {q.name && <p class="qa-from">— {q.name}</p>}
             <p class="qa-a">{q.answer}</p>
-            {q.date && <p class="qa-date">{fmtDate(q.date)}</p>}
+            <div class="qa-sig"><b>{tx('qaSign', 'xo, T')}</b>{q.date && <p class="qa-date">{fmtDate(q.date)}</p>}</div>
           </article>
         ))}
       </div>

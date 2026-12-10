@@ -111,3 +111,23 @@ h2 { font-size: 32px; }
 .been-toggle:has(input:focus-visible) { outline: 2px solid #a8395f; outline-offset: 2px; }
 .place-row.is-been { border-color: #e3a9bf; }
 .place-row[hidden] { display: none; }
+
+/* statistics tab */
+.st-tops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+.st-tops .card + .card { margin-top: 0; }
+.st-big { display: flex; flex-direction: column; gap: 2px; }
+.st-big b { font-family: var(--serif); font-size: 44px; font-weight: 500; line-height: 1; }
+.st-big span { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.st-chart { display: flex; align-items: flex-end; gap: 4px; height: 180px; margin: 14px 0 6px; }
+.st-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-width: 0; }
+.st-col > span { width: 100%; max-width: 46px; min-height: 2px; background: var(--powder); display: flex; align-items: flex-end; }
+.st-col > span i { display: block; width: 100%; background: var(--blush); }
+.st-col small { font-size: 10px; color: var(--muted); height: 12px; }
+.st-key { display: inline-block; width: 10px; height: 10px; background: var(--powder); vertical-align: middle; } .st-key-v { background: var(--blush); }
+.st-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin: 28px 0 14px; }
+.st-grid .card + .card { margin-top: 0; }
+.st-row { position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 8px; font-size: 14px; }
+.st-bar { position: absolute; left: 0; top: 2px; bottom: 2px; background: var(--paper); z-index: 0; }
+.st-k { position: relative; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-row b { position: relative; font-weight: 600; }
+@media (max-width: 700px) { .st-tops { grid-template-columns: 1fr 1fr 1fr; gap: 8px; } .st-big b { font-size: 28px; } .st-big span { font-size: 9.5px; } .st-chart { height: 130px; gap: 2px; } }
