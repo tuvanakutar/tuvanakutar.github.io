@@ -382,7 +382,7 @@
   function render() {
     $('#topActions').hidden = false;
     const tabs = `<div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>`;
-    const body = { settings: vSettings, links: vLinks, texts: vTexts, sections: vSections, journal: vJournal, portfolio: vPortfolio, shop: vShop, instagram: vInstagram, maps: vMaps, favorites: vFavs, moodboard: vMood, qa: vQA, stats: vStats }[tab]();
+    const body = { settings: vSettings, links: vLinks, texts: vTexts, sections: vSections, journal: vJournal, portfolio: vPortfolio, shop: vShop, instagram: vInstagram, maps: vMaps, favorites: vFavs, moodboard: vMood, qa: vQA, stats: () => vStats() + vVisitors() }[tab]();
     app.innerHTML = tabs + body;
     afterRender();
     refreshPublish();
@@ -628,9 +628,45 @@
       if (r.status === 401) throw new Error('Yönetici anahtarı yanlış (Q&A sekmesindeki).');
       if (j.error === 'setup') return (stats = { days, state: 'cfsetup' });
       if (!r.ok) throw new Error(j.error ? 'Cloudflare: ' + j.error : 'İstatistiklere ulaşılamadı (' + r.status + '). Worker kodunu güncelledin mi?');
+      if (!j.total || !j.daily) throw new Error('İstatistikler okunamadı. Worker kodunu son haline güncelledin mi?');
       stats = { days, state: 'ok', d: j };
     }).catch((e) => { stats = { days, state: 'error', msg: e.message }; }).finally(render);
     return stats;
+  }
+  /* --- visitor log (IP, city, first page), from the Q&A worker --- */
+  let visitors = null;
+  function loadVisitors(force) {
+    if (visitors && !force) return visitors;
+    if (!data.settings.qaEndpoint || !cfg.qaKey) return (visitors = { state: 'setup', items: [] });
+    visitors = { state: 'loading', items: [] };
+    qaApi('/visitors?limit=200').then(async (r) => {
+      if (r.status === 401) throw new Error('Yönetici anahtarı yanlış.');
+      if (!r.ok) throw new Error('Ziyaretçi listesine ulaşılamadı (' + r.status + '). Worker kodunu güncelledin mi?');
+      visitors = { state: 'ok', items: (await r.json()).items || [] };
+    }).catch((e) => { visitors = { state: 'error', items: [], msg: e.message }; }).finally(render);
+    return visitors;
+  }
+  function vVisitors() {
+    const on = !!data.settings.visitorLog;
+    let me = false; try { me = !!localStorage.getItem('tv-notrack'); } catch {}
+    const v = on ? loadVisitors() : { state: 'off', items: [] };
+    const when = (iso) => { try { return new Date(iso).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
+    const dev = { desktop: 'Bilgisayar', mobile: 'Telefon', tablet: 'Tablet' };
+    const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
+    return `<div class="card" style="margin-top:28px"><div class="bar" style="margin:0 0 10px"><h2 style="margin:0">Ziyaretçiler</h2>
+        ${on ? `<button class="btn small" data-visreload>Yenile</button>` : ''}</div>
+      <label class="row" style="cursor:pointer"><span class="row-main"><span class="row-title">Ziyaretçi kaydı</span><br><span class="row-sub">Her ziyaretin IP adresi, şehri, internet sağlayıcısı, cihazı, ilk açtığı sayfa ve nereden geldiği. 30 gün sonra kendiliğinden silinir.</span></span>
+        <span class="btn small ${on ? 'primary' : ''}" aria-hidden="true">${on ? 'AÇIK' : 'KAPALI'}</span>
+        <input type="checkbox" data-check="settings.visitorLog" ${on ? 'checked' : ''} style="width:22px;height:22px"></label>
+      <p class="hint" style="margin:10px 0 14px">Bu cihazdan girişlerin ${me ? '<b>sayılmıyor</b>' : 'sayılıyor'}. <button class="btn small quiet" data-notrack>${me ? 'Beni de say' : 'Beni sayma'}</button></p>
+      ${v.state === 'setup' ? '<p class="hint">Önce Q&amp;A sekmesinde Worker adresini ve yönetici anahtarını gir.</p>' : ''}
+      ${v.state === 'loading' ? '<p class="hint">Getiriliyor…</p>' : ''}
+      ${v.state === 'error' ? `<p class="err">${esc(v.msg)}</p>` : ''}
+      ${v.state === 'ok' && !v.items.length ? '<p class="hint">Henüz kayıt yok. Açtıktan sonra Yayınla\'ya bas; yeni ziyaretler buraya düşer.</p>' : ''}
+      ${v.state === 'ok' && v.items.length ? `<div class="vis-wrap"><table class="vis"><thead><tr><th>Zaman</th><th>IP</th><th>Yer</th><th>Sağlayıcı</th><th>Cihaz</th><th>Sayfa</th><th>Nereden</th></tr></thead><tbody>
+        ${v.items.map((x) => `<tr><td>${esc(when(x.at))}</td><td class="mono">${esc(x.ip)}</td><td>${esc([x.city, x.country].filter(Boolean).join(', '))}</td><td>${esc(x.isp)}</td><td>${esc((dev[x.device] || x.device) + ' · ' + x.browser)}</td><td>${esc(x.path)}</td><td>${esc(x.ref ? host(x.ref) : '—')}</td></tr>`).join('')}
+        </tbody></table></div>` : ''}
+    </div>`;
   }
   function vStats() {
     const st = loadStats();
@@ -1077,7 +1113,7 @@
     }
     if (el.dataset.check) {
       setPath(el.dataset.check, el.dataset.invert !== undefined ? !el.checked : el.checked);
-      if (/^qa\.\d+\.hidden$/.test(el.dataset.check)) { render(); return; }
+      if (/^qa\.\d+\.hidden$|^settings\.visitorLog$/.test(el.dataset.check)) { render(); return; }
       const row = el.closest('.place-row'); if (row && /\.been$/.test(el.dataset.check)) { row.classList.toggle('is-been', el.checked); row.dataset.pbeen = el.checked ? '1' : ''; }
       refreshPublish(); return;
     }
@@ -1123,6 +1159,8 @@
     if (d.padd !== undefined) { const c = data.maps[+d.padd]; c.places.unshift({ name: '', category: (c.categories[0] || {}).name || '', area: '', address: '', lat: '', lng: '', note: '', tip: '', local: false, been: false }); openPlace = 0; render(); return; }
     if (d.qareload !== undefined) { loadInbox(true); render(); return; }
     if (d.statdays !== undefined) { loadStats(+d.statdays, true); render(); return; }
+    if (d.visreload !== undefined) { loadVisitors(true); render(); return; }
+    if (d.notrack !== undefined) { try { localStorage.getItem('tv-notrack') ? localStorage.removeItem('tv-notrack') : localStorage.setItem('tv-notrack', '1'); } catch {} render(); return; }
     if (d.statreload !== undefined) { loadStats(stats?.days, true); render(); return; }
     if (d.qaanswer) {
       const q = inbox.items.find((x) => x.id === d.qaanswer), a = ($('#ans-' + d.qaanswer)?.value || '').trim();

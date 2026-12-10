@@ -53,6 +53,7 @@ const foot = L.footer.filter((l) => visible(l, on));
       <p class="own">{s.footerLine}</p>
     </footer>
   </main>
+  {s.visitorLog && s.qaEndpoint && <script is:inline set:html={`(function(){try{if(localStorage.getItem('tv-notrack')||sessionStorage.getItem('tv-v'))return;sessionStorage.setItem('tv-v','1');var d=JSON.stringify({path:location.pathname,ref:document.referrer&&document.referrer.indexOf(location.host)<0?document.referrer:''});navigator.sendBeacon?navigator.sendBeacon(${JSON.stringify(String(s.qaEndpoint).replace(/\/$/, '') + '/hit')},d):0;}catch(e){}})();`} />}
   {s.cfAnalyticsToken && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: s.cfAnalyticsToken })}></script>}
 </body>
 </html>
