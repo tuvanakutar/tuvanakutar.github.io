@@ -179,7 +179,7 @@
     "contact"
   ],
   "photoStyle": "polaroid",
-  "photoLayout": "receipt",
+  "photoLayout": "one",
   "receiptItems": [
     {
       "label": "Making a 2027 master plan",
