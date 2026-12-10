@@ -664,6 +664,25 @@
       ${list('Ülkeler', d.countries)}${list('Cihaz', d.devices, (k) => dev[k] || k)}${list('Tarayıcı', d.browsers)}</div>
       <p class="hint">Cloudflare Web Analytics'ten. Ziyaretçilerin kim olduğu görünmez, sadece sayılar. Son birkaç dakika gecikmeli gelebilir.</p>`;
   }
+  // extra pieces under an answer, in any order: more text, a photo, a link shown as a pink ribbon
+  function qaBlocks(n) {
+    const P = `qa.${n}.blocks`, arr = data.qa[n].blocks || [];
+    const name = { text: 'Yazı', image: 'Görsel', link: 'Link (kurdele)' };
+    return `<div class="qa-blocks">${arr.map((bl, k) => `
+      <div class="item" style="margin-top:10px;background:var(--white)"><div class="item-head"><b style="flex:1;font-size:12px;letter-spacing:.14em;text-transform:uppercase">${name[bl.type] || bl.type}</b>
+        <button class="btn small" data-lmove="${P}:${k}:-1" ${k === 0 ? 'disabled' : ''} aria-label="Yukarı">↑</button>
+        <button class="btn small" data-lmove="${P}:${k}:1" ${k === arr.length - 1 ? 'disabled' : ''} aria-label="Aşağı">↓</button>
+        <button class="btn small danger" data-ldel="${P}:${k}">Sil</button></div>
+        ${bl.type === 'text' ? field('Yazı', `${P}.${k}.text`, { type: 'textarea', rows: 3, wide: true }) : ''}
+        ${bl.type === 'image' ? `<div class="grid2">${photo('Görsel', `${P}.${k}.src`)}<div>${field('Alt yazı (isteğe bağlı)', `${P}.${k}.caption`)}${field('Tıklayınca gideceği link (isteğe bağlı)', `${P}.${k}.url`, { type: 'url' })}</div></div>` : ''}
+        ${bl.type === 'link' ? `<div class="grid2">${field('Kurdele yazısı', `${P}.${k}.label`, { hint: 'örn. Shop the lip combo' })}${field('Link', `${P}.${k}.url`, { type: 'url', hint: URL_HINT })}${field('Sağdaki küçük yazı (isteğe bağlı)', `${P}.${k}.text`, { hint: 'örn. Sephora' })}</div>` : ''}
+      </div>`).join('')}
+      <div class="photo-actions" style="margin-top:10px">
+        <button class="btn small" data-ladd="${P}" data-blank='{"type":"text","text":""}'>+ Yazı</button>
+        <button class="btn small" data-ladd="${P}" data-blank='{"type":"image","src":"","caption":"","url":""}'>+ Görsel</button>
+        <button class="btn small" data-ladd="${P}" data-blank='{"type":"link","label":"","url":"","text":""}'>+ Link (kurdele)</button>
+      </div></div>`;
+  }
   function vQA() {
     data.qa = Array.isArray(data.qa) ? data.qa : [];
     const box = loadInbox();
@@ -695,7 +714,8 @@
             <button class="btn small" data-lmove="qa:${n}:1" ${n === data.qa.length - 1 ? 'disabled' : ''} aria-label="Aşağı">↓</button>
             <label class="btn small${q.hidden ? '' : ' primary'}" style="cursor:pointer;display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-check="qa.${n}.hidden" data-invert ${q.hidden ? '' : 'checked'} style="width:16px;height:16px;margin:0">${q.hidden ? 'Gizli' : 'Yayında'}</label>
             <button class="btn small danger" data-ldel="qa:${n}">Sil</button></div>
-            <div class="grid2" style="margin-top:8px">${field('Soru', `qa.${n}.question`, { type: 'textarea', rows: 2 })}${field('Cevap', `qa.${n}.answer`, { type: 'textarea', rows: 2 })}${field('İsim', `qa.${n}.name`)}${field('Tarih', `qa.${n}.date`, { type: 'date' })}</div>
+            <div class="grid2" style="margin-top:8px">${field('Soru', `qa.${n}.question`, { type: 'textarea', rows: 2 })}${field('Cevap', `qa.${n}.answer`, { type: 'textarea', rows: 3, hint: 'Boş satır bırakırsan yeni paragraf olur' })}${field('İsim', `qa.${n}.name`)}${field('Tarih', `qa.${n}.date`, { type: 'date' })}</div>
+            ${qaBlocks(n)}
           </div>`).join('') || '<p class="muted">Henüz cevap yok.</p>'}</div>
       </div>
       <div class="card">

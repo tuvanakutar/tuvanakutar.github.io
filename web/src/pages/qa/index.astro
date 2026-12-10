@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import AskForm from '../../components/AskForm.astro';
-import { getQA, getSettings, fmtDate } from '../../lib/content';
+import { getQA, getSettings, fmtDate, img, linkAttrs } from '../../lib/content';
 const s: any = await getSettings();
 const t: any = s.texts || {};
 const tx = (k: string, d: string) => (t[k] ?? d);
@@ -26,7 +26,21 @@ const off = (s.sections || {}).qa === false;
           <article class={`qa q${(i % 3) + 1}`}>
             <p class="qa-q">{q.question}</p>
             {q.name && <p class="qa-from">— {q.name}</p>}
-            <p class="qa-a">{q.answer}</p>
+            <div class="qa-a">{String(q.answer).split(/\n\s*\n/).map((para: string) => <p>{para}</p>)}</div>
+            {(q.blocks || []).length > 0 && (
+              <div class="qa-more">
+                {q.blocks.map((bl: any) => (
+                  bl.type === 'text' && bl.text ? <div class="qa-more-text">{String(bl.text).split(/\n\s*\n/).map((para: string) => <p>{para}</p>)}</div>
+                  : bl.type === 'image' && bl.src ? (
+                    <figure class="qa-img">
+                      {bl.url ? <a {...linkAttrs(bl.url)}><img src={img(bl.src)} alt={bl.caption || ''} loading="lazy"></a> : <img src={img(bl.src)} alt={bl.caption || ''} loading="lazy">}
+                      {bl.caption && <figcaption>{bl.caption}</figcaption>}
+                    </figure>)
+                  : bl.type === 'link' && bl.url && bl.label ? <a {...linkAttrs(bl.url)} class="ribbon qa-ribbon"><span>{bl.label}</span>{bl.text ? <small>{bl.text}</small> : <small>→</small>}</a>
+                  : null
+                ))}
+              </div>
+            )}
             <div class="qa-sig"><b>{tx('qaSign', 'xo, T')}</b>{q.date && <p class="qa-date">{fmtDate(q.date)}</p>}</div>
           </article>
         ))}

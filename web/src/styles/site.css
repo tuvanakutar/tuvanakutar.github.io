@@ -556,6 +556,7 @@ a.cut:hover { transform: translateY(-4px); z-index: 9 !important; box-shadow: 0 
 .qa-q { margin: 0; font-family: var(--font-serif); font-style: italic; font-size: 22px; line-height: 1.45; color: #2b1820; }
 .qa-q::before { content: 'Q.'; display: block; margin-bottom: 10px; font-style: normal; font-size: 11.5px; font-family: var(--font-sans); font-weight: 500; letter-spacing: .28em; color: #2b1820; }
 .qa-from { margin: 8px 0 0; font-family: var(--font-sans); font-size: 10.5px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: rgba(110,60,78,.6); }
+.qa-a p { margin: 0; } .qa-a p + p { margin-top: 10px; }
 .qa-a { position: relative; margin: 22px 0 0; padding: 18px 0 0; border-top: 1px solid rgba(110,60,78,.25); font-family: var(--font-hand); font-size: 30px; line-height: 1.25; color: #2b1820; }
 .qa-sig { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; }
 .qa-sig b { font-family: var(--font-hand); font-weight: 400; font-size: 22px; color: #8c3f5c; }
@@ -573,3 +574,15 @@ a.cut:hover { transform: translateY(-4px); z-index: 9 !important; box-shadow: 0 
 .home-qa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 620px); gap: 56px; align-items: center; }
 .home-qa .ask.is-env { margin-top: 0; }
 @media (max-width: 900px) { .home-qa { grid-template-columns: 1fr; gap: 8px; } }
+
+/* Q&A answers: extra text, photos and ribbon links */
+.qa-more { display: grid; gap: 16px; margin-top: 18px; }
+.qa-more-text { font-family: var(--font-hand); font-size: 26px; line-height: 1.25; color: #2b1820; }
+.qa-more-text p { margin: 0; } .qa-more-text p + p { margin-top: 10px; }
+.qa-img { margin: 4px 0; padding: 10px 10px 12px; background: #fff; box-shadow: var(--shadow-paper); transform: rotate(-1deg); justify-self: start; max-width: 100%; }
+.qa-img:nth-of-type(even) { transform: rotate(1.2deg); }
+.qa-img img { display: block; max-width: 100%; max-height: 420px; width: auto; height: auto; }
+.qa-img figcaption { margin-top: 8px; font-family: var(--font-hand); font-size: 20px; text-align: center; color: #6e2c47; }
+.qa .ribbon.qa-ribbon { min-height: 54px; font-size: 21px; padding: 0 20px; transform: rotate(-1.2deg); }
+.qa .ribbon.qa-ribbon:nth-of-type(even) { transform: rotate(1deg); }
+.qa .ribbon.qa-ribbon:hover { transform: rotate(0) translateY(-2px); }
