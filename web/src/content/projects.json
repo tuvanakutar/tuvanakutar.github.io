@@ -21,11 +21,22 @@
   },
   {
     "id": "p1796889054484",
-    "title": "Truisms ",
-    "sample": "03",
+    "title": "Consumed ",
+    "sample": "01",
     "year": "2026",
     "note": "",
     "image": "/uploads/2026-12-facetune-25-10-2026-20-38-05-euok.jpg",
-    "link": ""
+    "link": "",
+    "series": "s1796892893281"
+  },
+  {
+    "id": "p1796892923729",
+    "title": "Consumed",
+    "sample": "02",
+    "year": "2026",
+    "note": "",
+    "image": "/uploads/2026-12-1d0a5d59-8c10-4295-bfac-5581befaccb1-rtzx.jpg",
+    "link": "",
+    "series": "s1796892893281"
   }
 ]
