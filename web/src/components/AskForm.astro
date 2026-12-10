@@ -4,9 +4,10 @@ const { s, env = false, fold = false, label = true } = Astro.props as { s: any; 
 const t: any = s.texts || {};
 const tx = (k: string, d: string) => (t[k] ?? d);
 const endpoint = String(s.qaEndpoint || '').replace(/\/$/, '');
+const handThanks = s.qaThanksStyle === 'hand';
 const cls = ['ask', env && 'is-env', env && !fold && 'open', fold && 'can-fold'].filter(Boolean).join(' ');
 ---
-<form class={cls} data-endpoint={endpoint} data-fold={fold ? '1' : undefined} novalidate>
+<form class={cls} data-endpoint={endpoint} data-thanks={handThanks ? 'hand' : 'label'} data-fold={fold ? '1' : undefined} novalidate>
   {env && <span class="env-back" aria-hidden="true"></span>}
   <div class="ask-card">
     {fold && <button type="button" class="ask-close" data-fold-close aria-label={tx('qaClose', 'Close')}>×</button>}
@@ -27,6 +28,7 @@ const cls = ['ask', env && 'is-env', env && !fold && 'open', fold && 'can-fold']
     {env && <p class="env-to" aria-live="polite">{tx('qaEnvTo', 'for Tuvana ♡')}</p>}
   </div>
   {env && <span class="env-flap" aria-hidden="true"></span>}
+  {env && !handThanks && <span class="env-open env-thanks tv-btn tv-btn-stamp" aria-hidden="true">{tx('qaThanks', 'Got it! Thank you ♡')}</span>}
   {fold && label && <button type="button" class="env-open tv-btn tv-btn-stamp" data-fold-open>{tx('qaOpen', 'Open me')}</button>}
   <input type="text" name="website" tabindex="-1" autocomplete="off" class="ask-hp" aria-hidden="true">
 </form>
@@ -54,9 +56,10 @@ const cls = ['ask', env && 'is-env', env && !fold && 'open', fold && 'can-fold']
             st.textContent = '';
             if (env) {
               // the letter goes into the envelope and it seals itself
-              close(); if (to) to.textContent = T.ok;
-              setTimeout(function () { f.reset(); cnt.textContent = '0 / 600'; b.disabled = false; }, 900);
-              if (!fold) setTimeout(function () { open(); }, 4200);
+              var hand = f.dataset.thanks === 'hand';
+              close(); f.classList.add('thanks'); st.textContent = T.ok; if (hand && to) to.textContent = T.ok;
+              setTimeout(function () { f.reset(); cnt.textContent = '0 / 600'; b.disabled = false; st.textContent = ''; }, 900);
+              setTimeout(function () { f.classList.remove('thanks'); if (to) to.textContent = toTxt; if (!fold) open(); }, 4500);
             } else {
               f.reset(); cnt.textContent = '0 / 600'; st.textContent = T.ok; f.classList.add('sent');
               setTimeout(function () { f.classList.remove('sent'); b.disabled = false; }, 4000);
