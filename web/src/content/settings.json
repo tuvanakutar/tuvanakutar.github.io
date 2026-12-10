@@ -248,5 +248,6 @@
   "qaEndpoint": "https://tuvana.tuvanapriv.workers.dev/",
   "cfAnalyticsToken": "3e73dad2208e4543abeff71556b951d8",
   "qaStyle": "envelope",
-  "qaThanksStyle": "label"
+  "qaThanksStyle": "label",
+  "visitorLog": true
 }
