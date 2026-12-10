@@ -243,5 +243,5 @@
       ]
     }
   ],
-  "qaEndpoint": "tuvana.tuvanapriv.workers.dev"
+  "qaEndpoint": "https://tuvana.tuvanapriv.workers.dev/"
 }
