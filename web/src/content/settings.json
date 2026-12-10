@@ -92,10 +92,10 @@
     "qaScript": "Talk to me baby"
   },
   "sections": {
-    "intro": true,
+    "intro": false,
     "introPhotos": true,
     "socials": true,
-    "currently": true,
+    "currently": false,
     "journal": true,
     "shop": true,
     "instagram": true,
