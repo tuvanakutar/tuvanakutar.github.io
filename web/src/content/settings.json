@@ -72,7 +72,7 @@
     "portfolioBold": "",
     "footerLabel": "",
     "footerScript": "",
-    "footerCopy": "",
+    "footerCopy": "♡ ",
     "labelStyle": "",
     "labelSample": "Sample #:",
     "labelYear": "Date:",
@@ -88,7 +88,8 @@
     "portfolioTitle": "Portfolio.",
     "favScript": "Little obsessions",
     "favPageTitle": "Things I love.",
-    "shopScript": "Get the look"
+    "shopScript": "Get the look",
+    "qaScript": "Talk to me baby"
   },
   "sections": {
     "intro": true,
