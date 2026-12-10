@@ -102,7 +102,7 @@ export const getMoodboard = async () => {
   }
   return out;
 };
-export const getQA = async () => (qaJson as any[]).filter((q) => q && q.question && q.answer);
+export const getQA = async () => (qaJson as any[]).filter((q) => q && q.question && q.answer && !q.hidden);
 export const getMaps = async () => (mapsJson as any[]).filter((c) => c && c.slug);
 export const getMap = async (slug: string) => (mapsJson as any[]).find((c) => c.slug === slug);
 // in the order set in the panel (new posts go on top)
@@ -163,6 +163,7 @@ export const linkAttrs = (u = '') => (isExternal(u) ? { href: u, target: '_blank
 /** Which section a menu/footer link points to, so turning the section off hides the link too. */
 function sectionOf(url = '') {
   if (/\/portfolio/.test(url)) return 'portfolio';
+  if (/^\/qa\/?$/.test(url)) return 'qa';
   const m = url.match(/#(\w+)/);
   return m ? m[1] : '';
 }

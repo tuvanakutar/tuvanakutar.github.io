@@ -59,8 +59,10 @@
 
   // Menu, footer, find me and currently are editable lists (older files get them filled in once).
   function initLists(st) {
-    const ORDER = ['intro', 'about', 'journal', 'shop', 'instagram', 'contact'];
-    st.sectionOrder = [...(st.sectionOrder || []).filter((k) => ORDER.includes(k)), ...ORDER.filter((k) => !(st.sectionOrder || []).includes(k))];
+    const ORDER = ['intro', 'about', 'journal', 'shop', 'instagram', 'qa', 'contact'];
+    st.sectionOrder = (st.sectionOrder || []).filter((k) => ORDER.includes(k));
+    // new sections go in their default place (before the ones that follow them)
+    ORDER.forEach((k, i) => { if (st.sectionOrder.includes(k)) return; const next = ORDER.slice(i + 1).find((x) => st.sectionOrder.includes(x)); next ? st.sectionOrder.splice(st.sectionOrder.indexOf(next), 0, k) : st.sectionOrder.push(k); });
     const t = st.texts || {};
     const ig = st.instagram ? `https://instagram.com/${st.instagram}` : '';
     st.navLinks ||= [
@@ -436,7 +438,7 @@
     ['Find me ve Currently', [['findMe', 'Find me el yazısı başlık'], ['currentlyTitle', 'Currently kart başlığı']]],
     ['Journal', [['journalScript', 'El yazısı başlık'], ['journalTitle', 'Ana sayfa başlığı'], ['journalAll', 'Tüm yazılar linki'], ['journalPageTitle', 'Journal sayfası başlığı'], ['journalBack', 'Yazıdan geri dönüş linki'], ['cardIssue', 'Kart: ISSUE'], ['cardTitle', 'Kart: Title'], ['cardTopic', 'Kart: Topic'], ['cardDate', 'Kart: Date'], ['cardRead', 'Kart: Read'], ['prevIssue', 'Yazı sonu: önceki'], ['nextIssue', 'Yazı sonu: sonraki'], ['relatedScript', 'Önerilenler el yazısı'], ['relatedTitle', 'Önerilenler başlığı']]],
     ['City maps', [['mapsTitle', 'Sekme/sayfa adı'], ['mapsScript', 'El yazısı başlık'], ['mapsPageTitle', 'Sayfa başlığı'], ['mapsIntro', 'Sayfa kısa yazısı'], ['mapsPlaces', '“places” kelimesi'], ['mapsBeen', '“been there” yazısı'], ['mapsAll', 'Filtre: All'], ['mapsBeenChip', 'Filtre: Been there'], ['mapsLocal', 'Rozet: local pick'], ['mapsBack', 'Geri dönüş linki']]],
-    ['Q&A', [['qaTitle', 'Sekme adı'], ['qaScript', 'El yazısı başlık'], ['qaPageTitle', 'Sayfa başlığı'], ['qaIntro', 'Kısa yazı'], ['qaDear', 'Mektup başı'], ['qaPlaceholder', 'Soru kutusundaki silik yazı'], ['qaNameLabel', 'İsim satırı başı'], ['qaNamePlaceholder', 'İsim kutusundaki silik yazı'], ['qaSend', 'Gönder butonu'], ['qaListTitle', 'Cevaplar başlığı'], ['qaSign', 'Cevap altı imza']]],
+    ['Q&A', [['qaTitle', 'Sekme adı'], ['qaScript', 'El yazısı başlık'], ['qaPageTitle', 'Sayfa başlığı'], ['qaIntro', 'Kısa yazı'], ['qaDear', 'Mektup başı'], ['qaPlaceholder', 'Soru kutusundaki silik yazı'], ['qaNameLabel', 'İsim satırı başı'], ['qaNamePlaceholder', 'İsim kutusundaki silik yazı'], ['qaSend', 'Gönder butonu'], ['qaListTitle', 'Cevaplar başlığı'], ['qaSign', 'Cevap altı imza'], ['qaEnvTo', 'Zarfın üstündeki yazı'], ['qaOpen', 'Zarfı açma butonu'], ['qaHomeIntro', 'Ana sayfa: kısa yazı'], ['qaHomeLink', 'Ana sayfa: cevaplar linki']]],
     ['Moodboard', [['moodTitle', 'Sekme adı'], ['moodScript', 'El yazısı başlık'], ['moodPageTitle', 'Sayfa başlığı'], ['moodIntro', 'Kısa yazı'], ['moodSoft', 'Kolajdaki etiket: italik kelime (ikisini de silersen etiket kalkar)'], ['moodBold', 'Kolajdaki etiket: kalın kelime'], ['moodEmpty', 'Boşken yazı']]],
     ['Things I love', [['favTitle', 'Sekme/sayfa adı'], ['favScript', 'El yazısı başlık'], ['favPageTitle', 'Sayfa başlığı'], ['favIntro', 'Sayfa kısa yazısı'], ['favAll', 'Filtre: All'], ['favShop', 'Shop butonu'], ['favEmpty', 'Liste boşken yazı']]],
     ['Portfolyo', [['portfolioSeriesScript', 'Seri sayfası el yazısı'], ['portfolioPieces', 'Seri kapağı: “pieces”'], ['portfolioBack', 'Seri sayfası: geri linki'], ['portfolioScript', 'El yazısı başlık (silersen gizlenir)'], ['portfolioTitle', 'Sayfa başlığı'], ['portfolioIntro', 'Kısa yazı'], ['labelStyle', 'Kart: Style'], ['labelSample', 'Kart: Sample #'], ['labelYear', 'Kart: Date']]],
@@ -451,7 +453,7 @@
         ${list.map(([k, l]) => field(l, 'settings.texts.' + k)).join('')}</div></div>`).join('')}`;
   }
 
-  const SECTION_NAMES = { intro: 'Giriş (Hello + polaroidler)', about: 'Find me + Currently', journal: 'Journal', shop: 'Shop the post', instagram: 'Instagram akışı', contact: 'Contact' };
+  const SECTION_NAMES = { intro: 'Giriş (Hello + polaroidler)', about: 'Find me + Currently', journal: 'Journal', shop: 'Shop the post', instagram: 'Instagram akışı', qa: 'Q&A zarfı', contact: 'Contact' };
   function vSections() {
     return `<p class="script">on · off</p><h1>Bölümler</h1>
       <p class="muted">Kapattığın bölüm sitede ve menüde görünmez; kalanlar boşluk bırakmadan yerleşir. İstediğin zaman geri açabilirsin.</p>
@@ -474,6 +476,8 @@
         ${toggle('Shop the post', 'shop', 'Ana sayfadaki gönderi ve menü linki')}
         ${toggle('Portfolyo', 'portfolio', 'Menüdeki Portfolio linki')}
         ${toggle('Instagram akışı', 'instagram', 'Polaroid ızgarası')}
+        ${toggle('Q&A', 'qa', 'Q&A sayfası, menü linki ve ana sayfadaki zarf (kapalıyken yayından kalkar)')}
+        ${toggle('Q&A zarfı ana sayfada', 'qaHome', 'Ana sayfada açılıp kapanan soru zarfı')}
         ${toggle('Contact', 'contact', 'İletişim formu ve menü linki')}
         ${toggle('Footer el yazısı satırı', 'footerScript', '“made by hand, by Tuvana”')}
       </div>`;
@@ -667,6 +671,7 @@
     const when = (iso) => { try { return new Date(iso).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
     return `<div class="bar"><div><p class="script">talk to me baby</p><h1>Q&amp;A</h1></div><button class="btn small" data-qareload>Yenile</button></div>
       <p class="muted">Sitede /qa/ adresinde. Menüye eklemek için <b>Menü &amp; linkler</b> sekmesinde adres olarak <b>/qa/</b> yaz.</p>
+      <div class="list" style="margin-top:16px">${toggle('Q&A yayında', 'qa', 'Kapatırsan Q&A sayfası, menü linki ve ana sayfadaki zarf siteden kalkar. Sorular ve cevaplar silinmez.')}${toggle('Ana sayfada zarf', 'qaHome', 'Ana sayfada açılıp kapanan soru zarfı (yeri: Bölümler sekmesindeki sıra)')}${data.settings.sections.qaHome !== false ? toggle('Zarf kapalı başlasın', 'qaHomeClosed', 'Kapalıysa zarf ana sayfada direkt açık durur, kart içinden çıkmış olur') + (data.settings.sections.qaHomeClosed !== false ? toggle('OPEN ME etiketi', 'qaOpenMe', 'Kapalı zarfın üstündeki etiket (kapatırsan zarfa dokununca yine açılır)') : '') : ''}</div>
       <div class="card" style="margin-top:16px">
         <h2>Gelen sorular ${waiting.length ? `(${waiting.length})` : ''}</h2>
         ${box.state === 'setup' ? '<p class="hint">Önce aşağıdan Cloudflare kutusunun adresini ve yönetici anahtarını gir.</p>' : ''}
@@ -685,9 +690,10 @@
       <div class="card">
         <h2>Sitede görünen cevaplar</h2>
         <div class="list">${data.qa.map((q, n) => `
-          <div class="item"><div class="item-head" style="gap:8px"><b style="flex:1">${esc((q.question || '').slice(0, 70))}${(q.question || '').length > 70 ? '…' : ''}</b>
+          <div class="item"${q.hidden ? ' style="opacity:.55"' : ''}><div class="item-head" style="gap:8px"><b style="flex:1">${esc((q.question || '').slice(0, 70))}${(q.question || '').length > 70 ? '…' : ''}</b>
             <button class="btn small" data-lmove="qa:${n}:-1" ${n === 0 ? 'disabled' : ''} aria-label="Yukarı">↑</button>
             <button class="btn small" data-lmove="qa:${n}:1" ${n === data.qa.length - 1 ? 'disabled' : ''} aria-label="Aşağı">↓</button>
+            <label class="btn small${q.hidden ? '' : ' primary'}" style="cursor:pointer;display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-check="qa.${n}.hidden" data-invert ${q.hidden ? '' : 'checked'} style="width:16px;height:16px;margin:0">${q.hidden ? 'Gizli' : 'Yayında'}</label>
             <button class="btn small danger" data-ldel="qa:${n}">Sil</button></div>
             <div class="grid2" style="margin-top:8px">${field('Soru', `qa.${n}.question`, { type: 'textarea', rows: 2 })}${field('Cevap', `qa.${n}.answer`, { type: 'textarea', rows: 2 })}${field('İsim', `qa.${n}.name`)}${field('Tarih', `qa.${n}.date`, { type: 'date' })}</div>
           </div>`).join('') || '<p class="muted">Henüz cevap yok.</p>'}</div>
@@ -1050,6 +1056,7 @@
     }
     if (el.dataset.check) {
       setPath(el.dataset.check, el.dataset.invert !== undefined ? !el.checked : el.checked);
+      if (/^qa\.\d+\.hidden$/.test(el.dataset.check)) { render(); return; }
       const row = el.closest('.place-row'); if (row && /\.been$/.test(el.dataset.check)) { row.classList.toggle('is-been', el.checked); row.dataset.pbeen = el.checked ? '1' : ''; }
       refreshPublish(); return;
     }

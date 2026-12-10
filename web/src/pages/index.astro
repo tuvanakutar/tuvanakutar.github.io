@@ -3,6 +3,7 @@ import IntroPhotos from '../components/IntroPhotos.astro';
 import Base from '../layouts/Base.astro';
 import ShopPost from '../components/ShopPost.astro';
 import IssueCard from '../components/IssueCard.astro';
+import AskForm from '../components/AskForm.astro';
 import { getSettings, getPosts, getShopPosts, getInstagram, img, lists, linkAttrs, shopSlides } from '../lib/content';
 
 const s: any = await getSettings();
@@ -17,7 +18,7 @@ const atelier = img(s.atelierPhoto);
 const L = lists(s);
 const showSocials = show('socials') && L.socials.length > 0;
 const showCurrently = show('currently') && L.currently.length > 0;
-const ORDER = ['intro', 'about', 'journal', 'shop', 'instagram', 'contact'];
+const ORDER = ['intro', 'about', 'journal', 'shop', 'instagram', 'qa', 'contact'];
 const order = [...(s.sectionOrder || []).filter((k: string) => ORDER.includes(k)), ...ORDER.filter((k) => !(s.sectionOrder || []).includes(k))];
 ---
 <Base>
@@ -104,6 +105,17 @@ const order = [...(s.sectionOrder || []).filter((k: string) => ORDER.includes(k)
           ? ig.map((p) => <a href={p.href} class="tv-polaroid" rel="noopener"><img src={p.src} alt={p.alt} loading="lazy"></a>)
           : [0, 1, 2, 3, 4, 5].map(() => <a href={`https://instagram.com/${s.instagram}`} class="tv-polaroid" rel="noopener"><span class="ph" role="img" aria-label="Instagram post"></span></a>)}
       </div>
+    </section>
+  )}
+      {key === 'qa' && show('qa') && show('qaHome') && (
+    <section id="qa" class="sec home-qa" aria-labelledby="qa-h">
+      <div class="home-qa-text">
+        {(t.qaScript ?? 'talk to me baby') && <p class="tv-issue" style="text-align: left; margin: 0 0 4px;">{t.qaScript ?? 'talk to me baby'}</p>}
+        <h2 id="qa-h" class="h2">{t.qaPageTitle ?? 'Ask me anything.'}</h2>
+        {(t.qaHomeIntro ?? '') && <p class="lede" style="margin: 16px 0 0; max-width: 340px;">{t.qaHomeIntro}</p>}
+        <a class="lnk" href="/qa/" style="display: inline-block; margin-top: 22px;">{t.qaHomeLink ?? 'Read the answers →'}</a>
+      </div>
+      <AskForm s={s} env fold={show('qaHomeClosed')} label={show('qaOpenMe')} />
     </section>
   )}
       {key === 'contact' && show('contact') && (

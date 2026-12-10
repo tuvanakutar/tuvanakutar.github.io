@@ -1,40 +1,23 @@
 ---
 import Base from '../../layouts/Base.astro';
+import AskForm from '../../components/AskForm.astro';
 import { getQA, getSettings, fmtDate } from '../../lib/content';
 const s: any = await getSettings();
 const t: any = s.texts || {};
 const tx = (k: string, d: string) => (t[k] ?? d);
 const qas = await getQA();
 const env = s.qaStyle === 'envelope';
-const endpoint = String(s.qaEndpoint || '').replace(/\/$/, '');
+const off = (s.sections || {}).qa === false;
 ---
 <Base title={tx('qaTitle', 'Q&A')} current="/qa/">
+  {off && <Fragment set:html={'<meta name="robots" content="noindex"><script>location.replace("/")</script>'} />}
+  {!off && (
   <section class="sec" style="padding-top: 56px;" aria-labelledby="h">
     {tx('qaScript', 'talk to me baby') && <p class="tv-issue" style="text-align: left; margin: 0 0 4px;">{tx('qaScript', 'talk to me baby')}</p>}
     <h1 id="h" class="h2">{tx('qaPageTitle', 'Ask me anything.')}</h1>
     {tx('qaIntro', '') && <p class="maps-intro">{tx('qaIntro', '')}</p>}
 
-    <form class={env ? 'ask is-env' : 'ask'} id="ask" data-endpoint={endpoint} novalidate>
-      {env && <span class="env-back" aria-hidden="true"></span>}
-      {env && <span class="env-flap" aria-hidden="true"></span>}
-      <div class="ask-card">
-        <p class="ask-dear">{tx('qaDear', 'Dear Tuvana,')}</p>
-        <label class="ask-q"><span class="sr-only">{tx('qaQuestionLabel', 'Your question')}</span>
-          <textarea name="question" maxlength="600" rows="5" required placeholder={tx('qaPlaceholder', 'write your question here…')}></textarea>
-        </label>
-        <span class="ask-count" aria-live="polite">0 / 600</span>
-      </div>
-      <div class={env ? 'env-front' : 'ask-foot'}>
-        <div class={env ? 'env-bottom ask-bottom' : 'ask-bottom'}>
-          <label class="ask-name"><span>{tx('qaNameLabel', 'xo,')}</span><input name="name" maxlength="60" autocomplete="nickname" placeholder={tx('qaNamePlaceholder', 'your name (optional)')}></label>
-          <div class="ask-actions">
-            <p class="ask-status" role="status"></p>
-            <button class="tv-btn tv-btn-stamp" type="submit">{tx('qaSend', 'Send')}</button>
-          </div>
-        </div>
-      </div>
-      <input type="text" name="website" tabindex="-1" autocomplete="off" class="ask-hp" aria-hidden="true">
-    </form>
+    <AskForm s={s} env={env} />
 
     {qas.length > 0 && (
       <div class="qas">
@@ -50,22 +33,6 @@ const endpoint = String(s.qaEndpoint || '').replace(/\/$/, '');
       </div>
     )}
   </section>
-  <script is:inline>
-    (function () {
-      var f = document.getElementById('ask'); if (!f) return;
-      var ep = f.dataset.endpoint, st = f.querySelector('.ask-status'), ta = f.querySelector('textarea'), cnt = f.querySelector('.ask-count');
-      var T = { empty: 'Please write your question first.', sending: 'Sending…', ok: 'Got it! Thank you ♡', slow: 'One question a minute, please ♡', err: 'Something went wrong, please try again.', off: 'Questions are closed for now.' };
-      ta.addEventListener('input', function () { cnt.textContent = ta.value.length + ' / 600'; });
-      f.addEventListener('submit', function (e) {
-        e.preventDefault();
-        if (!ep) { st.textContent = T.off; return; }
-        if (ta.value.trim().length < 3) { st.textContent = T.empty; ta.focus(); return; }
-        var b = f.querySelector('button'); b.disabled = true; st.textContent = T.sending;
-        fetch(ep + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: ta.value, name: f.name.value, website: f.website.value }) })
-          .then(function (r) { if (r.status === 429) throw new Error('slow'); if (!r.ok) throw new Error('err'); })
-          .then(function () { f.reset(); cnt.textContent = '0 / 600'; st.textContent = T.ok; f.classList.add('sent'); setTimeout(function () { f.classList.remove('sent'); b.disabled = false; }, 4000); })
-          .catch(function (x) { st.textContent = x.message === 'slow' ? T.slow : T.err; b.disabled = false; });
-      });
-    })();
-  </script>
+  )}
+
 </Base>
