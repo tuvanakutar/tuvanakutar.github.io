@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import VideoScript from '../../components/VideoScript.astro';
+import { getProjects, getSeries, getSettings, img } from '../../lib/content';
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return (await getSeries()).filter((s: any) => projects.some((p: any) => p.series === s.id)).map((s: any) => ({ params: { series: s.slug } }));
+}
+const all = await getSeries();
+const sr: any = all.find((s: any) => s.slug === Astro.params.series);
+const pieces = (await getProjects()).filter((p: any) => p.series === sr.id);
+const t: any = (await getSettings()).texts || {};
+const tx = (k: string, d: string) => (t[k] ?? d);
+---
+<Base title={`${sr.name} · ${t.navPortfolio || 'Portfolio'}`} current="/portfolio/" image={img(sr.cover) || img(pieces[0]?.image) || undefined}>
+  <section class="sec" style="padding-top: 56px;" aria-labelledby="h">
+    {tx('portfolioSeriesScript', 'the series') && <p class="tv-issue" style="text-align: left; margin: 0 0 4px;">{tx('portfolioSeriesScript', 'the series')}</p>}
+    <h1 id="h" class="h2">{sr.name}.</h1>
+    {sr.intro && <p class="maps-intro">{sr.intro}</p>}
+    <div class="cards" style="margin-top: 40px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));">
+      {pieces.map((p: any, i: number) => <ProjectCard p={p} i={i} t={t} />)}
+    </div>
+    <p style="margin-top: 56px;"><a class="lnk" href="/portfolio/">{tx('portfolioBack', '← All work')}</a></p>
+  </section>
+  <VideoScript />
+</Base>

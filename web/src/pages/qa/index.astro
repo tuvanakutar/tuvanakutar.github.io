@@ -1,0 +1,65 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getQA, getSettings, fmtDate } from '../../lib/content';
+const s: any = await getSettings();
+const t: any = s.texts || {};
+const tx = (k: string, d: string) => (t[k] ?? d);
+const qas = await getQA();
+const endpoint = String(s.qaEndpoint || '').replace(/\/$/, '');
+---
+<Base title={tx('qaTitle', 'Q&A')} current="/qa/">
+  <section class="sec" style="padding-top: 56px;" aria-labelledby="h">
+    {tx('qaScript', 'talk to me baby') && <p class="tv-issue" style="text-align: left; margin: 0 0 4px;">{tx('qaScript', 'talk to me baby')}</p>}
+    <h1 id="h" class="h2">{tx('qaPageTitle', 'Ask me anything.')}</h1>
+    {tx('qaIntro', '') && <p class="maps-intro">{tx('qaIntro', '')}</p>}
+
+    <form class="ask" id="ask" data-endpoint={endpoint} novalidate>
+      <span class="tv-tape tv-tape-top" aria-hidden="true"></span>
+      <p class="ask-dear">{tx('qaDear', 'Dear Tuvana,')}</p>
+      <label class="ask-field ask-q"><span class="sr-only">{tx('qaQuestionLabel', 'Your question')}</span>
+        <textarea name="question" maxlength="600" rows="5" required placeholder={tx('qaPlaceholder', 'write your question here…')}></textarea>
+      </label>
+      <div class="ask-row">
+        <label class="ask-field ask-name"><span>{tx('qaNameLabel', 'xo,')}</span><input name="name" maxlength="60" autocomplete="nickname" placeholder={tx('qaNamePlaceholder', 'your name (optional)')}></label>
+        <span class="ask-count" aria-live="polite">0 / 600</span>
+      </div>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" class="ask-hp" aria-hidden="true">
+      <div class="ask-actions">
+        <button class="tv-btn tv-btn-stamp" type="submit">{tx('qaSend', 'Send')}</button>
+        <p class="ask-status" role="status"></p>
+      </div>
+    </form>
+
+    {qas.length > 0 && (
+      <div class="qas">
+        <p class="kick" style="margin: 72px 0 24px;">{tx('qaListTitle', 'Answered')}</p>
+        {qas.map((q: any, i: number) => (
+          <article class={`qa q${(i % 3) + 1}`}>
+            <p class="qa-q">{q.question}</p>
+            {q.name && <p class="qa-from">— {q.name}</p>}
+            <p class="qa-a">{q.answer}</p>
+            {q.date && <p class="qa-date">{fmtDate(q.date)}</p>}
+          </article>
+        ))}
+      </div>
+    )}
+  </section>
+  <script is:inline>
+    (function () {
+      var f = document.getElementById('ask'); if (!f) return;
+      var ep = f.dataset.endpoint, st = f.querySelector('.ask-status'), ta = f.querySelector('textarea'), cnt = f.querySelector('.ask-count');
+      var T = { empty: 'Please write your question first.', sending: 'Sending…', ok: 'Got it! Thank you ♡', slow: 'One question a minute, please ♡', err: 'Something went wrong, please try again.', off: 'Questions are closed for now.' };
+      ta.addEventListener('input', function () { cnt.textContent = ta.value.length + ' / 600'; });
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!ep) { st.textContent = T.off; return; }
+        if (ta.value.trim().length < 3) { st.textContent = T.empty; ta.focus(); return; }
+        var b = f.querySelector('button'); b.disabled = true; st.textContent = T.sending;
+        fetch(ep + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: ta.value, name: f.name.value, website: f.website.value }) })
+          .then(function (r) { if (r.status === 429) throw new Error('slow'); if (!r.ok) throw new Error('err'); })
+          .then(function () { f.reset(); cnt.textContent = '0 / 600'; st.textContent = T.ok; f.classList.add('sent'); setTimeout(function () { f.classList.remove('sent'); b.disabled = false; }, 4000); })
+          .catch(function (x) { st.textContent = x.message === 'slow' ? T.slow : T.err; b.disabled = false; });
+      });
+    })();
+  </script>
+</Base>

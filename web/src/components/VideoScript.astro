@@ -1,0 +1,16 @@
+<script is:inline>
+    document.querySelectorAll('[data-sound]').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var v = b.parentElement.querySelector('video'); if (!v) return;
+        document.querySelectorAll('.vid video').forEach(function (o) { if (o !== v) { o.muted = true; o.parentElement.querySelector('[data-sound]')?.classList.remove('on'); } });
+        v.muted = !v.muted; if (!v.muted) v.play();
+        b.classList.toggle('on', !v.muted); b.setAttribute('aria-label', v.muted ? 'Sound on' : 'Sound off');
+      });
+    });
+    // play only when on screen (saves phone battery/data)
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { var v = e.target; if (e.isIntersecting) v.play().catch(function () {}); else v.pause(); }); }, { threshold: 0.25 });
+      document.querySelectorAll('.vid video').forEach(function (v) { io.observe(v); });
+    }
+  </script>

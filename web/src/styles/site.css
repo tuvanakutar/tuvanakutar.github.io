@@ -466,3 +466,50 @@ a.cut:hover { transform: translateY(-4px); z-index: 9 !important; box-shadow: 0 
 
 .shop-permalink { color: inherit; text-decoration: none; border-bottom: 1.5px solid var(--rose); }
 .shop-permalink:hover { color: var(--rose); }
+
+/* portfolio series: a little stack of prints, the cover on top */
+.series-cover { position: relative; display: block; text-decoration: none; color: var(--ink); transform: rotate(var(--r, 0deg)); transition: transform .3s; padding: 0 0 0; }
+.series-cover:hover { transform: rotate(0deg) translateY(-4px); }
+.series-stack, .series-stack::before { position: absolute; inset: 0 0 64px; background: var(--paper-white); box-shadow: var(--shadow-paper); }
+.series-stack { transform: rotate(4deg) translate(10px, 4px); }
+.series-stack::before { content: ''; inset: 0; transform: rotate(-7deg) translate(-14px, 6px); }
+.series-photo { position: relative; z-index: 1; display: block; padding: 12px; background: var(--paper-white); box-shadow: var(--shadow-paper); }
+.series-photo img, .series-photo .ph { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.series-label { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 2px; margin: -26px auto 0; width: fit-content; max-width: 90%; padding: 10px 26px 9px; background-color: var(--powder); background-image: linear-gradient(115deg, rgba(255,255,255,0) 28%, rgba(255,255,255,.55) 47%, rgba(255,255,255,0) 66%); box-shadow: var(--shadow-paper); transform: rotate(-2deg); text-align: center; }
+.series-name { font-family: var(--font-serif); font-size: 24px; letter-spacing: .14em; text-transform: uppercase; line-height: 1.1; }
+.series-count { font-family: var(--font-sans); font-size: 10.5px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #6b5560; }
+
+/* ---- Q&A: a little letter to write, answered notes below ---- */
+.ask { position: relative; max-width: 640px; margin: 44px 0 0; padding: 40px 40px 30px; background-color: #fffdf8; box-shadow: var(--shadow-paper); transform: rotate(-.6deg);
+  background-image: repeating-linear-gradient(transparent 0 37px, rgba(217,154,174,.28) 37px 38px); background-position: 0 92px; }
+.ask-dear { font-family: var(--font-hand); font-size: 30px; margin: 0 0 6px; }
+.ask textarea, .ask input { width: 100%; border: 0; background: transparent; font-family: var(--font-hand); font-size: 26px; line-height: 38px; color: var(--ink); outline: none; resize: vertical; padding: 0; }
+.ask textarea::placeholder, .ask input::placeholder { color: #c2a6b0; }
+.ask-row { display: flex; align-items: baseline; gap: 14px; margin-top: 10px; }
+.ask-name { flex: 1; display: flex; align-items: baseline; gap: 10px; }
+.ask-name span { font-family: var(--font-hand); font-size: 26px; }
+.ask-count { font-family: var(--font-sans); font-size: 11px; letter-spacing: .12em; color: #a88d97; }
+.ask-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.ask-actions { display: flex; align-items: center; gap: 18px; margin-top: 22px; flex-wrap: wrap; }
+.ask-status { margin: 0; font-family: var(--font-hand); font-size: 22px; color: var(--rose); }
+.ask.sent { animation: ask-sent .6s ease; }
+@keyframes ask-sent { 40% { transform: rotate(1deg) translateY(-6px); } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.qas { max-width: 760px; }
+.qa { position: relative; margin: 0 0 34px; padding: 26px 30px 22px; background: #fff; box-shadow: var(--shadow-paper); }
+.qa.q1 { transform: rotate(-.8deg); } .qa.q2 { transform: rotate(.7deg); margin-left: 24px; } .qa.q3 { transform: rotate(-.3deg); }
+.qa-q { margin: 0; font-family: var(--font-serif); font-style: italic; font-size: 24px; line-height: 1.35; }
+.qa-from { margin: 6px 0 0; font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: #a88d97; }
+.qa-a { margin: 16px 0 0; padding-top: 14px; border-top: 1px dashed #ecc5d3; font-family: var(--font-hand); font-size: 28px; line-height: 1.25; color: var(--ink); }
+.qa-date { margin: 8px 0 0; font-family: var(--font-sans); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #c2a6b0; text-align: right; }
+@media (max-width: 700px) {
+  .ask { padding: 28px 20px 22px; background-position: 0 78px; }
+  .ask-dear { font-size: 26px; }
+  .ask textarea, .ask input, .ask-name span { font-size: 22px; }
+  .qa { padding: 20px 18px 16px; } .qa.q2 { margin-left: 10px; }
+  .qa-q { font-size: 20px; } .qa-a { font-size: 24px; }
+}
+@media (max-width: 600px) {
+  .series-stack { transform: rotate(2.5deg) translate(4px, 3px); }
+  .series-stack::before { transform: rotate(-4.5deg) translate(-5px, 4px); }
+}

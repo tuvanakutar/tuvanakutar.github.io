@@ -3,10 +3,12 @@ import { marked } from 'marked';
 import settingsJson from '../content/settings.json';
 import postsJson from '../content/posts.json';
 import projectsJson from '../content/projects.json';
+import seriesJson from '../content/series.json';
 import shopJson from '../content/shop.json';
 import mapsJson from '../content/maps.json';
 import favoritesJson from '../content/favorites.json';
 import moodJson from '../content/moodboard.json';
+import qaJson from '../content/qa.json';
 
 const byDateDesc = (a: any, b: any) => String(b.date || '').localeCompare(String(a.date || ''));
 
@@ -39,6 +41,16 @@ export const getSettings = async () => settingsJson as any;
 export const getPosts = async (limit = 1000) => [...(postsJson as any[])].sort(byDateDesc).slice(0, limit);
 export const getPost = async (slug: string) => (postsJson as any[]).find((p) => p.slug === slug);
 export const getProjects = async () => projectsJson as any[];
+// portfolio series (each piece points to one with its "series" id); slug made from the name
+export const getSeries = async () => {
+  const seen = new Set<string>();
+  return (seriesJson as any[]).filter((s) => s && s.id && s.name).map((s) => {
+    let base = String(s.slug || s.name).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || s.id, slug = base, n = 2;
+    while (seen.has(slug)) slug = `${base}-${n++}`;
+    seen.add(slug);
+    return { ...s, slug };
+  });
+};
 export const getFavorites = async () => (favoritesJson as any[]).filter((f) => f && (f.name || f.image));
 // Picture size (width/height) of a file in public/, read from its header – used to lay out the collage.
 import { readFileSync } from 'node:fs';
@@ -90,6 +102,7 @@ export const getMoodboard = async () => {
   }
   return out;
 };
+export const getQA = async () => (qaJson as any[]).filter((q) => q && q.question && q.answer);
 export const getMaps = async () => (mapsJson as any[]).filter((c) => c && c.slug);
 export const getMap = async (slug: string) => (mapsJson as any[]).find((c) => c.slug === slug);
 // in the order set in the panel (new posts go on top)

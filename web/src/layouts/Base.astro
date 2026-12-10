@@ -53,5 +53,6 @@ const foot = L.footer.filter((l) => visible(l, on));
       <p class="own">{s.footerLine}</p>
     </footer>
   </main>
+  {s.cfAnalyticsToken && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: s.cfAnalyticsToken })}></script>}
 </body>
 </html>

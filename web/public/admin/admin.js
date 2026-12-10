@@ -5,7 +5,7 @@
   'use strict';
   const CONTENT = 'web/src/content/';
   const UPLOADS = 'web/public/uploads/';
-  const FILES = ['settings', 'posts', 'projects', 'shop', 'maps', 'favorites', 'moodboard'];
+  const FILES = ['settings', 'posts', 'projects', 'shop', 'maps', 'favorites', 'moodboard', 'qa', 'series'];
   const KEY = 'tuvana-admin';
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -45,7 +45,7 @@
       try {
         const r = await gh(`/contents/${CONTENT}${f}.json?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`);
         txt = r.content ? b64ToText(r.content) : await (await fetch(r.download_url, { cache: 'no-store' })).text();
-      } catch (e) { if (!['maps', 'favorites', 'moodboard'].includes(f)) throw e; }
+      } catch (e) { if (!['maps', 'favorites', 'moodboard', 'qa', 'series'].includes(f)) throw e; }
       data[f] = JSON.parse(txt);
       orig[f] = ser(data[f]);
     }
@@ -113,11 +113,12 @@
         tree.push({ path: `${CONTENT}${f}.json`, mode: '100644', type: 'blob', sha: blob.sha });
       }
       const newTree = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base.tree.sha, tree }) });
-      const names = { settings: 'ayarlar', posts: 'journal', projects: 'portfolyo', shop: 'shop', maps: 'city maps', favorites: 'things I love', moodboard: 'moodboard' };
+      const names = { settings: 'ayarlar', posts: 'journal', projects: 'portfolyo', shop: 'shop', maps: 'city maps', favorites: 'things I love', moodboard: 'moodboard', qa: 'q&a', series: 'seriler' };
       const msg = `Panel: ${[...files.map((f) => names[f]), uploads.length ? `${uploads.length} dosya` : ''].filter(Boolean).join(', ')} güncellendi`;
       const commit = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message: msg, tree: newTree.sha, parents: [ref.object.sha] }) });
       await gh(`/git/refs/heads/${cfg.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
       for (const f of files) orig[f] = ser(data[f]);
+      qaAfterPublish();
       // keep showing local previews until the new site is live
       for (const [src, u] of uploads) shown[src] = u.url;
       pending = {};
@@ -373,13 +374,13 @@
 
   const TABS = [
     ['settings', 'Hakkımda'], ['links', 'Menü & linkler'], ['texts', 'Metinler'], ['sections', 'Bölümler'],
-    ['journal', 'Journal'], ['portfolio', 'Portfolyo'], ['shop', 'Shop the post'], ['instagram', 'Instagram'], ['maps', 'City maps'], ['favorites', 'Things I love'], ['moodboard', 'Moodboard'],
+    ['journal', 'Journal'], ['portfolio', 'Portfolyo'], ['shop', 'Shop the post'], ['instagram', 'Instagram'], ['maps', 'City maps'], ['favorites', 'Things I love'], ['moodboard', 'Moodboard'], ['qa', 'Q&A'],
   ];
 
   function render() {
     $('#topActions').hidden = false;
     const tabs = `<div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>`;
-    const body = { settings: vSettings, links: vLinks, texts: vTexts, sections: vSections, journal: vJournal, portfolio: vPortfolio, shop: vShop, instagram: vInstagram, maps: vMaps, favorites: vFavs, moodboard: vMood }[tab]();
+    const body = { settings: vSettings, links: vLinks, texts: vTexts, sections: vSections, journal: vJournal, portfolio: vPortfolio, shop: vShop, instagram: vInstagram, maps: vMaps, favorites: vFavs, moodboard: vMood, qa: vQA }[tab]();
     app.innerHTML = tabs + body;
     afterRender();
     refreshPublish();
@@ -435,9 +436,10 @@
     ['Find me ve Currently', [['findMe', 'Find me el yazısı başlık'], ['currentlyTitle', 'Currently kart başlığı']]],
     ['Journal', [['journalScript', 'El yazısı başlık'], ['journalTitle', 'Ana sayfa başlığı'], ['journalAll', 'Tüm yazılar linki'], ['journalPageTitle', 'Journal sayfası başlığı'], ['journalBack', 'Yazıdan geri dönüş linki'], ['cardIssue', 'Kart: ISSUE'], ['cardTitle', 'Kart: Title'], ['cardTopic', 'Kart: Topic'], ['cardDate', 'Kart: Date'], ['cardRead', 'Kart: Read'], ['prevIssue', 'Yazı sonu: önceki'], ['nextIssue', 'Yazı sonu: sonraki'], ['relatedScript', 'Önerilenler el yazısı'], ['relatedTitle', 'Önerilenler başlığı']]],
     ['City maps', [['mapsTitle', 'Sekme/sayfa adı'], ['mapsScript', 'El yazısı başlık'], ['mapsPageTitle', 'Sayfa başlığı'], ['mapsIntro', 'Sayfa kısa yazısı'], ['mapsPlaces', '“places” kelimesi'], ['mapsBeen', '“been there” yazısı'], ['mapsAll', 'Filtre: All'], ['mapsBeenChip', 'Filtre: Been there'], ['mapsLocal', 'Rozet: local pick'], ['mapsBack', 'Geri dönüş linki']]],
+    ['Q&A', [['qaTitle', 'Sekme adı'], ['qaScript', 'El yazısı başlık'], ['qaPageTitle', 'Sayfa başlığı'], ['qaIntro', 'Kısa yazı'], ['qaDear', 'Mektup başı'], ['qaPlaceholder', 'Soru kutusundaki silik yazı'], ['qaNameLabel', 'İsim satırı başı'], ['qaNamePlaceholder', 'İsim kutusundaki silik yazı'], ['qaSend', 'Gönder butonu'], ['qaListTitle', 'Cevaplar başlığı']]],
     ['Moodboard', [['moodTitle', 'Sekme adı'], ['moodScript', 'El yazısı başlık'], ['moodPageTitle', 'Sayfa başlığı'], ['moodIntro', 'Kısa yazı'], ['moodSoft', 'Kolajdaki etiket: italik kelime (ikisini de silersen etiket kalkar)'], ['moodBold', 'Kolajdaki etiket: kalın kelime'], ['moodEmpty', 'Boşken yazı']]],
     ['Things I love', [['favTitle', 'Sekme/sayfa adı'], ['favScript', 'El yazısı başlık'], ['favPageTitle', 'Sayfa başlığı'], ['favIntro', 'Sayfa kısa yazısı'], ['favAll', 'Filtre: All'], ['favShop', 'Shop butonu'], ['favEmpty', 'Liste boşken yazı']]],
-    ['Portfolyo', [['portfolioScript', 'El yazısı başlık (silersen gizlenir)'], ['portfolioTitle', 'Sayfa başlığı'], ['portfolioIntro', 'Kısa yazı'], ['labelStyle', 'Kart: Style'], ['labelSample', 'Kart: Sample #'], ['labelYear', 'Kart: Date']]],
+    ['Portfolyo', [['portfolioSeriesScript', 'Seri sayfası el yazısı'], ['portfolioPieces', 'Seri kapağı: “pieces”'], ['portfolioBack', 'Seri sayfası: geri linki'], ['portfolioScript', 'El yazısı başlık (silersen gizlenir)'], ['portfolioTitle', 'Sayfa başlığı'], ['portfolioIntro', 'Kısa yazı'], ['labelStyle', 'Kart: Style'], ['labelSample', 'Kart: Sample #'], ['labelYear', 'Kart: Date']]],
     ['Shop the post', [['shopScript', 'Shop sayfası el yazısı başlık (silersen gizlenir)'], ['shopPrev', 'Gönderi sayfası: önceki'], ['shopNext', 'Gönderi sayfası: sonraki'], ['shopBack', 'Gönderi sayfası: tümüne dön'], ['shopTitle', 'Ana sayfa başlığı'], ['shopHomeButton', 'Ana sayfa butonu'], ['shopPageTitle', 'Shop sayfası başlığı (boşsa: Shop the post.)'], ['shopButton', 'Buton'], ['shopNote', 'Alt not']]],
     ['Instagram', [['instagramButton', 'Takip butonu']]],
     ['Contact', [['contactScript', 'El yazısı başlık'], ['contactTitle', 'Başlık'], ['labelEmail', 'Form: Email'], ['labelSubject', 'Form: Subject'], ['labelMessage', 'Form: Message'], ['contactSend', 'Gönder butonu'], ['contactNoEmail', 'E-posta yoksa çıkan not'], ['contactOpening', 'Gönderince çıkan not']]],
@@ -517,15 +519,42 @@
   /* --- portfolio --- */
   function vPortfolio() {
     if (editing?.kind === 'project') return vProject(editing.index);
-    return `<div class="bar"><div><p class="script">atelier</p><h1>Portfolyo</h1></div><button class="btn primary" data-new="project">+ Yeni iş</button></div>
+    if (editing?.kind === 'series') return vSeries(editing.index);
+    data.series = Array.isArray(data.series) ? data.series : [];
+    const sname = (id) => data.series.find((x) => x.id === id)?.name;
+    return `<div class="bar"><div><p class="script">atelier</p><h1>Portfolyo</h1></div><div class="row-actions"><button class="btn small" data-new="series">+ Yeni seri</button><button class="btn primary" data-new="project">+ Yeni iş</button></div></div>
+      <p class="section-title">Seriler</p>
+      <p class="hint">Sitede önce seri kapakları çıkar; tıklayınca o serinin bütün işleri açılır. Bir işi seriye koymak için işi açıp "Seri" kısmından seç.</p>
+      <div class="list">${data.series.map((x, i) => {
+        const n = data.projects.filter((p) => p.series === x.id).length;
+        const cov = x.cover || data.projects.find((p) => p.series === x.id)?.image;
+        return `<div class="row">${cov ? `<img src="${esc(imgUrl(cov))}" alt="">` : '<span class="ph"></span>'}
+          <div class="row-main"><div class="row-title">${esc(x.name || 'İsimsiz seri')}</div><div class="row-sub">${n} iş${n ? '' : ' · içinde iş olmayan seri sitede görünmez'}</div></div>
+          <div class="row-actions">
+            <button class="btn small" data-move="series:${i}:-1" ${i === 0 ? 'disabled' : ''} aria-label="Yukarı">↑</button>
+            <button class="btn small" data-move="series:${i}:1" ${i === data.series.length - 1 ? 'disabled' : ''} aria-label="Aşağı">↓</button>
+            <button class="btn small" data-edit="series:${i}">Düzenle</button><button class="btn small danger" data-del="series:${i}">Sil</button>
+          </div></div>`;
+      }).join('') || '<p class="muted">Henüz seri yok.</p>'}</div>
+      <p class="section-title">İşler</p>
       <div class="list">${data.projects.map((p, i) => `
         <div class="row">${p.image ? `<img src="${esc(imgUrl(p.image))}" alt="">` : '<span class="ph"></span>'}
-          <div class="row-main"><div class="row-title">${esc(p.title || 'İsimsiz')}</div><div class="row-sub">Sample ${esc(p.sample)} · ${esc(p.year)}</div></div>
+          <div class="row-main"><div class="row-title">${esc(p.title || 'İsimsiz')}</div><div class="row-sub">Sample ${esc(p.sample)} · ${esc(p.year)}${sname(p.series) ? ' · seri: ' + esc(sname(p.series)) : ''}</div></div>
           <div class="row-actions">
             <button class="btn small" data-move="projects:${i}:-1" ${i === 0 ? 'disabled' : ''} aria-label="Yukarı">↑</button>
             <button class="btn small" data-move="projects:${i}:1" ${i === data.projects.length - 1 ? 'disabled' : ''} aria-label="Aşağı">↓</button>
             <button class="btn small" data-edit="project:${i}">Düzenle</button><button class="btn small danger" data-del="projects:${i}">Sil</button>
           </div></div>`).join('') || '<p class="muted">Henüz iş yok.</p>'}</div>`;
+  }
+  function vSeries(i) {
+    const P = `series.${i}.`;
+    return `<div class="bar"><button class="btn quiet" data-back>← Portfolyo</button><button class="btn small danger" data-del="series:${i}">Seriyi sil</button></div>
+      <div class="card"><div class="grid2">
+        <div>${photo('Seri kapağı (boşsa ilk işin fotoğrafı)', P + 'cover')}</div>
+        <div class="grid2" style="align-content:start">
+          ${field('Seri adı', P + 'name', { wide: true })}
+          ${field('Kısa yazı (seri sayfasında)', P + 'intro', { type: 'textarea', rows: 3, wide: true })}
+        </div></div></div>`;
   }
   function vProject(i) {
     const P = `projects.${i}.`;
@@ -534,6 +563,7 @@
         <div>${photo('Fotoğraf', P + 'image')}</div>
         <div class="grid2" style="align-content:start">
           ${field('Style (iş adı)', P + 'title', { wide: true })}${field('Sample #', P + 'sample')}${field('Date (yıl)', P + 'year')}
+          <label class="field wide"><span>Seri</span><select data-bind="${P}series"><option value="">Seri yok (tek başına)</option>${(data.series || []).map((x) => `<option value="${esc(x.id)}"${data.projects[i].series === x.id ? ' selected' : ''}>${esc(x.name || 'İsimsiz seri')}</option>`).join('')}</select></label>
           ${field('Kalem notu', P + 'note', { hint: 'örn. draping is key! (boş olabilir)', wide: true })}
           ${field('Link', P + 'link', { type: 'url', hint: 'İsteğe bağlı: kart tıklanınca gideceği adres', wide: true })}
         </div>
@@ -562,6 +592,66 @@
     const src = `/uploads/${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${slugify(file.name.replace(/\.[^.]+$/, '')) || 'video'}-${Math.random().toString(36).slice(2, 6)}.${ext}`;
     pending[src] = { b64, url: URL.createObjectURL(file) };
     return src;
+  }
+
+  /* --- Q&A: questions arrive in the Cloudflare inbox; answering moves them onto the site --- */
+  let inbox = null;           // { state, items, msg }
+  const qaDone = new Set();   // inbox ids answered or deleted, removed from the inbox after publishing
+  const qaApi = (path, opt = {}) => fetch(String(data.settings.qaEndpoint || '').replace(/\/$/, '') + path, { ...opt, headers: { Authorization: 'Bearer ' + (cfg.qaKey || ''), ...(opt.headers || {}) } });
+  function loadInbox(force) {
+    if (inbox && !force) return inbox;
+    if (!data.settings.qaEndpoint || !cfg.qaKey) return (inbox = { state: 'setup', items: [] });
+    inbox = { state: 'loading', items: [] };
+    qaApi('/questions').then(async (r) => {
+      if (r.status === 401) throw new Error('Yönetici anahtarı yanlış.');
+      if (!r.ok) throw new Error('Kutuya ulaşılamadı (' + r.status + ').');
+      inbox = { state: 'ok', items: (await r.json()).items || [] };
+    }).catch((e) => { inbox = { state: 'error', items: [], msg: e.message }; }).finally(render);
+    return inbox;
+  }
+  function qaAfterPublish() {
+    for (const id of [...qaDone]) qaApi('/questions/' + id, { method: 'DELETE' }).then((r) => { if (r.ok) qaDone.delete(id); });
+  }
+  function vQA() {
+    data.qa = Array.isArray(data.qa) ? data.qa : [];
+    const box = loadInbox();
+    const waiting = box.items.filter((q) => !qaDone.has(q.id));
+    const when = (iso) => { try { return new Date(iso).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
+    return `<div class="bar"><div><p class="script">talk to me baby</p><h1>Q&amp;A</h1></div><button class="btn small" data-qareload>Yenile</button></div>
+      <p class="muted">Sitede /qa/ adresinde. Menüye eklemek için <b>Menü &amp; linkler</b> sekmesinde adres olarak <b>/qa/</b> yaz.</p>
+      <div class="card" style="margin-top:16px">
+        <h2>Gelen sorular ${waiting.length ? `(${waiting.length})` : ''}</h2>
+        ${box.state === 'setup' ? '<p class="hint">Önce aşağıdan Cloudflare kutusunun adresini ve yönetici anahtarını gir.</p>' : ''}
+        ${box.state === 'loading' ? '<p class="hint">Sorular getiriliyor…</p>' : ''}
+        ${box.state === 'error' ? `<p class="err">${esc(box.msg)}</p>` : ''}
+        ${box.state === 'ok' && !waiting.length ? '<p class="hint">Yeni soru yok ♡</p>' : ''}
+        <div class="list">${waiting.map((q) => `
+          <div class="item">
+            <p style="margin:0;font-size:18px">${esc(q.question)}</p>
+            <p class="hint" style="margin:6px 0 10px">${esc(q.name || 'isimsiz')} · ${esc(when(q.at))}${q.country ? ' · ' + esc(q.country) : ''}</p>
+            <label class="field"><span>Cevabın</span><textarea rows="2" id="ans-${esc(q.id)}"></textarea></label>
+            <div class="photo-actions" style="margin-top:8px"><button class="btn small primary" data-qaanswer="${esc(q.id)}">Cevapla</button><button class="btn small danger" data-qadel="${esc(q.id)}">Sil</button></div>
+          </div>`).join('')}</div>
+        ${qaDone.size ? `<p class="hint">${qaDone.size} soru cevaplandı; <b>Yayınla</b>'ya bastığında sitede görünür ve kutudan kalkar.</p>` : ''}
+      </div>
+      <div class="card">
+        <h2>Sitede görünen cevaplar</h2>
+        <div class="list">${data.qa.map((q, n) => `
+          <div class="item"><div class="item-head" style="gap:8px"><b style="flex:1">${esc((q.question || '').slice(0, 70))}${(q.question || '').length > 70 ? '…' : ''}</b>
+            <button class="btn small" data-lmove="qa:${n}:-1" ${n === 0 ? 'disabled' : ''} aria-label="Yukarı">↑</button>
+            <button class="btn small" data-lmove="qa:${n}:1" ${n === data.qa.length - 1 ? 'disabled' : ''} aria-label="Aşağı">↓</button>
+            <button class="btn small danger" data-ldel="qa:${n}">Sil</button></div>
+            <div class="grid2" style="margin-top:8px">${field('Soru', `qa.${n}.question`, { type: 'textarea', rows: 2 })}${field('Cevap', `qa.${n}.answer`, { type: 'textarea', rows: 2 })}${field('İsim', `qa.${n}.name`)}${field('Tarih', `qa.${n}.date`, { type: 'date' })}</div>
+          </div>`).join('') || '<p class="muted">Henüz cevap yok.</p>'}</div>
+      </div>
+      <div class="card">
+        <h2>Cloudflare ayarları</h2>
+        <div class="grid2">
+          ${field('Soru kutusunun adresi (Worker)', 'settings.qaEndpoint', { type: 'url', hint: 'örn. https://tuvana-qa.KULLANICI.workers.dev' })}
+          <label class="field"><span>Yönetici anahtarı</span><input type="password" data-qakey value="${esc(cfg.qaKey || '')}" autocomplete="off"><small class="hint">Sadece bu cihazda saklanır, siteye yazılmaz.</small></label>
+          ${field('Cloudflare Web Analytics token', 'settings.cfAnalyticsToken', { hint: 'İstatistikler için. Cloudflare → Web Analytics → Add a site → JS snippet içindeki "token".' })}
+        </div>
+      </div>`;
   }
 
   /* --- moodboard --- */
@@ -917,6 +1007,7 @@
     if (el.dataset.toggle) { data.settings.sections[el.dataset.toggle] = el.checked; render(); return; }
     if (el.dataset.video && el.files[0]) { const src = await readVideo(el.files[0]); if (src) { setPath(el.dataset.video, src); render(); } return; }
     if (el.dataset.photo && el.files[0]) { setPath(el.dataset.photo, await readImage(el.files[0])); render(); return; }
+    if (el.dataset.qakey !== undefined) { cfg.qaKey = el.value.trim(); save(); inbox = null; return; }
     if (el.dataset.moodadd !== undefined && el.files.length) {
       toast('Fotoğraflar hazırlanıyor…');
       for (const f of [...el.files].slice(0, 30)) data.moodboard.items.unshift({ type: 'photo', image: await readImage(f, 1400), caption: '', link: '' });
@@ -953,6 +1044,19 @@
     const d = b.dataset;
     if (d.popen !== undefined) { openPlace = openPlace === +d.popen ? -1 : +d.popen; const keep = [$('#psearch')?.value, $('#pfilter')?.value]; render(); if ($('#psearch')) { $('#psearch').value = keep[0] || ''; $('#pfilter').value = keep[1] || ''; filterPlaces(); } return; }
     if (d.padd !== undefined) { const c = data.maps[+d.padd]; c.places.unshift({ name: '', category: (c.categories[0] || {}).name || '', area: '', address: '', lat: '', lng: '', note: '', tip: '', local: false, been: false }); openPlace = 0; render(); return; }
+    if (d.qareload !== undefined) { loadInbox(true); render(); return; }
+    if (d.qaanswer) {
+      const q = inbox.items.find((x) => x.id === d.qaanswer), a = ($('#ans-' + d.qaanswer)?.value || '').trim();
+      if (!a) { toast('Önce cevabını yaz.'); return; }
+      data.qa.unshift({ id: q.id, name: q.name || '', question: q.question, answer: a, date: new Date().toISOString().slice(0, 10) });
+      qaDone.add(q.id); render(); refreshPublish(); toast('Cevap eklendi. Yayınla\'ya basınca sitede görünür.'); return;
+    }
+    if (d.qadel) {
+      b.disabled = true;
+      qaApi('/questions/' + d.qadel, { method: 'DELETE' }).then((r) => { if (!r.ok) throw 0; inbox.items = inbox.items.filter((x) => x.id !== d.qadel); render(); })
+        .catch(() => { b.disabled = false; toast('Silinemedi, tekrar dene.'); });
+      return;
+    }
     if (d.favimport !== undefined) { importFavs(b); return; }
     if (d.geocode) { const [ci, pi] = d.geocode.split(':').map(Number); geocode(b, ci, pi); return; }
     if (d.importExt !== undefined) { b.disabled = true; importExternal(b); return; }
@@ -965,6 +1069,10 @@
         const next = Math.max(0, ...data.posts.map((p) => +p.issue || 0)) + 1;
         data.posts.unshift({ slug: `issue-${next}`, title: '', issue: next, topic: '', date: iso, readTime: '', excerpt: '', cover: '', body: '' });
         editing = { kind: 'post', index: 0 };
+      } else if (d.new === 'series') {
+        data.series = Array.isArray(data.series) ? data.series : [];
+        data.series.push({ id: 's' + Date.now(), name: '', cover: '', intro: '' });
+        editing = { kind: 'series', index: data.series.length - 1 };
       } else if (d.new === 'project') {
         data.projects.push({ id: 'p' + Date.now(), title: '', sample: String(data.projects.length + 1).padStart(2, '0'), year: String(today.getFullYear()), note: '', image: '', link: '' });
         editing = { kind: 'project', index: data.projects.length - 1 };
