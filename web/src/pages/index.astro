@@ -18,6 +18,14 @@ const atelier = img(s.atelierPhoto);
 const L = lists(s);
 const showSocials = show('socials') && L.socials.length > 0;
 const showCurrently = show('currently') && L.currently.length > 0;
+// the identity card: an empty answer drops its row (or its half of a row)
+const cell = (k: string, v: any) => (String(v ?? '').trim() ? { k, v } : null);
+const formRows = [
+  [cell(t.labelName, s.name)],
+  [cell(t.labelOccupation, s.occupation)],
+  [cell(t.labelBornIn, s.bornIn), cell(t.labelLivesIn, s.livesIn)],
+  [cell(t.labelLoves, s.loves)],
+].map((r) => r.filter(Boolean) as { k: string; v: any }[]).filter((r) => r.length);
 const ORDER = ['intro', 'about', 'journal', 'shop', 'instagram', 'qa', 'contact'];
 const order = [...(s.sectionOrder || []).filter((k: string) => ORDER.includes(k)), ...ORDER.filter((k) => !(s.sectionOrder || []).includes(k))];
 ---
@@ -30,11 +38,9 @@ const order = [...(s.sectionOrder || []).filter((k: string) => ORDER.includes(k)
         <div class="intro-text">
           <h1 class="h2" style="margin: 0 0 32px;">{t.introTitle}</h1>
           <div class="tv-form">
-            <div class="tv-form-cell end" style="--span: 6;"><div class="tv-form-k">{t.labelName}</div><div class="tv-form-v">{s.name}</div></div>
-            {s.occupation && <div class="tv-form-cell end" style="--span: 6;"><div class="tv-form-k">{t.labelOccupation}</div><div class="tv-form-v">{s.occupation}</div></div>}
-            <div class="tv-form-cell" style="--span: 3;"><div class="tv-form-k">{t.labelBornIn}</div><div class="tv-form-v">{s.bornIn}</div></div>
-            <div class="tv-form-cell end" style="--span: 3;"><div class="tv-form-k">{t.labelLivesIn}</div><div class="tv-form-v">{s.livesIn}</div></div>
-            <div class="tv-form-cell end last" style="--span: 6;"><div class="tv-form-k">{t.labelLoves}</div><div class="tv-form-v">{s.loves}</div></div>
+            {formRows.map((row, ri) => row.map((c, ci) => (
+              <div class={`tv-form-cell${ci === row.length - 1 ? ' end' : ''}${ri === formRows.length - 1 ? ' last' : ''}`} style={`--span: ${6 / row.length};`}><div class="tv-form-k">{c.k}</div><div class="tv-form-v">{c.v}</div></div>
+            )))}
           </div>
         </div>
       )}
