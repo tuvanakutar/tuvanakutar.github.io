@@ -129,12 +129,12 @@
       "url": "/portfolio"
     },
     {
-      "label": "City Maps",
-      "url": "/city-maps"
-    },
-    {
       "label": "Talk to me",
       "url": "/qa"
+    },
+    {
+      "label": "City Maps",
+      "url": "/city-maps"
     }
   ],
   "footerLinks": [],
