@@ -92,7 +92,7 @@
     "qaScript": "Talk to me baby"
   },
   "sections": {
-    "intro": false,
+    "intro": true,
     "introPhotos": true,
     "socials": true,
     "currently": false,
