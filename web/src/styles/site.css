@@ -260,6 +260,8 @@ a.tv-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .duo .duo-photo { position: relative; width: 250px; padding: 12px 12px 52px; --tv-tilt: -3deg; z-index: 2; flex: 0 0 auto; }
 .duo .duo-photo img, .duo .duo-photo .ph { aspect-ratio: 4 / 5; }
 .duo .duo-photo figcaption { font-size: 22px; bottom: 12px; }
+.duo.duo-one { justify-content: center !important; }
+.duo.duo-one .duo-photo { width: 320px; --tv-tilt: -2deg; }
 .duo > :not(.duo-photo) { position: relative; z-index: 3; margin-left: -26px; flex: 0 1 290px; min-width: 0; }
 
 /* handwritten note on lined paper */
@@ -295,6 +297,7 @@ a.tv-btn { display: inline-flex; align-items: center; text-decoration: none; }
 @media (max-width: 700px) {
   .duo { flex-wrap: nowrap !important; }
   .duo .duo-photo { width: 44vw; padding: 8px 8px 34px; }
+  .duo.duo-one .duo-photo { width: 72vw; padding: 10px 10px 44px; }
   .duo .duo-photo figcaption { font-size: 16px; bottom: 8px; }
   .duo > :not(.duo-photo) { margin-left: -16px; flex: 0 1 52vw; }
   .note { padding: 22px 12px 16px 30px; font-size: 18px; line-height: 24px; background-position: 0 0, 0 16px;

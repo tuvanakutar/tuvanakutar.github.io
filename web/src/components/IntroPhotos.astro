@@ -9,7 +9,7 @@ const pics = [
 const year = new Date().getFullYear();
 const initials = String(s.name || '').split(/\s+/).map((w: string) => w[0] || '').join('').toUpperCase();
 const place = String(s.livesIn || '').toUpperCase();
-const layout = ['two', 'note', 'quote', 'receipt'].includes(s.photoLayout) ? s.photoLayout : 'two';
+const layout = ['two', 'one', 'note', 'quote', 'receipt'].includes(s.photoLayout) ? s.photoLayout : 'two';
 const single = layout !== 'two';
 const items = (s.receiptItems || []).filter((r: any) => r && (r.label || r.value));
 const noteLines = String(s.noteText || '').split(/\n+/).filter(Boolean);

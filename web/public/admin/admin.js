@@ -398,7 +398,7 @@
       </div>
       <p class="section-title">İki fotoğraf</p>
       <label class="field"><span>Düzen</span>
-        <select data-bind="settings.photoLayout" data-rerender>${[['two', 'İki fotoğraf'], ['note', '1 fotoğraf + el yazısı not'], ['quote', '1 fotoğraf + alıntı'], ['receipt', '1 fotoğraf + fiş (favoriler listesi)']].map(([v, l]) => `<option value="${v}"${(data.settings.photoLayout || 'two') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+        <select data-bind="settings.photoLayout" data-rerender>${[['two', 'İki fotoğraf'], ['one', 'Tek fotoğraf (ortada)'], ['note', '1 fotoğraf + el yazısı not'], ['quote', '1 fotoğraf + alıntı'], ['receipt', '1 fotoğraf + fiş (favoriler listesi)']].map(([v, l]) => `<option value="${v}"${(data.settings.photoLayout || 'two') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
       ${data.settings.photoLayout === 'note' ? `${field('Not (her satır yeni satır)', S + 'noteText', { type: 'textarea', rows: 4 })}${field('İmza', S + 'noteSign', { hint: 'örn. xo Tuvana' })}` : ''}
       ${data.settings.photoLayout === 'quote' ? `${field('Alıntı', S + 'quoteText', { type: 'textarea', rows: 4 })}${field('Kimin sözü', S + 'quoteBy')}` : ''}
       ${data.settings.photoLayout === 'receipt' ? `${field('Fiş başlığı', S + 'receiptTitle', { hint: "Boşsa: TODAY'S FAVORITES" })}${listEditor('settings.receiptItems', [['label', 'Ne (örn. Coffee)'], ['value', 'Favorim (örn. Iced latte)']], 'Satır ekle', { label: '', value: '' })}${field('Toplam satırı', S + 'receiptTotal', { hint: 'Boşsa: TOTAL' })}${field('Alttaki el yazısı', S + 'receiptThanks', { hint: 'Boşsa: thank you, come again' })}` : ''}
