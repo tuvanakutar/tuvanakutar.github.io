@@ -4,13 +4,15 @@
     "name": "",
     "question": "how does being this beautiful not tire you out? how do you live with this burden?",
     "answer": "<33333",
-    "date": "2026-06-17"
+    "date": "2026-06-17",
+    "hidden": true
   },
   {
     "id": "q2026-03-17",
     "name": "boo",
     "question": "always wanted to be a blonde but couldn't do it until i discovered you. truly an icon",
     "answer": "Omg!!! I love you",
-    "date": "2026-03-17"
+    "date": "2026-03-17",
+    "hidden": true
   }
 ]
