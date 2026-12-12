@@ -89,8 +89,9 @@
     "favScript": "Little obsessions",
     "favPageTitle": "Things I love.",
     "shopScript": "Get the look",
-    "qaScript": "Talk to me baby",
-    "portfolioSeriesScript": "The series"
+    "qaScript": "Talk to me",
+    "portfolioSeriesScript": "The series",
+    "qaPageTitle": "Ask/tell/confess"
   },
   "sections": {
     "intro": true,
